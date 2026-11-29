@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { useDbClient } from "@tanstack/react-db"
 
-import { getConversation } from "@/features/conversations/api/get-conversation"
-import { conversationsCollection } from "@/features/conversations/collections/conversations"
+import { getConversation } from "@/services/get-conversation"
+import { conversationsCollection } from "@/collections/conversations"
 
 export function useSyncConversation(id: string) {
   const client = useDbClient()

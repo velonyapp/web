@@ -3,8 +3,8 @@
 import { eq, not, useLiveQuery } from "@tanstack/react-db"
 import type { Ref } from "@tanstack/db"
 
-import { messagesCollection } from "@/features/conversations/collections/messages"
-import type { Message } from "@/features/conversations/types/message"
+import { messagesCollection } from "@/collections/messages"
+import type { Message } from "@/types/message"
 
 export function useConversationLatestMessage(conversationId: string) {
   return useLiveQuery({

@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { useDbClient } from "@tanstack/react-db"
 
-import { lookupUsers } from "@/features/identity/api/lookup-users"
-import { usersCollection } from "@/features/identity/collections/users"
+import { lookupUsers } from "@/services/lookup-users"
+import { usersCollection } from "@/collections/users"
 
 export function useSyncUsers(ids: string[]) {
   const client = useDbClient()

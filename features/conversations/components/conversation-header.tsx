@@ -6,7 +6,7 @@ import {
 } from "@/features/conversations/components/conversation-avatar"
 import { cn } from "cn"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { Conversation } from "@/features/conversations/types/conversation"
+import type { Conversation } from "@/types/conversation"
 
 type ConversationHeaderProps = React.ComponentProps<"div"> & {
   conversation: Conversation

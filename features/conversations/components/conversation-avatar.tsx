@@ -2,7 +2,7 @@ import * as React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { Conversation } from "@/features/conversations/types/conversation"
+import type { Conversation } from "@/types/conversation"
 import { cn } from "cn"
 
 const COLORS = [

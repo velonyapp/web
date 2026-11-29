@@ -2,7 +2,7 @@ import * as React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { User } from "@/features/identity/types/user"
+import type { User } from "@/types/user"
 import { UserRoundXIcon } from "lucide-react"
 import { cn } from "cn"
 

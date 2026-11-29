@@ -2,7 +2,7 @@
 
 import { inArray, useLiveQuery } from "@tanstack/react-db"
 
-import { usersCollection } from "@/features/identity/collections/users"
+import { usersCollection } from "@/collections/users"
 
 export function useUsers(ids: string[]) {
   return useLiveQuery({

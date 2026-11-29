@@ -1,8 +1,301 @@
 import type * as z from "zod"
 
-import type { MessageSchema } from "@/features/conversations/schemas/message"
+import type {
+  ConversationSchema,
+  MessageSchema,
+  UserSchema,
+} from "@/services/common"
 
-export const sampleMessages = new Map<string, z.input<typeof MessageSchema>>([
+export const conversationsMock = new Map<
+  string,
+  z.input<typeof ConversationSchema>
+>([
+  [
+    "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74",
+    {
+      name: "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74",
+      title: "The Boys",
+      description:
+        "Our little corner for random conversations, memes, weekend plans, and everything else.",
+      createTime: "2026-11-12T02:34:00Z",
+      updateTime: "2026-11-12T02:34:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63",
+      title: "Certified Yappers",
+      description:
+        "No particular topic, no particular rules. Just people talking about whatever comes to mind.",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-15T14:36:01Z",
+    },
+  ],
+  [
+    "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204",
+    {
+      name: "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204",
+      title: "Weekend Plans",
+      description:
+        "Planning weekend activities, spontaneous trips, and places we want to explore together.",
+      createTime: "2026-11-10T08:00:00Z",
+      updateTime: "2026-11-10T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48",
+    {
+      name: "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48",
+      title: "Skill Issue",
+      description:
+        "Gaming sessions, team coordination, game recommendations, and occasional trash talk.",
+      createTime: "2026-11-10T07:00:00Z",
+      updateTime: "2026-11-10T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615",
+    {
+      name: "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615",
+      title: "Family Group ❤️",
+      description:
+        "Keeping the family connected, sharing photos, and making sure nobody misses important updates.",
+      createTime: "2026-11-09T08:00:00Z",
+      updateTime: "2026-11-09T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954",
+    {
+      name: "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954",
+      title: "Makan Mana?",
+      description:
+        "Rekomendasi tempat makan, kulineran bareng, dan debat panjang soal mau makan apa.",
+      createTime: "2026-11-08T07:00:00Z",
+      updateTime: "2026-11-08T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48",
+    {
+      name: "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48",
+      title: "Deadline Survivors",
+      description:
+        "A study group for assignments, shared notes, upcoming exams, and surviving another semester.",
+      createTime: "2026-11-07T06:00:00Z",
+      updateTime: "2026-11-07T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857",
+    {
+      name: "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857",
+      title: "No Context Allowed",
+      description:
+        "Random pictures, cursed screenshots, inside jokes, and things that make absolutely no sense.",
+      createTime: "2026-11-06T05:00:00Z",
+      updateTime: "2026-11-06T05:00:00Z",
+    },
+  ],
+  [
+    "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64",
+    {
+      name: "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64",
+      title: "People Who Never Reply",
+      description:
+        "An old friend group that occasionally comes back to life whenever someone has something interesting to share.",
+      createTime: "2026-11-05T04:00:00Z",
+      updateTime: "2026-11-05T04:00:00Z",
+    },
+  ],
+  [
+    "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40",
+    {
+      name: "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40",
+      title: "Movie Night 🍿",
+      description:
+        "Movie recommendations, watch parties, reviews, and discussions about our favorite films.",
+      createTime: "2026-11-04T03:00:00Z",
+      updateTime: "2026-11-04T03:00:00Z",
+    },
+  ],
+  [
+    "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954",
+    {
+      name: "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954",
+      title: "Frontend Developers",
+      description:
+        "Discussing frontend development, UI design, frameworks, performance, and everything JavaScript.",
+      createTime: "2026-11-03T12:00:00Z",
+      updateTime: "2026-11-03T12:00:00Z",
+    },
+  ],
+  [
+    "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5",
+    {
+      name: "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5",
+      title: "Project Phoenix",
+      description:
+        "Team discussions, technical decisions, progress updates, and coordination for Project Phoenix.",
+      createTime: "2026-11-02T09:30:00Z",
+      updateTime: "2026-11-02T09:30:00Z",
+    },
+  ],
+  [
+    "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72",
+    {
+      name: "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72",
+      title: "Design Feedback",
+      description:
+        "A space for sharing mockups, reviewing designs, and collecting feedback on ongoing work.",
+      createTime: "2026-11-01T14:20:00Z",
+      updateTime: "2026-11-01T14:20:00Z",
+    },
+  ],
+  [
+    "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694",
+    {
+      name: "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694",
+      title: "Random",
+      description: "",
+      createTime: "2026-10-30T11:00:00Z",
+      updateTime: "2026-10-30T11:00:00Z",
+    },
+  ],
+  [
+    "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74",
+    {
+      name: "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74",
+      title: "New Group",
+      description: "",
+      createTime: "2026-10-29T08:00:00Z",
+      updateTime: "2026-10-29T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48",
+    {
+      name: "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48",
+      title: "Book Club",
+      description:
+        "Reading together, recommending books, and discussing stories, authors, and interesting ideas.",
+      createTime: "2026-10-28T10:15:00Z",
+      updateTime: "2026-10-28T10:15:00Z",
+    },
+  ],
+  [
+    "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74",
+    {
+      name: "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74",
+      title: "Travel Buddies ✈️",
+      description:
+        "Planning future adventures, comparing destinations, and sharing travel tips and recommendations.",
+      createTime: "2026-10-27T13:40:00Z",
+      updateTime: "2026-10-27T13:40:00Z",
+    },
+  ],
+  [
+    "conversations/6f0a28d3-9c41-4e75-a3b8-1d92f60c7e54",
+    {
+      name: "conversations/6f0a28d3-9c41-4e75-a3b8-1d92f60c7e54",
+      title: "Untitled Conversation",
+      description: "",
+      createTime: "2026-10-26T06:00:00Z",
+      updateTime: "2026-10-26T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48",
+    {
+      name: "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48",
+      title: "Photography Enthusiasts",
+      description:
+        "Sharing photography work, discussing equipment, editing techniques, and organizing photo walks.",
+      createTime: "2026-10-25T09:20:00Z",
+      updateTime: "2026-10-25T09:20:00Z",
+    },
+  ],
+  [
+    "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64",
+    {
+      name: "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64",
+      title: "Gym Accountability",
+      description:
+        "Tracking fitness goals, sharing workout routines, and keeping each other motivated.",
+      createTime: "2026-10-24T07:45:00Z",
+      updateTime: "2026-10-24T07:45:00Z",
+    },
+  ],
+  [
+    "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64",
+    {
+      name: "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64",
+      title:
+        "This Is An Extremely Long Group Conversation Title That Should Test Text Truncation And Overflow Behavior",
+      description:
+        "A conversation specifically created to test how the interface handles unusually long titles, particularly in narrow layouts and smaller screens.",
+      createTime: "2026-10-23T16:00:00Z",
+      updateTime: "2026-10-23T16:00:00Z",
+    },
+  ],
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48",
+      title: "Music Recommendations 🎧",
+      description:
+        "Sharing favorite songs, discovering new artists, discussing albums, and putting together collaborative playlists.",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+  [
+    "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64",
+    {
+      name: "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64",
+      title: "日本語の勉強会 🇯🇵",
+      description:
+        "日本語を練習したり、勉強のコツを共有したりするためのグループです。",
+      createTime: "2026-10-21T05:15:00Z",
+      updateTime: "2026-10-21T05:15:00Z",
+    },
+  ],
+  [
+    "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64",
+    {
+      name: "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64",
+      title: "Archive 2025",
+      description:
+        "An archived discussion group containing old conversations, shared resources, and memories from 2025.",
+      createTime: "2025-01-15T09:00:00Z",
+      updateTime: "2025-12-30T18:45:00Z",
+    },
+  ],
+  [
+    "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54",
+    {
+      name: "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54",
+      title: "Empty Description Test",
+      description: "",
+      createTime: "2026-10-20T10:00:00Z",
+      updateTime: "2026-10-20T10:00:00Z",
+    },
+  ],
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25",
+      title: "Planning Committee",
+      description:
+        "Coordinating upcoming community events, assigning responsibilities, and tracking preparations.",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+])
+
+export const messagesMock = new Map<string, z.input<typeof MessageSchema>>([
   // The Boys
   [
     "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/messages/d034e2b5-2140-4cb5-81ab-13dfca100351",
@@ -3670,7 +3963,7 @@ export const sampleMessages = new Map<string, z.input<typeof MessageSchema>>([
     {
       name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/messages/3b2d219d-b15e-548d-8a46-f57dcdbfbed1",
       content:
-        "if you're reading this, the user ID for this one doesn't exist in sampleUsers",
+        "if you're reading this, the user ID for this one doesn't exist in usersMock",
       createTime: "2026-11-15T13:25:03Z",
       updateTime: "2026-11-15T13:25:03Z",
     },
@@ -14238,6 +14531,142 @@ export const sampleMessages = new Map<string, z.input<typeof MessageSchema>>([
       content: "yep it works 😂",
       createTime: "2026-10-20T10:00:00Z",
       updateTime: "2026-10-20T10:00:00Z",
+    },
+  ],
+])
+
+export const usersMock = new Map<string, z.input<typeof UserSchema>>([
+  [
+    "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+    {
+      name: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      username: "alexmorgan",
+      email: "alex.morgan@example.com",
+      createTime: "2024-07-01T08:00:00Z",
+    },
+  ],
+  [
+    "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+    {
+      name: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      username: "mayachen",
+      email: "maya.chen@example.com",
+      createTime: "2024-07-03T09:15:00Z",
+    },
+  ],
+  [
+    "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+    {
+      name: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      username: "ryancooper",
+      email: "ryan.cooper@example.com",
+      createTime: "2024-07-05T11:30:00Z",
+    },
+  ],
+  [
+    "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+    {
+      name: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      username: "ninapatel",
+      email: "nina.patel@example.com",
+      createTime: "2024-07-08T06:45:00Z",
+    },
+  ],
+  [
+    "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+    {
+      name: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      username: "devonbrooks",
+      email: "devon.brooks@example.com",
+      createTime: "2024-07-12T14:20:00Z",
+    },
+  ],
+  [
+    "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+    {
+      name: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      username: "liaanderson",
+      email: "lia.anderson@example.com",
+      createTime: "2024-07-18T10:00:00Z",
+    },
+  ],
+  [
+    "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+    {
+      name: "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+      username: "fahripratama",
+      email: "fahri.pratama@example.com",
+      createTime: "2024-08-02T07:30:00Z",
+    },
+  ],
+  [
+    "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+    {
+      name: "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+      username: "sitirahmawati",
+      email: "siti.rahmawati@example.com",
+      createTime: "2024-08-06T12:45:00Z",
+    },
+  ],
+  [
+    "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+    {
+      name: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      username: "julesparker",
+      email: "jules.parker@example.com",
+      createTime: "2024-08-11T09:20:00Z",
+    },
+  ],
+  [
+    "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+    {
+      name: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      username: "kevinwong",
+      email: "kevin.wong@example.com",
+      createTime: "2024-08-15T15:10:00Z",
+    },
+  ],
+  [
+    "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+    {
+      name: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      username: "taramitchell",
+      email: "tara.mitchell@example.com",
+      createTime: "2024-08-21T08:40:00Z",
+    },
+  ],
+  [
+    "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+    {
+      name: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      username: "bencarter",
+      createTime: "2024-09-01T11:00:00Z",
+    },
+  ],
+  [
+    "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+    {
+      name: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      username: "hanatanaka",
+      email: "hana.tanaka@example.com",
+      createTime: "2024-09-04T06:30:00Z",
+    },
+  ],
+  [
+    "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+    {
+      name: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      username: "edosaputra",
+      createTime: "2024-09-09T13:15:00Z",
+    },
+  ],
+  [
+    "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+    {
+      name: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      username: "iriswalker",
+      email: "iris.walker@example.com",
+      createTime: "2024-09-15T10:50:00Z",
     },
   ],
 ])

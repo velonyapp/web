@@ -3,10 +3,10 @@
 import { coalesce, eq, inArray, max, useLiveQuery } from "@tanstack/react-db"
 import type { Ref } from "@tanstack/db"
 
-import { conversationsCollection } from "@/features/conversations/collections/conversations"
-import { messagesCollection } from "@/features/conversations/collections/messages"
-import type { Conversation } from "@/features/conversations/types/conversation"
-import type { Message } from "@/features/conversations/types/message"
+import { conversationsCollection } from "@/collections/conversations"
+import { messagesCollection } from "@/collections/messages"
+import type { Conversation } from "@/types/conversation"
+import type { Message } from "@/types/message"
 
 export function useConversationList() {
   return useLiveQuery({

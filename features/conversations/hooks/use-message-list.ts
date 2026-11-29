@@ -3,8 +3,8 @@
 import { eq, inArray, useLiveQuery } from "@tanstack/react-db"
 import type { Ref } from "@tanstack/db"
 
-import { messagesCollection } from "@/features/conversations/collections/messages"
-import type { Message } from "@/features/conversations/types/message"
+import { messagesCollection } from "@/collections/messages"
+import type { Message } from "@/types/message"
 
 export function useMessageList(conversationId: string) {
   return useLiveQuery({

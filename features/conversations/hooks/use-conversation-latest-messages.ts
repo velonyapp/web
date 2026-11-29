@@ -2,8 +2,8 @@
 
 import { eq, inArray, materialize, not, useLiveQuery } from "@tanstack/react-db"
 
-import { conversationsCollection } from "@/features/conversations/collections/conversations"
-import { messagesCollection } from "@/features/conversations/collections/messages"
+import { conversationsCollection } from "@/collections/conversations"
+import { messagesCollection } from "@/collections/messages"
 
 export function useConversationLatestMessages(conversationIds: string[]) {
   return useLiveQuery({

@@ -1,6 +1,8 @@
-import { toMessage } from "@/features/conversations/api/mappers"
-import { sampleMessages } from "@/features/conversations/samples/messages"
-import type { Message } from "@/features/conversations/types/message"
+import * as z from "zod"
+
+import { MessageSchema, toMessage } from "@/services/common"
+import { messagesMock } from "@/services/mock"
+import type { Message } from "@/types/message"
 import { messageName } from "@/lib/api/resource-names"
 
 type Cursor = {
@@ -13,10 +15,24 @@ type Options = {
   pageToken?: string
 }
 
+const ListMessagesResponseSchema = z.object({
+  messages: z.array(MessageSchema.transform(toMessage)),
+  nextPageToken: z.string(),
+})
+
 export async function listMessages(
   conversationId: string,
-  { pageSize = 25, pageToken = "" }: Options = {}
+  options: Options = {}
 ): Promise<{ messages: Message[]; nextPageToken: string }> {
+  const response = await fetchMock(conversationId, options)
+  const data: unknown = await response.json()
+  return ListMessagesResponseSchema.parse(data)
+}
+
+async function fetchMock(
+  conversationId: string,
+  { pageSize = 25, pageToken = "" }: Options = {}
+): Promise<Response> {
   await new Promise((resolve) => setTimeout(resolve, 500))
 
   let cursor: Cursor | undefined
@@ -37,22 +53,22 @@ export async function listMessages(
     }
   }
 
-  const rows = [...sampleMessages.values()]
+  const rows = [...messagesMock.values()]
     .filter(
       (message) =>
         messageName.match(message.name).conversation.toString() ===
         conversationId
     )
-    .map(toMessage)
+    .map((data) => ({ data, message: toMessage(MessageSchema.parse(data)) }))
     .filter(
-      (message) =>
+      ({ message }) =>
         !cursor ||
         message.createTime.getTime() < new Date(cursor.time).getTime() ||
         (message.createTime.getTime() === new Date(cursor.time).getTime() &&
           message.id < cursor.id)
     )
     .sort(
-      (a, b) =>
+      ({ message: a }, { message: b }) =>
         b.createTime.getTime() - a.createTime.getTime() ||
         b.id.localeCompare(a.id)
     )
@@ -63,7 +79,7 @@ export async function listMessages(
   let nextPageToken = ""
 
   if (rows.length > pageSize) {
-    const last = messages[messages.length - 1]
+    const last = messages[messages.length - 1].message
 
     const nextCursor: Cursor = {
       time: last.createTime.toISOString(),
@@ -76,5 +92,8 @@ export async function listMessages(
       .replace(/=+$/, "")
   }
 
-  return { messages, nextPageToken }
+  return Response.json({
+    messages: messages.map(({ data }) => data),
+    nextPageToken,
+  })
 }

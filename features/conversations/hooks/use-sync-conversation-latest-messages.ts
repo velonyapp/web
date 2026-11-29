@@ -3,9 +3,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { useDbClient } from "@tanstack/react-db"
 
-import { lookupConversationLatestMessages } from "@/features/conversations/api/lookup-conversation-latest-messages"
-import { conversationsCollection } from "@/features/conversations/collections/conversations"
-import { messagesCollection } from "@/features/conversations/collections/messages"
+import { lookupConversationLatestMessages } from "@/services/lookup-conversation-latest-messages"
+import { conversationsCollection } from "@/collections/conversations"
+import { messagesCollection } from "@/collections/messages"
 
 export function useSyncConversationLatestMessages(ids: string[]) {
   const client = useDbClient()

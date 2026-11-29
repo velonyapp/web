@@ -4,7 +4,7 @@ import {
   type SyncConfig,
 } from "@tanstack/react-db"
 
-import type { Conversation } from "@/features/conversations/types/conversation"
+import type { Conversation } from "@/types/conversation"
 
 type Context = Parameters<SyncConfig<Conversation, string>["sync"]>[0]
 

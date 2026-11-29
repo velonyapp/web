@@ -1,7 +1,7 @@
 "use client"
 
 import { eq, useLiveQuery } from "@tanstack/react-db"
-import { conversationsCollection } from "@/features/conversations/collections/conversations"
+import { conversationsCollection } from "@/collections/conversations"
 
 export function useConversation(id: string) {
   return useLiveQuery({

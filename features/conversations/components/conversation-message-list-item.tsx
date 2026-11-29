@@ -17,7 +17,7 @@ import {
   ConversationMessageUserAvatarMissing,
 } from "@/features/conversations/components/conversation-message-user-avatar"
 import { useUser } from "@/features/identity/hooks/use-user"
-import type { Message as MessageX } from "@/features/conversations/types/message"
+import type { Message as MessageX } from "@/types/message"
 import { cn } from "cn"
 
 type ConversationMessageListItemProps = React.ComponentProps<

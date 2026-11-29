@@ -15,7 +15,7 @@ import { useMessageList } from "@/features/conversations/hooks/use-message-list"
 import { useSyncMessageList } from "@/features/conversations/hooks/use-sync-message-list"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
 import { ConversationMessageListItem } from "@/features/conversations/components/conversation-message-list-item"
-import type { Message } from "@/features/conversations/types/message"
+import type { Message } from "@/types/message"
 import { cn } from "cn"
 
 type ConversationMessageListProps = React.ComponentProps<"div"> & {

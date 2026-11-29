@@ -4,7 +4,7 @@ import {
   type SyncConfig,
 } from "@tanstack/react-db"
 
-import type { User } from "@/features/identity/types/user"
+import type { User } from "@/types/user"
 
 type Context = Parameters<SyncConfig<User, string>["sync"]>[0]
 

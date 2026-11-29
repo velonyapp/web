@@ -1,15 +1,19 @@
 import * as z from "zod"
 
-import { toMessage } from "@/features/conversations/api/mappers"
-import { sampleConversations } from "@/features/conversations/samples/conversations"
-import { sampleMessages } from "@/features/conversations/samples/messages"
-import type { Message } from "@/features/conversations/types/message"
-import { sampleUsers } from "@/features/identity/samples/users"
+import { MessageSchema, toMessage } from "@/services/common"
+import {
+  conversationsMock,
+  messagesMock,
+  usersMock,
+} from "@/services/mock"
+import type { Message } from "@/types/message"
 import {
   conversationName,
   messageName,
   userName,
 } from "@/lib/api/resource-names"
+
+const CreateMessageResponseSchema = MessageSchema.transform(toMessage)
 
 export async function createMessage(
   conversationId: string,
@@ -17,17 +21,28 @@ export async function createMessage(
   userId: string,
   content: string
 ): Promise<Message> {
+  const response = await fetchMock(conversationId, messageId, userId, content)
+  const data: unknown = await response.json()
+  return CreateMessageResponseSchema.parse(data)
+}
+
+async function fetchMock(
+  conversationId: string,
+  messageId: string,
+  userId: string,
+  content: string
+): Promise<Response> {
   await new Promise((resolve) => setTimeout(resolve, 500))
 
   z.uuid().parse(messageId)
 
   const parent = conversationName.render({ conversation: conversationId })
-  if (!sampleConversations.has(parent)) {
+  if (!conversationsMock.has(parent)) {
     throw new Error(`Conversation not found: ${conversationId}`)
   }
 
   // userId represents the authenticated caller in this mock.
-  const user = sampleUsers.get(userName.render({ user: userId }))
+  const user = usersMock.get(userName.render({ user: userId }))
   if (!user) {
     throw new Error(`User not found: ${userId}`)
   }
@@ -49,11 +64,11 @@ export async function createMessage(
     updateTime: now,
   }
 
-  if (sampleMessages.has(message.name)) {
+  if (messagesMock.has(message.name)) {
     throw new Error(`Message already exists: ${messageId}`)
   }
 
-  const result = toMessage(message)
-  sampleMessages.set(message.name, message)
-  return result
+  toMessage(MessageSchema.parse(message))
+  messagesMock.set(message.name, message)
+  return Response.json(message)
 }

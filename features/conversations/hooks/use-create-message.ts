@@ -3,8 +3,8 @@
 import { useDbClient } from "@tanstack/react-db"
 import { useMutation } from "@tanstack/react-query"
 
-import { createMessage } from "@/features/conversations/api/create-message"
-import { messagesCollection } from "@/features/conversations/collections/messages"
+import { createMessage } from "@/services/create-message"
+import { messagesCollection } from "@/collections/messages"
 
 export function useCreateMessage(conversationId: string) {
   const userId = "0e276ae1-61d2-41d6-8293-d0be73112e85"

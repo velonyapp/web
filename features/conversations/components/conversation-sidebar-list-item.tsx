@@ -8,7 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import type { Conversation } from "@/features/conversations/types/conversation"
+import type { Conversation } from "@/types/conversation"
 import { useConversationLatestMessage } from "@/features/conversations/hooks/use-conversation-latest-message"
 import { useUser } from "@/features/identity/hooks/use-user"
 import Link from "next/link"
