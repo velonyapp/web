@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { ConversationMessageList } from "@/features/conversations/components/conversation-message-list"
+import { ConversationMessageScroller } from "@/features/conversations/components/conversation-message-scroller"
 import { ConversationMessageInput } from "@/features/conversations/components/conversation-message-input"
 
 type ConversationContentProps = React.ComponentProps<"div"> & {
@@ -21,7 +21,7 @@ export function ConversationContent({
       )}
       {...props}
     >
-      <ConversationMessageList conversationId={conversationId} />
+      <ConversationMessageScroller conversationId={conversationId} />
       <ConversationMessageInput
         key={conversationId}
         conversationId={conversationId}

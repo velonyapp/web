@@ -7,6 +7,7 @@ import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
+  MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
@@ -14,11 +15,11 @@ import { useIntersection } from "@/hooks/use-intersection"
 import { useMessageList } from "@/features/conversations/hooks/use-message-list"
 import { useSyncMessageList } from "@/features/conversations/hooks/use-sync-message-list"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
-import { ConversationMessageListItem } from "@/features/conversations/components/conversation-message-list-item"
+import { ConversationMessage } from "@/features/conversations/components/conversation-message"
 import type { Message } from "@/types/message"
 import { cn } from "cn"
 
-type ConversationMessageListProps = React.ComponentProps<"div"> & {
+type ConversationMessageScrollerProps = React.ComponentProps<"div"> & {
   conversationId: string
 }
 
@@ -39,11 +40,11 @@ function EarlierMessagesSpinner() {
   )
 }
 
-export function ConversationMessageList({
+export function ConversationMessageScroller({
   conversationId,
   className,
   ...props
-}: ConversationMessageListProps) {
+}: ConversationMessageScrollerProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
 
   const { data: messages } = useMessageList(conversationId)
@@ -85,14 +86,20 @@ export function ConversationMessageList({
           <MessageScrollerViewport ref={viewportRef} preserveScrollOnPrepend>
             <MessageScrollerContent className="gap-1">
               {messages.map((message, index, messages) => (
-                <ConversationMessageListItem
+                <MessageScrollerItem
                   key={message.id}
                   ref={index === 0 ? observerRef : undefined}
                   messageId={message.id}
-                  message={message}
-                  mergeWithPrevious={shouldMerge(message, messages[index - 1])}
-                  mergeWithNext={shouldMerge(message, messages[index + 1])}
-                />
+                >
+                  <ConversationMessage
+                    message={message}
+                    mergeWithPrevious={shouldMerge(
+                      message,
+                      messages[index - 1]
+                    )}
+                    mergeWithNext={shouldMerge(message, messages[index + 1])}
+                  />
+                </MessageScrollerItem>
               ))}
             </MessageScrollerContent>
           </MessageScrollerViewport>
