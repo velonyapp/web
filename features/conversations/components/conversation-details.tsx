@@ -13,8 +13,7 @@ import {
   ConversationDetailsContent,
   ConversationDetailsContentSkeleton,
 } from "@/features/conversations/components/conversation-details-content"
-import { useConversation } from "@/features/conversations/hooks/use-conversation"
-import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
+import { useConversationDetails } from "@/features/conversations/hooks/use-conversation-details"
 import { cn } from "cn"
 
 type ConversationDetailsProps = Omit<
@@ -32,10 +31,8 @@ export function ConversationDetails({
   style,
   ...props
 }: ConversationDetailsProps) {
-  const { data: conversation } = useConversation(conversationId)
-  const { error, isError, isPending } = useSyncConversation(conversationId)
-
-  if (isError) throw error
+  const { query } = useConversationDetails(conversationId)
+  const { data: conversation } = query
 
   return (
     <SubSidebar
@@ -62,10 +59,10 @@ export function ConversationDetails({
       </SubSidebarHeader>
 
       <SubSidebarContent className="p-6 text-center text-sm">
-        {conversation ? (
-          <ConversationDetailsContent conversation={conversation} />
-        ) : isPending ? (
+        {conversation === undefined || conversation.state === "pending" ? (
           <ConversationDetailsContentSkeleton />
+        ) : conversation.state === "ready" ? (
+          <ConversationDetailsContent conversation={conversation} />
         ) : null}
       </SubSidebarContent>
     </SubSidebar>
