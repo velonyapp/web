@@ -2,12 +2,11 @@
 
 import * as React from "react"
 import { useSubSidebar } from "@/components/ui/sub-sidebar"
-import { ConversationMessageList } from "@/features/conversations/components/conversation-message-list"
+import { ConversationContent } from "@/features/conversations/components/conversation-content"
 import {
   ConversationHeader,
   ConversationHeaderSkeleton,
 } from "@/features/conversations/components/conversation-header"
-import { ConversationMessageInput } from "@/features/conversations/components/conversation-message-input"
 import { ConversationDetails } from "@/features/conversations/components/conversation-details"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
@@ -35,8 +34,7 @@ export default function ConversationPage({ params }: ConversationPageProps) {
           />
         ) : null}
 
-        <ConversationMessageList conversationId={id} />
-        <ConversationMessageInput key={id} conversationId={id} />
+        <ConversationContent conversationId={id} />
       </main>
 
       <ConversationDetails
