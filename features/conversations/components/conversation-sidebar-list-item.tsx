@@ -30,7 +30,7 @@ export function ConversationSidebarListItem({
   let preview = "No messages yet."
   if (isPreviewPending) {
     preview = "Loading..."
-  } else if (lastMessage?.state === "ready") {
+  } else if (lastMessage && lastMessage.state !== "missing") {
     preview = `${lastMessageUser?.state === "ready" ? lastMessageUser.username : "Unknown"}: ${lastMessage.content}`
   }
 
