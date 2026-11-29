@@ -21,6 +21,8 @@ export default function ConversationPage({ params }: ConversationPageProps) {
 
   const { data: conversation } = useConversation(id)
 
+  useSyncConversation(id)
+
   return (
     <div className="@container flex min-w-0">
       <main className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col">
