@@ -9,24 +9,34 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import type { Conversation } from "@/features/conversations/types/conversation"
-import type { Message } from "@/features/conversations/types/message"
-import type { User } from "@/features/identity/types/user"
+import { useConversationLatestMessage } from "@/features/conversations/hooks/use-conversation-latest-message"
+import { useUser } from "@/features/identity/hooks/use-user"
 import Link from "next/link"
 
 type ConversationSidebarListItemProps = React.ComponentProps<"div"> & {
   conversation: Conversation
-  lastMessage?: Message
-  lastMessageUser?: User
-  isPreviewPending?: boolean
 }
 
 export function ConversationSidebarListItem({
   conversation,
-  lastMessage,
-  lastMessageUser,
-  isPreviewPending = false,
   ...props
 }: ConversationSidebarListItemProps) {
+  const { data: lastMessage } = useConversationLatestMessage(conversation.id)
+  const { data: lastMessageUser } = useUser(lastMessage?.userId ?? "")
+
+  const isPreviewPending =
+    lastMessage?.state === "pending" || lastMessageUser?.state === "pending"
+
+  const username =
+    lastMessageUser?.state === "ready" ? lastMessageUser.username : undefined
+
+  let preview = "No messages yet."
+  if (isPreviewPending) {
+    preview = "Loading..."
+  } else if (lastMessage !== undefined) {
+    preview = `${username ?? "Unknown"}: ${lastMessage.content}`
+  }
+
   return (
     <Tooltip disabled={!lastMessage || isPreviewPending}>
       <TooltipTrigger
@@ -54,12 +64,7 @@ export function ConversationSidebarListItem({
 
             <div className="flex w-full min-w-0 items-end">
               <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                {isPreviewPending
-                  ? "Loading..."
-                  : formatLastMessage(
-                      lastMessageUser?.username,
-                      lastMessage?.content
-                    )}
+                {preview}
               </p>
             </div>
           </div>
@@ -71,9 +76,7 @@ export function ConversationSidebarListItem({
         align="center"
         className="bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 [&>div]:bg-popover"
       >
-        <p className="wrap-anywhere whitespace-pre-wrap">
-          {formatLastMessage(lastMessageUser?.username, lastMessage?.content)}
-        </p>
+        <p className="wrap-anywhere whitespace-pre-wrap">{preview}</p>
       </TooltipContent>
     </Tooltip>
   )
@@ -100,12 +103,6 @@ export function ConversationSidebarListItemSkeleton({
       </div>
     </div>
   )
-}
-
-function formatLastMessage(sender?: string, content?: string) {
-  if (content === undefined) return "No messages yet."
-
-  return `${sender ?? "Unknown"}: ${content}`
 }
 
 const timeFormatter = new Intl.DateTimeFormat("en", {

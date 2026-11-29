@@ -18,14 +18,39 @@ export function useSyncUsers(ids: string[]) {
       const missingIds = userIds.filter((id) => !collection.has(id))
 
       if (missingIds.length > 0) {
-        const users = await lookupUsers(missingIds)
-
         collection.utils.applyPatches(
-          Array.from(users.values(), (value) => ({
+          missingIds.map((id) => ({
             type: "update",
-            value,
+            value: {
+              id,
+              username: "",
+              email: null,
+              avatarUrl: null,
+              createTime: new Date(0),
+              state: "pending",
+            },
           }))
         )
+
+        try {
+          const users = await lookupUsers(missingIds)
+
+          collection.utils.applyPatches(
+            Array.from(users.values(), (value) => ({
+              type: "update",
+              value,
+            }))
+          )
+        } catch (error) {
+          collection.utils.applyPatches(
+            missingIds.map((id) => ({
+              type: "delete",
+              key: id,
+            }))
+          )
+
+          throw error
+        }
       }
 
       return null

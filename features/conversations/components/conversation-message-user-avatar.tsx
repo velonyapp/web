@@ -35,20 +35,50 @@ const SIZES = {
   "3xl": { avatar: "size-24", fallback: "text-4xl", icon: "size-12" },
 }
 
-type ConversationMessageUserAvatarProps = Omit<
-  React.ComponentProps<typeof Avatar>,
-  "size"
-> & {
-  user: User
+type AvatarProps = Omit<React.ComponentProps<typeof Avatar>, "size"> & {
   size?: keyof typeof SIZES
+}
+
+type ConversationMessageUserAvatarProps = AvatarProps & {
+  user: User
 }
 
 export function ConversationMessageUserAvatar({
   user,
+  ...props
+}: ConversationMessageUserAvatarProps) {
+  switch (user.state) {
+    case "pending":
+      return <ConversationMessageUserAvatarPending {...props} />
+    case "ready":
+      return <ConversationMessageUserAvatarReady user={user} {...props} />
+    case "missing":
+      return <ConversationMessageUserAvatarMissing {...props} />
+  }
+}
+
+export function ConversationMessageUserAvatarPending({
   size = "sm",
   className,
   ...props
-}: ConversationMessageUserAvatarProps) {
+}: AvatarProps) {
+  return (
+    <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
+      <Skeleton className="size-full rounded-full" />
+    </Avatar>
+  )
+}
+
+type ConversationMessageUserAvatarReadyProps = AvatarProps & {
+  user: User
+}
+
+export function ConversationMessageUserAvatarReady({
+  user,
+  size = "sm",
+  className,
+  ...props
+}: ConversationMessageUserAvatarReadyProps) {
   return (
     <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
       <AvatarImage src={user.avatarUrl ?? undefined} alt={user.username} />
@@ -61,43 +91,17 @@ export function ConversationMessageUserAvatar({
   )
 }
 
-type ConversationMessageUnknownUserAvatarProps = Omit<
-  React.ComponentProps<typeof Avatar>,
-  "size"
-> & {
-  size?: keyof typeof SIZES
-}
-
-export function ConversationMessageUnknownUserAvatar({
+export function ConversationMessageUserAvatarMissing({
   size = "sm",
   className,
   ...props
-}: ConversationMessageUnknownUserAvatarProps) {
+}: AvatarProps) {
   return (
     <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
       <AvatarFallback className="bg-zinc-500/15 text-zinc-400">
         <UserRoundXIcon className={SIZES[size].icon} />
       </AvatarFallback>
     </Avatar>
-  )
-}
-
-type ConversationMessageUserAvatarSkeletonProps = React.ComponentProps<
-  typeof Skeleton
-> & {
-  size?: keyof typeof SIZES
-}
-
-export function ConversationMessageUserAvatarSkeleton({
-  size = "sm",
-  className,
-  ...props
-}: ConversationMessageUserAvatarSkeletonProps) {
-  return (
-    <Skeleton
-      className={cn("shrink-0 rounded-full", SIZES[size].avatar, className)}
-      {...props}
-    />
   )
 }
 

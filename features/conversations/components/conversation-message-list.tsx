@@ -13,7 +13,6 @@ import {
 import { useIntersection } from "@/hooks/use-intersection"
 import { useMessageList } from "@/features/conversations/hooks/use-message-list"
 import { useSyncMessageList } from "@/features/conversations/hooks/use-sync-message-list"
-import { useUsers } from "@/features/identity/hooks/use-users"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
 import { ConversationMessageListItem } from "@/features/conversations/components/conversation-message-list-item"
 import type { Message } from "@/features/conversations/types/message"
@@ -54,7 +53,6 @@ export function ConversationMessageList({
     .map((message) => message.userId)
     .filter((userId) => userId !== null)
 
-  const users = useUsers(userIds)
   const usersSync = useSyncUsers(userIds)
 
   const firstMessageId = messageList.data[0]?.id
@@ -93,32 +91,16 @@ export function ConversationMessageList({
 
           <MessageScrollerViewport ref={viewportRef} preserveScrollOnPrepend>
             <MessageScrollerContent className="gap-1">
-              {messageList.data.map((message, index, messages) => {
-                const user = users.data?.find(
-                  (user) => user.id === message.userId
-                )
-                const isUserPending =
-                  message.userId !== null && usersSync.isPending
-
-                const mergeWithPrevious = shouldMerge(
-                  message,
-                  messages[index - 1]
-                )
-                const mergeWithNext = shouldMerge(message, messages[index + 1])
-
-                return (
-                  <ConversationMessageListItem
-                    key={message.id}
-                    ref={index === 0 ? firstMessageRef : undefined}
-                    messageId={message.id}
-                    message={message}
-                    user={user}
-                    isUserPending={isUserPending}
-                    mergeWithPrevious={mergeWithPrevious}
-                    mergeWithNext={mergeWithNext}
-                  />
-                )
-              })}
+              {messageList.data.map((message, index, messages) => (
+                <ConversationMessageListItem
+                  key={message.id}
+                  ref={index === 0 ? firstMessageRef : undefined}
+                  messageId={message.id}
+                  message={message}
+                  mergeWithPrevious={shouldMerge(message, messages[index - 1])}
+                  mergeWithNext={shouldMerge(message, messages[index + 1])}
+                />
+              ))}
             </MessageScrollerContent>
           </MessageScrollerViewport>
 

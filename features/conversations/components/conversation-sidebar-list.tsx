@@ -12,10 +12,7 @@ import {
 } from "@/features/conversations/components/conversation-sidebar-list-item"
 import { useConversationLatestMessages } from "@/features/conversations/hooks/use-conversation-latest-messages"
 import { useSyncConversationLatestMessages } from "@/features/conversations/hooks/use-sync-conversation-latest-messages"
-import { useUsers } from "@/features/identity/hooks/use-users"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
-import type { Message } from "@/features/conversations/types/message"
-import type { User } from "@/features/identity/types/user"
 
 type ConversationSidebarListProps = React.ComponentProps<"div"> & {
   viewportRef: React.RefObject<HTMLDivElement | null>
@@ -40,7 +37,6 @@ export function ConversationSidebarList({
       ?.map(({ message }) => message?.userId)
       .filter((userId) => userId !== null && userId !== undefined) ?? []
 
-  const users = useUsers(userIds)
   const usersSync = useSyncUsers(userIds)
 
   const lastConversationId =
@@ -86,41 +82,17 @@ export function ConversationSidebarList({
 
   return (
     <div {...props}>
-      {conversationList.data.map((conversation, index, conversations) => {
-        const lastMessage: Message | undefined = latestMessages.data?.find(
-          (item) => item.conversationId === conversation.id
-        )?.message
-
-        let lastMessageUser: User | undefined = undefined
-
-        if (lastMessage !== undefined && lastMessage.userId !== null) {
-          lastMessageUser = users.data?.find(
-            (user) => user.id === lastMessage.userId
-          )
-        }
-
-        const isPreviewPending =
-          (latestMessagesSync.isPending && !lastMessage) ||
-          (usersSync.isPending &&
-            lastMessage !== undefined &&
-            lastMessage.userId !== null &&
-            !lastMessageUser)
-
-        return (
-          <ConversationSidebarListItem
-            key={conversation.id}
-            ref={
-              index === conversations.length - 1
-                ? lastConversationRef
-                : undefined
-            }
-            conversation={conversation}
-            lastMessage={lastMessage}
-            lastMessageUser={lastMessageUser}
-            isPreviewPending={isPreviewPending}
-          />
-        )
-      })}
+      {conversationList.data.map((conversation, index, conversations) => (
+        <ConversationSidebarListItem
+          key={conversation.id}
+          ref={
+            index === conversations.length - 1
+              ? lastConversationRef
+              : undefined
+          }
+          conversation={conversation}
+        />
+      ))}
       {conversationListSync.isFetchingNextPage && (
         <div className="flex justify-center p-4">
           <Spinner className="size-3 text-muted-foreground" />

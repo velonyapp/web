@@ -10,11 +10,13 @@ import {
 
 export function toConversation(data: unknown): Conversation {
   const conversation = ConversationSchema.parse(data)
+
   return {
     id: conversationName.match(conversation.name).conversation.toString(),
     title: conversation.title,
     description: conversation.description,
     avatarUrl: conversation.avatarUrl ?? null,
+    state: "ready",
     createTime: conversation.createTime,
     updateTime: conversation.updateTime,
   }
@@ -23,11 +25,12 @@ export function toConversation(data: unknown): Conversation {
 export function toMessage(data: unknown): Message {
   const message = MessageSchema.parse(data)
   const name = messageName.match(message.name)
+
   return {
     id: name.message.toString(),
     conversationId: name.conversation.toString(),
     userId:
-      message.user == null
+      message.user === undefined
         ? null
         : userName.match(message.user).user.toString(),
     content: message.content,

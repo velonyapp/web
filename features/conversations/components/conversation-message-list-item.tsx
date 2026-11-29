@@ -13,31 +13,38 @@ import {
 import { MessageScrollerItem } from "@/components/ui/message-scroller"
 import {
   ConversationMessageUserAvatar,
-  ConversationMessageUserAvatarSkeleton,
-  ConversationMessageUnknownUserAvatar,
+  ConversationMessageUserAvatarPending,
+  ConversationMessageUserAvatarMissing,
 } from "@/features/conversations/components/conversation-message-user-avatar"
+import { useUser } from "@/features/identity/hooks/use-user"
 import type { Message as MessageX } from "@/features/conversations/types/message"
-import type { User } from "@/features/identity/types/user"
 import { cn } from "cn"
 
 type ConversationMessageListItemProps = React.ComponentProps<
   typeof MessageScrollerItem
 > & {
   message: MessageX
-  user?: User
-  isUserPending?: boolean
   mergeWithNext?: boolean
   mergeWithPrevious?: boolean
 }
 
 export function ConversationMessageListItem({
   message,
-  user,
-  isUserPending = false,
   mergeWithNext = false,
   mergeWithPrevious = false,
   ...props
 }: ConversationMessageListItemProps) {
+  const { data: user } = useUser(message.userId ?? "")
+
+  const username =
+    message.userId === null
+      ? "Unknown"
+      : !user || user.state === "pending"
+        ? "..."
+        : user.state === "missing"
+          ? "Unknown"
+          : user.username
+
   return (
     <MessageScrollerItem {...props}>
       <Message className={message.state === "ready" ? undefined : "opacity-70"}>
@@ -49,21 +56,19 @@ export function ConversationMessageListItem({
               : "mt-2"
           )}
         >
-          {isUserPending ? (
-            <ConversationMessageUserAvatarSkeleton />
+          {message.userId === null ? (
+            <ConversationMessageUserAvatarMissing />
           ) : user ? (
             <ConversationMessageUserAvatar user={user} />
           ) : (
-            <ConversationMessageUnknownUserAvatar />
+            <ConversationMessageUserAvatarPending />
           )}
         </MessageAvatar>
 
         <MessageContent className="gap-0">
           <div className="flex flex-col gap-0.5">
             {!mergeWithPrevious && (
-              <MessageHeader className="px-1">
-                {isUserPending ? "..." : (user?.username ?? "Unknown")}
-              </MessageHeader>
+              <MessageHeader className="px-1">{username}</MessageHeader>
             )}
 
             <Bubble variant="secondary">
