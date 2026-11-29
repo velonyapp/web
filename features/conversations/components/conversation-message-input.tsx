@@ -52,6 +52,7 @@ export function ConversationMessageInput({
               event.currentTarget.form?.requestSubmit()
             }
           }}
+          rows={1}
           minRows={1}
           maxRows={6}
           placeholder="Type a message"
