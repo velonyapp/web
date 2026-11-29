@@ -33,9 +33,8 @@ export function ConversationDetails({
   ...props
 }: ConversationDetailsProps) {
   const { data: conversation } = useConversation(conversationId)
-  const { error, isError, isPending } = useSyncConversation(conversationId)
 
-  if (isError) throw error
+  useSyncConversation(conversationId)
 
   return (
     <SubSidebar
@@ -62,10 +61,10 @@ export function ConversationDetails({
       </SubSidebarHeader>
 
       <SubSidebarContent className="p-6 text-center text-sm">
-        {conversation ? (
-          <ConversationDetailsContent conversation={conversation} />
-        ) : isPending ? (
+        {conversation === undefined || conversation.state === "pending" ? (
           <ConversationDetailsContentSkeleton />
+        ) : conversation.state === "ready" ? (
+          <ConversationDetailsContent conversation={conversation} />
         ) : null}
       </SubSidebarContent>
     </SubSidebar>
