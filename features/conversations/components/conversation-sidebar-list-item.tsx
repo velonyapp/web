@@ -27,14 +27,11 @@ export function ConversationSidebarListItem({
   const isPreviewPending =
     lastMessage?.state === "pending" || lastMessageUser?.state === "pending"
 
-  const username =
-    lastMessageUser?.state === "ready" ? lastMessageUser.username : undefined
-
   let preview = "No messages yet."
   if (isPreviewPending) {
     preview = "Loading..."
-  } else if (lastMessage !== undefined) {
-    preview = `${username ?? "Unknown"}: ${lastMessage.content}`
+  } else if (lastMessage?.state === "ready") {
+    preview = `${lastMessageUser?.state === "ready" ? lastMessageUser.username : "Unknown"}: ${lastMessage.content}`
   }
 
   return (

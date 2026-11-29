@@ -14,13 +14,12 @@ import { conversationsCollection } from "@/collections/conversations"
 import { messagesCollection } from "@/collections/messages"
 
 export function useConversationLatestMessages(conversationIds: string[]) {
-  return useLiveQuery({
+  const { data, ...query } = useLiveQuery({
     query: (q) =>
       q
         .from({ conversation: conversationsCollection })
         .where(({ conversation }) => inArray(conversation.id, conversationIds))
         .select(({ conversation }) => ({
-          conversationId: conversation.id,
           message: materialize(
             q
               .from({ message: messagesCollection })
@@ -35,9 +34,13 @@ export function useConversationLatestMessages(conversationIds: string[]) {
               )
               .orderBy(({ message }) => message.createTime, "desc")
               .orderBy(({ message }) => message.id, "desc")
-              .limit(1)
               .findOne()
           ),
         })),
   })
+
+  return {
+    ...query,
+    data: data.flatMap(({ message }) => (message ? [message] : [])),
+  }
 }

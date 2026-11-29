@@ -22,55 +22,42 @@ export function ConversationSidebarList({
   viewportRef,
   ...props
 }: ConversationSidebarListProps) {
-  const conversationList = useConversationList()
-  const conversationListSync = useSyncConversationList()
+  const { data: conversations } = useConversationList()
 
-  const conversationIds = conversationList.data.map(
-    (conversation) => conversation.id
-  )
+  const conversationIds = conversations.map(({ id }) => id)
 
-  const latestMessages = useConversationLatestMessages(conversationIds)
-  const latestMessagesSync = useSyncConversationLatestMessages(conversationIds)
+  const { data: messages } = useConversationLatestMessages(conversationIds)
 
-  const userIds =
-    latestMessages.data
-      ?.map(({ message }) => message?.userId)
-      .filter((userId) => userId !== null && userId !== undefined) ?? []
+  const userIds = messages
+    .map(({ userId }) => userId)
+    .filter((userId) => userId != null)
 
-  const usersSync = useSyncUsers(userIds)
+  const {
+    isPending,
+    isFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSyncConversationList()
+  useSyncConversationLatestMessages(conversationIds)
+  useSyncUsers(userIds)
 
-  const lastConversationId =
-    conversationList.data[conversationList.data.length - 1]?.id
+  const lastConversationId = conversations.at(-1)?.id
 
-  const lastConversationRef = useIntersection({
+  const observerRef = useIntersection({
     viewportRef,
     targetId: lastConversationId,
     rootMargin: "0px 0px 750px 0px",
-    onIntersection: ({ entry, wasIntersecting }) => {
-      if (
-        wasIntersecting === false &&
-        entry.isIntersecting &&
-        conversationListSync.hasNextPage &&
-        !conversationListSync.isFetching
-      ) {
-        void conversationListSync.fetchNextPage({
+    onIntersectionEnter: () => {
+      if (hasNextPage && !isFetching) {
+        void fetchNextPage({
           cancelRefetch: false,
         })
       }
     },
   })
 
-  if (conversationListSync.isError) {
-    throw conversationListSync.error
-  }
-  if (latestMessagesSync.isError) {
-    throw latestMessagesSync.error
-  }
-  if (usersSync.isError) {
-    throw usersSync.error
-  }
-
-  if (conversationListSync.isPending && conversationList.data.length === 0) {
+  if (isPending && conversations.length === 0) {
     return (
       <div {...props}>
         {Array.from({ length: 25 }, (_, index) => (
@@ -82,18 +69,14 @@ export function ConversationSidebarList({
 
   return (
     <div {...props}>
-      {conversationList.data.map((conversation, index, conversations) => (
+      {conversations.map((conversation, index, conversations) => (
         <ConversationSidebarListItem
           key={conversation.id}
-          ref={
-            index === conversations.length - 1
-              ? lastConversationRef
-              : undefined
-          }
+          ref={index === conversations.length - 1 ? observerRef : undefined}
           conversation={conversation}
         />
       ))}
-      {conversationListSync.isFetchingNextPage && (
+      {isFetchingNextPage && (
         <div className="flex justify-center p-4">
           <Spinner className="size-3 text-muted-foreground" />
         </div>

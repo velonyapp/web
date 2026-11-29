@@ -46,37 +46,30 @@ export function ConversationMessageList({
 }: ConversationMessageListProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
 
-  const messageList = useMessageList(conversationId)
-  const messageListSync = useSyncMessageList(conversationId)
+  const { data: messages } = useMessageList(conversationId)
 
-  const userIds = messageList.data
-    .map((message) => message.userId)
-    .filter((userId) => userId !== null)
+  const userIds = messages
+    .map(({ userId }) => userId)
+    .filter((userId) => userId != null)
 
-  const usersSync = useSyncUsers(userIds)
+  const { isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useSyncMessageList(conversationId)
+  useSyncUsers(userIds)
 
-  const firstMessageId = messageList.data[0]?.id
+  const firstMessageId = messages.at(0)?.id
 
-  const firstMessageRef = useIntersection({
+  const observerRef = useIntersection({
     viewportRef,
     targetId: firstMessageId,
     rootMargin: "750px 0px 0px 0px",
-    onIntersection: ({ entry, wasIntersecting }) => {
-      if (
-        wasIntersecting === false &&
-        entry.isIntersecting &&
-        messageListSync.hasNextPage &&
-        !messageListSync.isFetching
-      ) {
-        void messageListSync.fetchNextPage({
+    onIntersectionEnter: () => {
+      if (hasNextPage && !isFetching) {
+        void fetchNextPage({
           cancelRefetch: false,
         })
       }
     },
   })
-
-  if (messageListSync.isError) throw messageListSync.error
-  if (usersSync.isError) throw usersSync.error
 
   return (
     <div
@@ -85,16 +78,16 @@ export function ConversationMessageList({
     >
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller className="relative min-h-0 flex-1">
-          {messageListSync.isFetchingNextPage && (
+          {isFetchingNextPage && (
             <EarlierMessagesSpinner key={conversationId} />
           )}
 
           <MessageScrollerViewport ref={viewportRef} preserveScrollOnPrepend>
             <MessageScrollerContent className="gap-1">
-              {messageList.data.map((message, index, messages) => (
+              {messages.map((message, index, messages) => (
                 <ConversationMessageListItem
                   key={message.id}
-                  ref={index === 0 ? firstMessageRef : undefined}
+                  ref={index === 0 ? observerRef : undefined}
                   messageId={message.id}
                   message={message}
                   mergeWithPrevious={shouldMerge(message, messages[index - 1])}

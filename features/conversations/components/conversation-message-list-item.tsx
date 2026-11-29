@@ -36,14 +36,14 @@ export function ConversationMessageListItem({
 }: ConversationMessageListItemProps) {
   const { data: user } = useUser(message.userId ?? "")
 
-  const username =
-    message.userId === null
-      ? "Unknown"
-      : !user || user.state === "pending"
-        ? "..."
-        : user.state === "missing"
-          ? "Unknown"
-          : user.username
+  let username = "Unknown"
+  if (!user || user.state === "pending") {
+    username = "..."
+  } else if (user.state === "ready") {
+    username = user.username
+  }
+
+  const timestamp = timeFormatter.format(message.createTime)
 
   return (
     <MessageScrollerItem {...props}>
@@ -79,7 +79,7 @@ export function ConversationMessageListItem({
           {!mergeWithNext && (
             <MessageFooter className="px-2">
               <time dateTime={message.createTime.toISOString()}>
-                {timeFormatter.format(message.createTime)}
+                {timestamp}
               </time>
             </MessageFooter>
           )}
