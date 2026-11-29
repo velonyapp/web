@@ -21,21 +21,18 @@ export default function ConversationPage({ params }: ConversationPageProps) {
   const { setOpen: setDetailsOpen } = useSubSidebar()
 
   const { data: conversation } = useConversation(id)
-  const { error, isError, isPending } = useSyncConversation(id)
-
-  if (isError) throw error
 
   return (
     <div className="@container flex min-w-0">
       <main className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col">
-        {conversation ? (
+        {conversation === undefined || conversation.state === "pending" ? (
+          <ConversationHeaderSkeleton />
+        ) : conversation.state === "ready" ? (
           <ConversationHeader
             conversation={conversation}
             className="cursor-pointer"
             onClick={() => setDetailsOpen((open) => !open)}
           />
-        ) : isPending ? (
-          <ConversationHeaderSkeleton />
         ) : null}
 
         <ConversationMessageList conversationId={id} />
