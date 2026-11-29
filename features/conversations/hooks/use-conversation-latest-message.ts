@@ -1,6 +1,6 @@
 "use client"
 
-import { eq, not, useLiveQuery } from "@tanstack/react-db"
+import { eq, like, not, or, useLiveQuery } from "@tanstack/react-db"
 import type { Ref } from "@tanstack/db"
 
 import { messagesCollection } from "@/collections/messages"
@@ -12,11 +12,10 @@ export function useConversationLatestMessage(conversationId: string) {
       q
         .from({ message: messagesCollection })
         .where(({ message }) => eq(message.conversationId, conversationId))
-        .where(({ message }) => not(eq(message.state, "missing")))
-        .orderBy(
-          ({ message }) => (message as Ref<Message>).createTime,
-          "desc"
+        .where(({ message }) =>
+          or(not(eq(message.state, "missing")), like(message.id, "latest-%"))
         )
+        .orderBy(({ message }) => (message as Ref<Message>).createTime, "desc")
         .orderBy(({ message }) => message.id, "desc")
         .select(({ message }) => message as Ref<Message>)
         .limit(1)

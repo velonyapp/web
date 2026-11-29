@@ -17,9 +17,20 @@ export function useSyncConversationLatestMessages(ids: string[]) {
   const { data, ...query } = useQuery({
     queryKey: ["conversations", "latest-messages", conversationIds],
     queryFn: async () => {
-      if (conversationIds.length > 0) {
+      const existingIds = new Set(
+        Array.from(collection.values())
+          .filter(
+            (message) =>
+              message.state !== "missing" || message.id.startsWith("latest-")
+          )
+          .map((message) => message.conversationId)
+      )
+
+      const missingIds = conversationIds.filter((id) => !existingIds.has(id))
+
+      if (missingIds.length > 0) {
         collection.utils.applyPatches(
-          conversationIds.map((id) => ({
+          missingIds.map((id) => ({
             type: "update",
             value: {
               id: `latest-${id}`,
@@ -34,22 +45,42 @@ export function useSyncConversationLatestMessages(ids: string[]) {
         )
 
         try {
-          const messages =
-            await lookupConversationLatestMessages(conversationIds)
+          const messages = await lookupConversationLatestMessages(missingIds)
 
-          collection.utils.applyPatches(
-            Array.from(messages.values(), (value) => ({
-              type: "update",
+          collection.utils.applyPatches([
+            ...Array.from(messages.values(), (value) => ({
+              type: "update" as const,
               value,
-            }))
-          )
-        } finally {
+            })),
+            ...missingIds.map((id) =>
+              messages.has(id)
+                ? {
+                    type: "delete" as const,
+                    key: `latest-${id}`,
+                  }
+                : {
+                    type: "update" as const,
+                    value: {
+                      id: `latest-${id}`,
+                      conversationId: id,
+                      userId: null,
+                      content: "",
+                      state: "missing" as const,
+                      createTime: conversationCollection.get(id)!.createTime,
+                      updateTime: new Date(0),
+                    },
+                  }
+            ),
+          ])
+        } catch (error) {
           collection.utils.applyPatches(
-            conversationIds.map((id) => ({
+            missingIds.map((id) => ({
               type: "delete",
               key: `latest-${id}`,
             }))
           )
+
+          throw error
         }
       }
 
