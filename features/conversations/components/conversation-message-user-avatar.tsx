@@ -1,12 +1,12 @@
+import * as React from "react"
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { User } from "@/features/identity/types/user"
 import { UserRoundXIcon } from "lucide-react"
 import { cn } from "cn"
 
-const UNKNOWN_AVATAR_COLOR = "bg-zinc-500/15 text-zinc-400"
-
-const AVATAR_COLORS = [
+const COLORS = [
   "bg-rose-500/15 text-rose-300",
   "bg-pink-500/15 text-pink-300",
   "bg-fuchsia-500/15 text-fuchsia-300",
@@ -25,44 +25,83 @@ const AVATAR_COLORS = [
   "bg-slate-500/15 text-slate-300",
 ]
 
-type ConversationMessageUserAvatarProps = {
-  user?: User
-  isPending?: boolean
+const SIZES = {
+  xs: { avatar: "size-6", fallback: "text-[10px]", icon: "size-3" },
+  sm: { avatar: "size-8", fallback: "text-xs", icon: "size-4" },
+  md: { avatar: "size-10", fallback: "text-sm", icon: "size-5" },
+  lg: { avatar: "size-12", fallback: "text-lg", icon: "size-6" },
+  xl: { avatar: "size-16", fallback: "text-2xl", icon: "size-8" },
+  "2xl": { avatar: "size-20", fallback: "text-3xl", icon: "size-10" },
+  "3xl": { avatar: "size-24", fallback: "text-4xl", icon: "size-12" },
+}
+
+type ConversationMessageUserAvatarProps = Omit<
+  React.ComponentProps<typeof Avatar>,
+  "size"
+> & {
+  user: User
+  size?: keyof typeof SIZES
 }
 
 export function ConversationMessageUserAvatar({
   user,
-  isPending = false,
+  size = "sm",
+  className,
+  ...props
 }: ConversationMessageUserAvatarProps) {
   return (
-    <Avatar>
-      {isPending ? (
-        <Skeleton className="size-full rounded-full" />
-      ) : (
-        <>
-          <AvatarImage
-            src={user?.avatarUrl ?? undefined}
-            alt={user?.username}
-          />
-          <AvatarFallback
-            className={cn(
-              "font-medium",
-              user ? avatarColor(user.id) : UNKNOWN_AVATAR_COLOR
-            )}
-          >
-            {user ? (
-              avatarInitials(user.username)
-            ) : (
-              <UserRoundXIcon className="size-4" />
-            )}
-          </AvatarFallback>
-        </>
-      )}
+    <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
+      <AvatarImage src={user.avatarUrl ?? undefined} alt={user.username} />
+      <AvatarFallback
+        className={cn("font-medium", SIZES[size].fallback, color(user.id))}
+      >
+        {initials(user.username)}
+      </AvatarFallback>
     </Avatar>
   )
 }
 
-function avatarInitials(username: string) {
+type ConversationMessageUnknownUserAvatarProps = Omit<
+  React.ComponentProps<typeof Avatar>,
+  "size"
+> & {
+  size?: keyof typeof SIZES
+}
+
+export function ConversationMessageUnknownUserAvatar({
+  size = "sm",
+  className,
+  ...props
+}: ConversationMessageUnknownUserAvatarProps) {
+  return (
+    <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
+      <AvatarFallback className="bg-zinc-500/15 text-zinc-400">
+        <UserRoundXIcon className={SIZES[size].icon} />
+      </AvatarFallback>
+    </Avatar>
+  )
+}
+
+type ConversationMessageUserAvatarSkeletonProps = React.ComponentProps<
+  typeof Skeleton
+> & {
+  size?: keyof typeof SIZES
+}
+
+export function ConversationMessageUserAvatarSkeleton({
+  size = "sm",
+  className,
+  ...props
+}: ConversationMessageUserAvatarSkeletonProps) {
+  return (
+    <Skeleton
+      className={cn("shrink-0 rounded-full", SIZES[size].avatar, className)}
+      {...props}
+    />
+  )
+}
+
+function initials(username: string) {
   return username
     .trim()
     .split(/\s+/)
@@ -73,12 +112,12 @@ function avatarInitials(username: string) {
     .toUpperCase()
 }
 
-function avatarColor(userId: string) {
+function color(userId: string) {
   let hash = 0
 
   for (const char of userId) {
     hash = (hash * 31 + char.codePointAt(0)!) | 0
   }
 
-  return AVATAR_COLORS[(hash >>> 0) % AVATAR_COLORS.length]
+  return COLORS[(hash >>> 0) % COLORS.length]
 }

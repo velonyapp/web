@@ -11,16 +11,21 @@ import {
   MessageHeader,
 } from "@/components/ui/message"
 import { MessageScrollerItem } from "@/components/ui/message-scroller"
+import {
+  ConversationMessageUserAvatar,
+  ConversationMessageUserAvatarSkeleton,
+  ConversationMessageUnknownUserAvatar,
+} from "@/features/conversations/components/conversation-message-user-avatar"
 import type { Message as MessageX } from "@/features/conversations/types/message"
 import type { User } from "@/features/identity/types/user"
 import { cn } from "cn"
-import { ConversationMessageUserAvatar } from "./conversation-message-user-avatar"
 
 type ConversationMessageListItemProps = React.ComponentProps<
   typeof MessageScrollerItem
 > & {
   message: MessageX
   user?: User
+  isUserPending?: boolean
   mergeWithNext?: boolean
   mergeWithPrevious?: boolean
 }
@@ -28,12 +33,11 @@ type ConversationMessageListItemProps = React.ComponentProps<
 export function ConversationMessageListItem({
   message,
   user,
+  isUserPending = false,
   mergeWithNext = false,
   mergeWithPrevious = false,
   ...props
 }: ConversationMessageListItemProps) {
-  const isUserPending = message.userId != null && user === undefined
-
   return (
     <MessageScrollerItem {...props}>
       <Message className={message.state === "ready" ? undefined : "opacity-70"}>
@@ -45,10 +49,13 @@ export function ConversationMessageListItem({
               : "mt-2"
           )}
         >
-          <ConversationMessageUserAvatar
-            user={user}
-            isPending={isUserPending}
-          />
+          {isUserPending ? (
+            <ConversationMessageUserAvatarSkeleton />
+          ) : user ? (
+            <ConversationMessageUserAvatar user={user} />
+          ) : (
+            <ConversationMessageUnknownUserAvatar />
+          )}
         </MessageAvatar>
 
         <MessageContent className="gap-0">

@@ -15,7 +15,9 @@ import { useMessageList } from "@/features/conversations/hooks/use-message-list"
 import { useSyncMessageList } from "@/features/conversations/hooks/use-sync-message-list"
 import { useUsers } from "@/features/identity/hooks/use-users"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
-import { ConversationMessageListItem } from "./conversation-message-list-item"
+import { ConversationMessageListItem } from "@/features/conversations/components/conversation-message-list-item"
+import type { Message } from "@/features/conversations/types/message"
+import { cn } from "cn"
 
 type ConversationMessageListProps = React.ComponentProps<"div"> & {
   conversationId: string
@@ -32,18 +34,15 @@ function EarlierMessagesSpinner() {
   if (!visible) return null
 
   return (
-    <div
-      role="status"
-      className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center"
-    >
-      <span className="sr-only">Loading earlier messages</span>
-      <Spinner className="size-3 text-muted-foreground" aria-hidden="true" />
+    <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
+      <Spinner className="size-3 text-muted-foreground" />
     </div>
   )
 }
 
 export function ConversationMessageList({
   conversationId,
+  className,
   ...props
 }: ConversationMessageListProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
@@ -82,7 +81,10 @@ export function ConversationMessageList({
   if (usersSync.isError) throw usersSync.error
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col px-2" {...props}>
+    <div
+      className={cn("flex h-dvh min-h-0 flex-col px-2", className)}
+      {...props}
+    >
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller className="relative min-h-0 flex-1">
           {messageListSync.isFetchingNextPage && (
@@ -92,9 +94,17 @@ export function ConversationMessageList({
           <MessageScrollerViewport ref={viewportRef} preserveScrollOnPrepend>
             <MessageScrollerContent className="gap-1">
               {messageList.data.map((message, index, messages) => {
-                const previousMessage = messages[index - 1]
-                const nextMessage = messages[index + 1]
-                const minute = Math.floor(message.createTime.getTime() / 60000)
+                const user = users.data?.find(
+                  (user) => user.id === message.userId
+                )
+                const isUserPending =
+                  message.userId !== null && usersSync.isPending
+
+                const mergeWithPrevious = shouldMerge(
+                  message,
+                  messages[index - 1]
+                )
+                const mergeWithNext = shouldMerge(message, messages[index + 1])
 
                 return (
                   <ConversationMessageListItem
@@ -102,22 +112,10 @@ export function ConversationMessageList({
                     ref={index === 0 ? firstMessageRef : undefined}
                     messageId={message.id}
                     message={message}
-                    user={users.data?.find(
-                      (user) => user.id === message.userId
-                    )}
-                    mergeWithPrevious={
-                      message.userId != null &&
-                      previousMessage?.userId === message.userId &&
-                      Math.floor(
-                        previousMessage.createTime.getTime() / 60000
-                      ) === minute
-                    }
-                    mergeWithNext={
-                      message.userId != null &&
-                      nextMessage?.userId === message.userId &&
-                      Math.floor(nextMessage.createTime.getTime() / 60000) ===
-                        minute
-                    }
+                    user={user}
+                    isUserPending={isUserPending}
+                    mergeWithPrevious={mergeWithPrevious}
+                    mergeWithNext={mergeWithNext}
                   />
                 )
               })}
@@ -128,5 +126,15 @@ export function ConversationMessageList({
         </MessageScroller>
       </MessageScrollerProvider>
     </div>
+  )
+}
+
+function shouldMerge(message: Message, otherMessage?: Message) {
+  return (
+    message.userId !== null &&
+    otherMessage !== undefined &&
+    message.userId === otherMessage.userId &&
+    Math.floor(message.createTime.getTime() / 60000) ===
+      Math.floor(otherMessage.createTime.getTime() / 60000)
   )
 }
