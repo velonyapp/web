@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowUp, Paperclip } from "lucide-react"
-import { useRef, useState, type SubmitEvent } from "react"
+import { useRef, useState, type ComponentProps, type SubmitEvent } from "react"
 import TextareaAutosize from "react-textarea-autosize"
 import {
   InputGroup,
@@ -10,18 +10,23 @@ import {
 } from "@/components/ui/input-group"
 import { useCreateMessage } from "@/features/conversations/hooks/use-create-message"
 
-type ConversationMessageInputProps = {
+type ConversationMessageInputProps = ComponentProps<"form"> & {
   conversationId: string
 }
 
 export function ConversationMessageInput({
   conversationId,
+  onSubmit,
+  ...props
 }: ConversationMessageInputProps) {
   const [content, setContent] = useState("")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { mutate } = useCreateMessage(conversationId)
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    onSubmit?.(event)
+    if (event.defaultPrevented) return
+
     event.preventDefault()
     if (!content.trim()) return
 
@@ -31,7 +36,7 @@ export function ConversationMessageInput({
   }
 
   return (
-    <form className="m-3 mt-0" onSubmit={handleSubmit}>
+    <form {...props} onSubmit={handleSubmit}>
       <InputGroup
         className="h-auto min-h-0 gap-1 overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-input has-[[data-slot=input-group-control]:focus-visible]:ring-0"
         style={{ borderRadius: "20px" }}

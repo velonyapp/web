@@ -25,6 +25,7 @@ export function ConversationContent({
       <ConversationMessageInput
         key={conversationId}
         conversationId={conversationId}
+        className="m-3 mt-0"
       />
     </div>
   )
