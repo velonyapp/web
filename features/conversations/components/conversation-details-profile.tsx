@@ -8,15 +8,15 @@ import {
 import type { Conversation } from "@/types/conversation"
 import { cn } from "cn"
 
-type ConversationDetailsContentProps = React.ComponentProps<"div"> & {
+type ConversationDetailsProfileProps = React.ComponentProps<"div"> & {
   conversation: Conversation
 }
 
-export function ConversationDetailsContent({
+export function ConversationDetailsProfile({
   conversation,
   className,
   ...props
-}: ConversationDetailsContentProps) {
+}: ConversationDetailsProfileProps) {
   return (
     <div
       className={cn("flex flex-col items-center gap-4", className)}
@@ -37,7 +37,7 @@ export function ConversationDetailsContent({
   )
 }
 
-export function ConversationDetailsContentSkeleton({
+export function ConversationDetailsProfileSkeleton({
   className,
   ...props
 }: React.ComponentProps<"div">) {
@@ -49,11 +49,17 @@ export function ConversationDetailsContentSkeleton({
       <ConversationAvatarSkeleton size="3xl" />
 
       <div className="w-full space-y-2">
-        <Skeleton className="mx-auto h-6 w-3/5" />
+        <div className="flex h-[1lh] items-center justify-center text-lg">
+          <Skeleton className="h-6 w-3/5" />
+        </div>
 
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="mx-auto h-4 w-3/4" />
+        <div className="leading-relaxed">
+          <div className="flex h-[1lh] items-center">
+            <Skeleton className="h-4 w-full" />
+          </div>
+          <div className="flex h-[1lh] items-center justify-center">
+            <Skeleton className="h-4 w-3/4" />
+          </div>
         </div>
       </div>
     </div>

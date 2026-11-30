@@ -10,9 +10,9 @@ import {
   SubSidebarContent,
 } from "@/components/ui/sub-sidebar"
 import {
-  ConversationDetailsContent,
-  ConversationDetailsContentSkeleton,
-} from "@/features/conversations/components/conversation-details-content"
+  ConversationDetailsProfile,
+  ConversationDetailsProfileSkeleton,
+} from "@/features/conversations/components/conversation-details-profile"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
 import { cn } from "cn"
@@ -62,9 +62,9 @@ export function ConversationDetails({
 
       <SubSidebarContent className="p-6 text-center text-sm">
         {conversation === undefined || conversation.state === "pending" ? (
-          <ConversationDetailsContentSkeleton />
+          <ConversationDetailsProfileSkeleton />
         ) : conversation.state === "ready" ? (
-          <ConversationDetailsContent conversation={conversation} />
+          <ConversationDetailsProfile conversation={conversation} />
         ) : null}
       </SubSidebarContent>
     </SubSidebar>
