@@ -2,14 +2,8 @@
 
 import * as React from "react"
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarHeader,
-} from "@/components/ui/sidebar"
-import { ConversationSidebarList } from "@/features/conversations/components/conversation-sidebar-list"
+import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
+import { ConversationSidebarMenu } from "@/features/conversations/components/conversation-sidebar-menu"
 
 export function ConversationSidebar({
   ...props
@@ -24,11 +18,7 @@ export function ConversationSidebar({
         </div>
       </SidebarHeader>
       <SidebarContent ref={viewportRef}>
-        <SidebarGroup className="px-0">
-          <SidebarGroupContent>
-            <ConversationSidebarList viewportRef={viewportRef} />
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <ConversationSidebarMenu viewportRef={viewportRef} />
       </SidebarContent>
     </Sidebar>
   )

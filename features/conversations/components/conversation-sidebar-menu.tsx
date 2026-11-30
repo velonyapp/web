@@ -3,25 +3,26 @@
 import * as React from "react"
 
 import { Spinner } from "@/components/ui/spinner"
+import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar"
 import { useIntersection } from "@/hooks/use-intersection"
 import { useConversationList } from "@/features/conversations/hooks/use-conversation-list"
 import { useSyncConversationList } from "@/features/conversations/hooks/use-sync-conversation-list"
 import {
-  ConversationSidebarListItem,
-  ConversationSidebarListItemSkeleton,
-} from "@/features/conversations/components/conversation-sidebar-list-item"
+  ConversationSidebarMenuItem,
+  ConversationSidebarMenuItemSkeleton,
+} from "@/features/conversations/components/conversation-sidebar-menu-item"
 import { useConversationLatestMessages } from "@/features/conversations/hooks/use-conversation-latest-messages"
 import { useSyncConversationLatestMessages } from "@/features/conversations/hooks/use-sync-conversation-latest-messages"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
 
-type ConversationSidebarListProps = React.ComponentProps<"div"> & {
+type ConversationSidebarMenuProps = React.ComponentProps<typeof SidebarMenu> & {
   viewportRef: React.RefObject<HTMLDivElement | null>
 }
 
-export function ConversationSidebarList({
+export function ConversationSidebarMenu({
   viewportRef,
   ...props
-}: ConversationSidebarListProps) {
+}: ConversationSidebarMenuProps) {
   const { data: conversations } = useConversationList()
 
   const conversationIds = conversations.map(({ id }) => id)
@@ -44,7 +45,7 @@ export function ConversationSidebarList({
 
   const lastConversationId = conversations.at(-1)?.id
 
-  const observerRef = useIntersection({
+  const observerRef = useIntersection<HTMLLIElement>({
     viewportRef,
     targetId: lastConversationId,
     rootMargin: "0px 0px 750px 0px",
@@ -59,28 +60,28 @@ export function ConversationSidebarList({
 
   if (isPending && conversations.length === 0) {
     return (
-      <div {...props}>
+      <SidebarMenu {...props}>
         {Array.from({ length: 25 }, (_, index) => (
-          <ConversationSidebarListItemSkeleton key={index} />
+          <ConversationSidebarMenuItemSkeleton key={index} />
         ))}
-      </div>
+      </SidebarMenu>
     )
   }
 
   return (
-    <div {...props}>
+    <SidebarMenu {...props}>
       {conversations.map((conversation, index, conversations) => (
-        <ConversationSidebarListItem
+        <ConversationSidebarMenuItem
           key={conversation.id}
           ref={index === conversations.length - 1 ? observerRef : undefined}
           conversation={conversation}
         />
       ))}
       {isFetchingNextPage && (
-        <div className="flex justify-center p-4">
+        <SidebarMenuItem className="flex justify-center p-4">
           <Spinner className="size-3 text-muted-foreground" />
-        </div>
+        </SidebarMenuItem>
       )}
-    </div>
+    </SidebarMenu>
   )
 }

@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 import { ConversationAvatar } from "./conversation-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
+import { SidebarMenuItem } from "@/components/ui/sidebar"
 import {
   Tooltip,
   TooltipContent,
@@ -13,14 +15,17 @@ import { useConversationLatestMessage } from "@/features/conversations/hooks/use
 import { useUser } from "@/features/identity/hooks/use-user"
 import Link from "next/link"
 
-type ConversationSidebarListItemProps = React.ComponentProps<"div"> & {
+type ConversationSidebarMenuItemProps = React.ComponentProps<
+  typeof SidebarMenuItem
+> & {
   conversation: Conversation
 }
 
-export function ConversationSidebarListItem({
+export function ConversationSidebarMenuItem({
   conversation,
+  className,
   ...props
-}: ConversationSidebarListItemProps) {
+}: ConversationSidebarMenuItemProps) {
   const { data: lastMessage } = useConversationLatestMessage(conversation.id)
   const { data: lastMessageUser } = useUser(lastMessage?.userId ?? "")
 
@@ -35,17 +40,22 @@ export function ConversationSidebarListItem({
   }
 
   return (
-    <Tooltip disabled={!lastMessage || isPreviewPending}>
-      <TooltipTrigger
-        render={<Link href={`/c/${conversation.id}`} className="block" />}
-      >
-        <div
-          className="flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden border-b p-4 text-sm leading-tight last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          {...props}
+    <SidebarMenuItem
+      className={cn("border-b last:border-b-0", className)}
+      {...props}
+    >
+      <Tooltip disabled={!lastMessage || isPreviewPending}>
+        <TooltipTrigger
+          render={
+            <Link
+              href={`/c/${conversation.id}`}
+              className="flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            />
+          }
         >
           <ConversationAvatar conversation={conversation} />
 
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+          <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch">
             <div className="flex w-full min-w-0 items-start gap-2">
               <p className="min-w-0 flex-1 truncate">{conversation.title}</p>
 
@@ -65,31 +75,35 @@ export function ConversationSidebarListItem({
               </p>
             </div>
           </div>
-        </div>
-      </TooltipTrigger>
+        </TooltipTrigger>
 
-      <TooltipContent
-        side="right"
-        align="center"
-        className="bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 [&>div]:bg-popover"
-      >
-        <p className="wrap-anywhere whitespace-pre-wrap">{preview}</p>
-      </TooltipContent>
-    </Tooltip>
+        <TooltipContent
+          side="right"
+          align="center"
+          className="bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 [&>div]:bg-popover"
+        >
+          <p className="wrap-anywhere whitespace-pre-wrap">{preview}</p>
+        </TooltipContent>
+      </Tooltip>
+    </SidebarMenuItem>
   )
 }
 
-export function ConversationSidebarListItemSkeleton({
+export function ConversationSidebarMenuItemSkeleton({
+  className,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<typeof SidebarMenuItem>) {
   return (
-    <div
-      className="flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden border-b p-4 text-sm leading-tight last:border-b-0"
+    <SidebarMenuItem
+      className={cn(
+        "flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden border-b p-4 text-sm leading-tight last:border-b-0",
+        className
+      )}
       {...props}
     >
       <Skeleton className="size-10 shrink-0 rounded-full" />
 
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch">
         <div className="flex w-full min-w-0 items-start gap-2">
           <Skeleton className="h-4 w-3/4" />
         </div>
@@ -98,7 +112,7 @@ export function ConversationSidebarListItemSkeleton({
           <Skeleton className="h-3 w-full" />
         </div>
       </div>
-    </div>
+    </SidebarMenuItem>
   )
 }
 
