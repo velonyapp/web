@@ -2,7 +2,10 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { ConversationAvatar } from "./conversation-avatar"
+import {
+  ConversationAvatar,
+  ConversationAvatarSkeleton,
+} from "./conversation-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarMenuItem } from "@/components/ui/sidebar"
 import {
@@ -101,7 +104,7 @@ export function ConversationSidebarMenuItemSkeleton({
       )}
       {...props}
     >
-      <Skeleton className="size-10 shrink-0 rounded-full" />
+      <ConversationAvatarSkeleton />
 
       <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch">
         <div className="flex w-full min-w-0 items-start gap-2">

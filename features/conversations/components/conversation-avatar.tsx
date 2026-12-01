@@ -4,6 +4,24 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Conversation } from "@/types/conversation"
 import { cn } from "cn"
+import {
+  AnchorIcon,
+  CompassIcon,
+  FlameIcon,
+  Flower2Icon,
+  GemIcon,
+  LeafIcon,
+  MoonIcon,
+  MountainIcon,
+  OrbitIcon,
+  RocketIcon,
+  SparklesIcon,
+  StarIcon,
+  SunIcon,
+  WavesIcon,
+  WindIcon,
+  ZapIcon,
+} from "lucide-react"
 
 const COLORS = [
   "bg-rose-500/15 text-rose-300",
@@ -24,14 +42,33 @@ const COLORS = [
   "bg-slate-500/15 text-slate-300",
 ]
 
+const ICONS = [
+  StarIcon,
+  SunIcon,
+  MoonIcon,
+  OrbitIcon,
+  LeafIcon,
+  Flower2Icon,
+  MountainIcon,
+  WavesIcon,
+  FlameIcon,
+  ZapIcon,
+  SparklesIcon,
+  WindIcon,
+  CompassIcon,
+  RocketIcon,
+  GemIcon,
+  AnchorIcon,
+]
+
 const SIZES = {
-  xs: { avatar: "size-6", fallback: "text-[10px]" },
-  sm: { avatar: "size-8", fallback: "text-xs" },
-  md: { avatar: "size-10", fallback: "text-sm" },
-  lg: { avatar: "size-12", fallback: "text-lg" },
-  xl: { avatar: "size-16", fallback: "text-2xl" },
-  "2xl": { avatar: "size-20", fallback: "text-3xl" },
-  "3xl": { avatar: "size-24", fallback: "text-4xl" },
+  xs: { avatar: "size-6", icon: "size-3" },
+  sm: { avatar: "size-8", icon: "size-4" },
+  md: { avatar: "size-10", icon: "size-5" },
+  lg: { avatar: "size-12", icon: "size-6" },
+  xl: { avatar: "size-16", icon: "size-8" },
+  "2xl": { avatar: "size-20", icon: "size-10" },
+  "3xl": { avatar: "size-24", icon: "size-12" },
 }
 
 type ConversationAvatarProps = Omit<
@@ -48,17 +85,29 @@ export function ConversationAvatar({
   className,
   ...props
 }: ConversationAvatarProps) {
+  const avatarHash = hash(conversation.id)
+  const Icon = ICONS[(avatarHash >>> 16) % ICONS.length]
+
   return (
-    <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
-      <AvatarImage src={conversation.avatarUrl ?? undefined} alt="Avatar" />
+    <Avatar
+      className={cn(
+        "rounded-[20%] after:rounded-[inherit]",
+        SIZES[size].avatar,
+        className
+      )}
+      {...props}
+    >
+      <AvatarImage
+        className="rounded-[inherit]"
+        src={conversation.avatarUrl ?? undefined}
+        alt={`${conversation.title} avatar`}
+      />
       <AvatarFallback
-        className={cn(
-          "font-medium",
-          SIZES[size].fallback,
-          color(conversation.id)
-        )}
+        role="img"
+        aria-label={`${conversation.title} avatar`}
+        className={cn("rounded-[inherit]", COLORS[avatarHash % COLORS.length])}
       >
-        {initials(conversation.title)}
+        <Icon className={SIZES[size].icon} aria-hidden="true" />
       </AvatarFallback>
     </Avatar>
   )
@@ -75,29 +124,18 @@ export function ConversationAvatarSkeleton({
 }: ConversationAvatarSkeletonProps) {
   return (
     <Skeleton
-      className={cn("shrink-0 rounded-full", SIZES[size].avatar, className)}
+      className={cn("shrink-0 rounded-[20%]", SIZES[size].avatar, className)}
       {...props}
     />
   )
 }
 
-function initials(title: string) {
-  return title
-    .trim()
-    .split(/\s+/)
-    .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase()
-}
-
-function color(conversationId: string) {
+function hash(conversationId: string) {
   let hash = 0
 
   for (const char of conversationId) {
     hash = (hash * 31 + char.codePointAt(0)!) | 0
   }
 
-  return COLORS[(hash >>> 0) % COLORS.length]
+  return hash >>> 0
 }
