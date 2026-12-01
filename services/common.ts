@@ -1,10 +1,12 @@
 import * as z from "zod"
 
 import type { Conversation } from "@/types/conversation"
+import type { ConversationUser } from "@/types/conversation-user"
 import type { Message } from "@/types/message"
 import type { User } from "@/types/user"
 import {
   conversationName,
+  conversationUserName,
   messageName,
   userName,
 } from "@/lib/api/resource-names"
@@ -14,6 +16,14 @@ export const ConversationSchema = z.object({
   title: z.string(),
   description: z.string(),
   avatarUrl: z.string().optional(),
+  createTime: z.coerce.date(),
+  updateTime: z.coerce.date(),
+})
+
+export const ConversationUserSchema = z.object({
+  name: z.string(),
+  user: z.string(),
+  role: z.enum(["OWNER", "ADMIN", "MEMBER"]),
   createTime: z.coerce.date(),
   updateTime: z.coerce.date(),
 })
@@ -37,6 +47,27 @@ export function toConversation(
     state: "ready",
     createTime: conversation.createTime,
     updateTime: conversation.updateTime,
+  }
+}
+
+export function toConversationUser(
+  conversationUser: z.output<typeof ConversationUserSchema>
+): ConversationUser {
+  const name = conversationUserName.match(conversationUser.name)
+  const roles = {
+    OWNER: "owner",
+    ADMIN: "admin",
+    MEMBER: "member",
+  } as const
+
+  return {
+    id: name.conversation_user.toString(),
+    conversationId: name.conversation.toString(),
+    userId: userName.match(conversationUser.user).user.toString(),
+    role: roles[conversationUser.role],
+    state: "ready",
+    createTime: conversationUser.createTime,
+    updateTime: conversationUser.updateTime,
   }
 }
 

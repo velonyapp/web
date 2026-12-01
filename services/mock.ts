@@ -2,6 +2,7 @@ import type * as z from "zod"
 
 import type {
   ConversationSchema,
+  ConversationUserSchema,
   MessageSchema,
   UserSchema,
 } from "@/services/common"
@@ -289,6 +290,1333 @@ export const conversationsMock = new Map<
       title: "Planning Committee",
       description:
         "Coordinating upcoming community events, assigning responsibilities, and tracking preparations.",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+])
+
+export const conversationUsersMock = new Map<
+  string,
+  z.input<typeof ConversationUserSchema>
+>([
+  // The Boys
+  [
+    "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/c33b38bb-4fbd-4195-ae0d-a09e6197a704",
+    {
+      name: "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/c33b38bb-4fbd-4195-ae0d-a09e6197a704",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "OWNER",
+      createTime: "2026-11-12T02:34:00Z",
+      updateTime: "2026-11-12T02:34:00Z",
+    },
+  ],
+  [
+    "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/1db435dc-abd4-4d79-8292-ea371b47be2c",
+    {
+      name: "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/1db435dc-abd4-4d79-8292-ea371b47be2c",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "ADMIN",
+      createTime: "2026-11-12T02:34:00Z",
+      updateTime: "2026-11-12T02:34:00Z",
+    },
+  ],
+  [
+    "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/88fc3766-f17a-4c60-8be5-f0496adbe7ed",
+    {
+      name: "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/88fc3766-f17a-4c60-8be5-f0496adbe7ed",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "MEMBER",
+      createTime: "2026-11-12T02:34:00Z",
+      updateTime: "2026-11-12T02:34:00Z",
+    },
+  ],
+  [
+    "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/e8ac5406-03ef-4b76-af92-4e04ff08bc06",
+    {
+      name: "conversations/8d6f0a21-4b7e-4c93-a1d5-29f8e0b63c74/users/e8ac5406-03ef-4b76-af92-4e04ff08bc06",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-11-12T02:34:00Z",
+      updateTime: "2026-11-12T02:34:00Z",
+    },
+  ],
+
+  // Certified Yappers
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/661d7c9e-383e-4f8e-8343-e06a584914d3",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/661d7c9e-383e-4f8e-8343-e06a584914d3",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "OWNER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/4c23d276-27d7-4dad-813b-111dffcc33ce",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/4c23d276-27d7-4dad-813b-111dffcc33ce",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/8ed1e97d-168f-4517-a75b-474e161672b7",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/8ed1e97d-168f-4517-a75b-474e161672b7",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/f395f932-7314-4a85-8de2-0de46cbb0d58",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/f395f932-7314-4a85-8de2-0de46cbb0d58",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/5a9faf13-f6bc-4814-bc6a-31945839b85e",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/5a9faf13-f6bc-4814-bc6a-31945839b85e",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/b774f61b-ac21-41e1-87ad-ee6af9b2a992",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/b774f61b-ac21-41e1-87ad-ee6af9b2a992",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/b0a718bc-0d8d-4aba-9d06-0af8e5f3626d",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/b0a718bc-0d8d-4aba-9d06-0af8e5f3626d",
+      user: "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/abf15dc3-ecbc-4ee7-a393-935729a207da",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/abf15dc3-ecbc-4ee7-a393-935729a207da",
+      user: "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/cf7bc393-e9b8-4dbe-bac6-fe703c2b837e",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/cf7bc393-e9b8-4dbe-bac6-fe703c2b837e",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/da008846-bbc6-4455-b356-d410434aab4d",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/da008846-bbc6-4455-b356-d410434aab4d",
+      user: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/6177d73b-27d8-4f9f-aeeb-fb7db249ca30",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/6177d73b-27d8-4f9f-aeeb-fb7db249ca30",
+      user: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+  [
+    "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/a8dc42ec-4fd5-44f9-b0ad-f83f3d02eb3b",
+    {
+      name: "conversations/3c91f7a0-6d24-4b85-ae19-5f02c8d74b63/users/a8dc42ec-4fd5-44f9-b0ad-f83f3d02eb3b",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-11-11T07:48:00Z",
+      updateTime: "2026-11-11T07:48:00Z",
+    },
+  ],
+
+  // Weekend Plans
+  [
+    "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/6dfa7e0e-c938-42cc-8185-83f02a26267a",
+    {
+      name: "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/6dfa7e0e-c938-42cc-8185-83f02a26267a",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "OWNER",
+      createTime: "2026-11-10T08:00:00Z",
+      updateTime: "2026-11-10T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/0cac207e-3690-4522-9c75-84ea30bda538",
+    {
+      name: "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/0cac207e-3690-4522-9c75-84ea30bda538",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-10T08:00:00Z",
+      updateTime: "2026-11-10T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/e54deda3-c918-4544-b582-9446fdde3b30",
+    {
+      name: "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/e54deda3-c918-4544-b582-9446fdde3b30",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "MEMBER",
+      createTime: "2026-11-10T08:00:00Z",
+      updateTime: "2026-11-10T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/2745ab09-b862-42f2-a8ca-59409bc98821",
+    {
+      name: "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/2745ab09-b862-42f2-a8ca-59409bc98821",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-11-10T08:00:00Z",
+      updateTime: "2026-11-10T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/a7551b1d-8045-44ef-b7e0-92263b5c9854",
+    {
+      name: "conversations/f2a74d91-0b63-4e58-9c12-7d85a3e6f204/users/a7551b1d-8045-44ef-b7e0-92263b5c9854",
+      user: "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+      role: "MEMBER",
+      createTime: "2026-11-10T08:00:00Z",
+      updateTime: "2026-11-10T08:00:00Z",
+    },
+  ],
+
+  // Skill Issue
+  [
+    "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/74af1d85-a26b-4cc4-9f0f-2f32703a8114",
+    {
+      name: "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/74af1d85-a26b-4cc4-9f0f-2f32703a8114",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "OWNER",
+      createTime: "2026-11-10T07:00:00Z",
+      updateTime: "2026-11-10T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/e1690549-dcec-4d5b-aa56-05edd1fa3b01",
+    {
+      name: "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/e1690549-dcec-4d5b-aa56-05edd1fa3b01",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-10T07:00:00Z",
+      updateTime: "2026-11-10T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/dac173ed-7fb8-4db5-8224-f0950dffad33",
+    {
+      name: "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/dac173ed-7fb8-4db5-8224-f0950dffad33",
+      user: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      role: "MEMBER",
+      createTime: "2026-11-10T07:00:00Z",
+      updateTime: "2026-11-10T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/6da5d59f-6320-4c03-85be-7f31b17ed44e",
+    {
+      name: "conversations/a5e20c87-9f31-4d64-b782-0c96e1a35f48/users/6da5d59f-6320-4c03-85be-7f31b17ed44e",
+      user: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      role: "MEMBER",
+      createTime: "2026-11-10T07:00:00Z",
+      updateTime: "2026-11-10T07:00:00Z",
+    },
+  ],
+
+  // Family Group ❤️
+  [
+    "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/2b9bd0f3-8f0e-418d-92fd-9be4a38a9314",
+    {
+      name: "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/2b9bd0f3-8f0e-418d-92fd-9be4a38a9314",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "OWNER",
+      createTime: "2026-11-09T08:00:00Z",
+      updateTime: "2026-11-09T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/31af51d6-ae89-4a9e-a784-5039e60734d7",
+    {
+      name: "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/31af51d6-ae89-4a9e-a784-5039e60734d7",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-09T08:00:00Z",
+      updateTime: "2026-11-09T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/3a4a2c2e-f4c1-4881-bfc8-ce21f6bafecd",
+    {
+      name: "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/3a4a2c2e-f4c1-4881-bfc8-ce21f6bafecd",
+      user: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      role: "MEMBER",
+      createTime: "2026-11-09T08:00:00Z",
+      updateTime: "2026-11-09T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/4fb6eda0-7f48-4f20-8177-63ca430e25b2",
+    {
+      name: "conversations/6b3d18f2-7a90-4c51-8e46-d2f09a73b615/users/4fb6eda0-7f48-4f20-8177-63ca430e25b2",
+      user: "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+      role: "MEMBER",
+      createTime: "2026-11-09T08:00:00Z",
+      updateTime: "2026-11-09T08:00:00Z",
+    },
+  ],
+
+  // Makan Mana?
+  [
+    "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/51b8212e-0000-4ad4-873e-c3b07a2c729f",
+    {
+      name: "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/51b8212e-0000-4ad4-873e-c3b07a2c729f",
+      user: "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+      role: "OWNER",
+      createTime: "2026-11-08T07:00:00Z",
+      updateTime: "2026-11-08T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/1a474d0f-d719-40ef-973d-2fcb792e3391",
+    {
+      name: "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/1a474d0f-d719-40ef-973d-2fcb792e3391",
+      user: "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+      role: "ADMIN",
+      createTime: "2026-11-08T07:00:00Z",
+      updateTime: "2026-11-08T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/b022dac3-e863-411c-b9e8-979000d363a0",
+    {
+      name: "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/b022dac3-e863-411c-b9e8-979000d363a0",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "MEMBER",
+      createTime: "2026-11-08T07:00:00Z",
+      updateTime: "2026-11-08T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/163b42a2-a357-4a53-93da-1c5f504c1fbc",
+    {
+      name: "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/163b42a2-a357-4a53-93da-1c5f504c1fbc",
+      user: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      role: "MEMBER",
+      createTime: "2026-11-08T07:00:00Z",
+      updateTime: "2026-11-08T07:00:00Z",
+    },
+  ],
+  [
+    "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/f1802f96-5be3-4c56-a6ee-4a6e7fd277b2",
+    {
+      name: "conversations/c7f49a20-1e63-4b85-9d72-a0e36f18c954/users/f1802f96-5be3-4c56-a6ee-4a6e7fd277b2",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "MEMBER",
+      createTime: "2026-11-08T07:00:00Z",
+      updateTime: "2026-11-08T07:00:00Z",
+    },
+  ],
+
+  // Deadline Survivors
+  [
+    "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/28a92a54-9579-4bba-96ef-9e3771de35bd",
+    {
+      name: "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/28a92a54-9579-4bba-96ef-9e3771de35bd",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "OWNER",
+      createTime: "2026-11-07T06:00:00Z",
+      updateTime: "2026-11-07T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/359571e7-193b-46a7-8474-50cc117fba58",
+    {
+      name: "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/359571e7-193b-46a7-8474-50cc117fba58",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-07T06:00:00Z",
+      updateTime: "2026-11-07T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/88a680a0-6c6e-4958-83e4-519c7daac28d",
+    {
+      name: "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/88a680a0-6c6e-4958-83e4-519c7daac28d",
+      user: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      role: "MEMBER",
+      createTime: "2026-11-07T06:00:00Z",
+      updateTime: "2026-11-07T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/0e8b4492-851c-42eb-9df0-0cee7969e844",
+    {
+      name: "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/0e8b4492-851c-42eb-9df0-0cee7969e844",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "MEMBER",
+      createTime: "2026-11-07T06:00:00Z",
+      updateTime: "2026-11-07T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/46f5efeb-371c-46b1-8aa9-dedeff500efd",
+    {
+      name: "conversations/91e5d3a7-2b60-4f84-ac19-6d72e0b35f48/users/46f5efeb-371c-46b1-8aa9-dedeff500efd",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2026-11-07T06:00:00Z",
+      updateTime: "2026-11-07T06:00:00Z",
+    },
+  ],
+
+  // No Context Allowed
+  [
+    "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/1017d78c-f2ee-4801-b227-d7b9cf2187be",
+    {
+      name: "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/1017d78c-f2ee-4801-b227-d7b9cf2187be",
+      user: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      role: "OWNER",
+      createTime: "2026-11-06T05:00:00Z",
+      updateTime: "2026-11-06T05:00:00Z",
+    },
+  ],
+  [
+    "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/5fbdae29-4aab-4309-a420-1e0ce206ca09",
+    {
+      name: "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/5fbdae29-4aab-4309-a420-1e0ce206ca09",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "ADMIN",
+      createTime: "2026-11-06T05:00:00Z",
+      updateTime: "2026-11-06T05:00:00Z",
+    },
+  ],
+  [
+    "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/60f1f17e-7486-4104-b3b4-546315b5aa93",
+    {
+      name: "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/60f1f17e-7486-4104-b3b4-546315b5aa93",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "MEMBER",
+      createTime: "2026-11-06T05:00:00Z",
+      updateTime: "2026-11-06T05:00:00Z",
+    },
+  ],
+  [
+    "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/7a4b09ad-9fee-41f6-a9ec-906f3caafe8c",
+    {
+      name: "conversations/4a0f89c2-6e31-4b75-9d48-f1a63e20c857/users/7a4b09ad-9fee-41f6-a9ec-906f3caafe8c",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "MEMBER",
+      createTime: "2026-11-06T05:00:00Z",
+      updateTime: "2026-11-06T05:00:00Z",
+    },
+  ],
+
+  // People Who Never Reply
+  [
+    "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/ccf263d3-f0b9-4917-a8e9-11acd05767bc",
+    {
+      name: "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/ccf263d3-f0b9-4917-a8e9-11acd05767bc",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "OWNER",
+      createTime: "2026-11-05T04:00:00Z",
+      updateTime: "2026-11-05T04:00:00Z",
+    },
+  ],
+  [
+    "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/b2d98035-3146-4243-9cda-00d1552b932e",
+    {
+      name: "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/b2d98035-3146-4243-9cda-00d1552b932e",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-05T04:00:00Z",
+      updateTime: "2026-11-05T04:00:00Z",
+    },
+  ],
+  [
+    "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/59e08844-45d9-4079-b7b0-185188663b63",
+    {
+      name: "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/59e08844-45d9-4079-b7b0-185188663b63",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2026-11-05T04:00:00Z",
+      updateTime: "2026-11-05T04:00:00Z",
+    },
+  ],
+  [
+    "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/4e217197-02f4-4f50-bbcb-4b1a519ee960",
+    {
+      name: "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/4e217197-02f4-4f50-bbcb-4b1a519ee960",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-11-05T04:00:00Z",
+      updateTime: "2026-11-05T04:00:00Z",
+    },
+  ],
+  [
+    "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/f4f4162b-5360-47f9-a2d3-8b77c3e83029",
+    {
+      name: "conversations/e3b62d90-5c17-4a84-bf39-8d01e7c25a64/users/f4f4162b-5360-47f9-a2d3-8b77c3e83029",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-11-05T04:00:00Z",
+      updateTime: "2026-11-05T04:00:00Z",
+    },
+  ],
+
+  // Movie Night 🍿
+  [
+    "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/d5ed61b1-8833-43b2-8d66-4a4b2fa1db19",
+    {
+      name: "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/d5ed61b1-8833-43b2-8d66-4a4b2fa1db19",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "OWNER",
+      createTime: "2026-11-04T03:00:00Z",
+      updateTime: "2026-11-04T03:00:00Z",
+    },
+  ],
+  [
+    "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/2eda9a5b-970a-40e2-9f2d-24969bcf1fbd",
+    {
+      name: "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/2eda9a5b-970a-40e2-9f2d-24969bcf1fbd",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-11-04T03:00:00Z",
+      updateTime: "2026-11-04T03:00:00Z",
+    },
+  ],
+  [
+    "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/ffa17d09-7935-48ef-809d-5f0fa00b0fe9",
+    {
+      name: "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/ffa17d09-7935-48ef-809d-5f0fa00b0fe9",
+      user: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      role: "MEMBER",
+      createTime: "2026-11-04T03:00:00Z",
+      updateTime: "2026-11-04T03:00:00Z",
+    },
+  ],
+  [
+    "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/9e2051f7-f373-4997-a8cb-e92f44ef8b6e",
+    {
+      name: "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/9e2051f7-f373-4997-a8cb-e92f44ef8b6e",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-11-04T03:00:00Z",
+      updateTime: "2026-11-04T03:00:00Z",
+    },
+  ],
+  [
+    "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/93f8b198-c41c-4716-825f-6cc92e8dea1b",
+    {
+      name: "conversations/7f21c8a4-0d63-4e95-b2a7-5c91f6d38e40/users/93f8b198-c41c-4716-825f-6cc92e8dea1b",
+      user: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      role: "MEMBER",
+      createTime: "2026-11-04T03:00:00Z",
+      updateTime: "2026-11-04T03:00:00Z",
+    },
+  ],
+
+  // Frontend Developers
+  [
+    "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/989141b6-effd-4ef0-9146-7904e4192d7b",
+    {
+      name: "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/989141b6-effd-4ef0-9146-7904e4192d7b",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "OWNER",
+      createTime: "2026-11-03T12:00:00Z",
+      updateTime: "2026-11-03T12:00:00Z",
+    },
+  ],
+  [
+    "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/a6124ba0-95c1-467f-a612-f174a73de61a",
+    {
+      name: "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/a6124ba0-95c1-467f-a612-f174a73de61a",
+      user: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      role: "ADMIN",
+      createTime: "2026-11-03T12:00:00Z",
+      updateTime: "2026-11-03T12:00:00Z",
+    },
+  ],
+  [
+    "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/8a35ae81-8dcf-431b-8af0-106ab395b84c",
+    {
+      name: "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/8a35ae81-8dcf-431b-8af0-106ab395b84c",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "MEMBER",
+      createTime: "2026-11-03T12:00:00Z",
+      updateTime: "2026-11-03T12:00:00Z",
+    },
+  ],
+  [
+    "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/0f1129c9-ab3a-4c80-8c4a-51106e357eed",
+    {
+      name: "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/0f1129c9-ab3a-4c80-8c4a-51106e357eed",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "MEMBER",
+      createTime: "2026-11-03T12:00:00Z",
+      updateTime: "2026-11-03T12:00:00Z",
+    },
+  ],
+  [
+    "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/f510005e-e2f2-4c01-af7d-c5b7c5d3152b",
+    {
+      name: "conversations/b1d29f60-4c75-4a83-9e16-f0c38d72a954/users/f510005e-e2f2-4c01-af7d-c5b7c5d3152b",
+      user: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      role: "MEMBER",
+      createTime: "2026-11-03T12:00:00Z",
+      updateTime: "2026-11-03T12:00:00Z",
+    },
+  ],
+
+  // Project Phoenix
+  [
+    "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/430d0fea-a043-4aa5-83c0-2b5af7aba692",
+    {
+      name: "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/430d0fea-a043-4aa5-83c0-2b5af7aba692",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "OWNER",
+      createTime: "2026-11-02T09:30:00Z",
+      updateTime: "2026-11-02T09:30:00Z",
+    },
+  ],
+  [
+    "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/50842dfc-64ca-49be-bc1d-d97ef8cd37bf",
+    {
+      name: "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/50842dfc-64ca-49be-bc1d-d97ef8cd37bf",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "ADMIN",
+      createTime: "2026-11-02T09:30:00Z",
+      updateTime: "2026-11-02T09:30:00Z",
+    },
+  ],
+  [
+    "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/3c8b2d3d-3396-46f3-bbdb-4499e1bff53c",
+    {
+      name: "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/3c8b2d3d-3396-46f3-bbdb-4499e1bff53c",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "MEMBER",
+      createTime: "2026-11-02T09:30:00Z",
+      updateTime: "2026-11-02T09:30:00Z",
+    },
+  ],
+  [
+    "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/60703811-40be-4ef1-a852-6edc72df9eee",
+    {
+      name: "conversations/d8a30e71-5f42-4c96-b1e7-29f64a0d83c5/users/60703811-40be-4ef1-a852-6edc72df9eee",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "MEMBER",
+      createTime: "2026-11-02T09:30:00Z",
+      updateTime: "2026-11-02T09:30:00Z",
+    },
+  ],
+
+  // Design Feedback
+  [
+    "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/ecfc5248-07d5-492f-80db-9f68ad89460d",
+    {
+      name: "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/ecfc5248-07d5-492f-80db-9f68ad89460d",
+      user: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      role: "OWNER",
+      createTime: "2026-11-01T14:20:00Z",
+      updateTime: "2026-11-01T14:20:00Z",
+    },
+  ],
+  [
+    "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/6b503150-648b-4e25-84af-9386e4be28bb",
+    {
+      name: "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/6b503150-648b-4e25-84af-9386e4be28bb",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "ADMIN",
+      createTime: "2026-11-01T14:20:00Z",
+      updateTime: "2026-11-01T14:20:00Z",
+    },
+  ],
+  [
+    "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/b516f771-8acc-4d75-a299-60ce5585bd26",
+    {
+      name: "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/b516f771-8acc-4d75-a299-60ce5585bd26",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "MEMBER",
+      createTime: "2026-11-01T14:20:00Z",
+      updateTime: "2026-11-01T14:20:00Z",
+    },
+  ],
+  [
+    "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/2d988912-60f1-467a-9ea9-c5c5947f1aeb",
+    {
+      name: "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/2d988912-60f1-467a-9ea9-c5c5947f1aeb",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-11-01T14:20:00Z",
+      updateTime: "2026-11-01T14:20:00Z",
+    },
+  ],
+  [
+    "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/45bb27a6-41d0-4a72-994f-c4b6f594cad7",
+    {
+      name: "conversations/5e82c1a9-3d70-4f65-a2b8-91d4e6f03c72/users/45bb27a6-41d0-4a72-994f-c4b6f594cad7",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2026-11-01T14:20:00Z",
+      updateTime: "2026-11-01T14:20:00Z",
+    },
+  ],
+
+  // Random
+  [
+    "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/498abac5-55be-42b6-9b88-747bee187d79",
+    {
+      name: "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/498abac5-55be-42b6-9b88-747bee187d79",
+      user: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      role: "OWNER",
+      createTime: "2026-10-30T11:00:00Z",
+      updateTime: "2026-10-30T11:00:00Z",
+    },
+  ],
+  [
+    "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/06a9e3c2-7498-49c0-9e0d-9cad263245f7",
+    {
+      name: "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/06a9e3c2-7498-49c0-9e0d-9cad263245f7",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-30T11:00:00Z",
+      updateTime: "2026-10-30T11:00:00Z",
+    },
+  ],
+  [
+    "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/9f8996c7-8f06-40ac-a4ff-c7d9525418c6",
+    {
+      name: "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/9f8996c7-8f06-40ac-a4ff-c7d9525418c6",
+      user: "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+      role: "MEMBER",
+      createTime: "2026-10-30T11:00:00Z",
+      updateTime: "2026-10-30T11:00:00Z",
+    },
+  ],
+  [
+    "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/ccd87b83-689f-4e88-b4b1-92e7de709823",
+    {
+      name: "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/ccd87b83-689f-4e88-b4b1-92e7de709823",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "MEMBER",
+      createTime: "2026-10-30T11:00:00Z",
+      updateTime: "2026-10-30T11:00:00Z",
+    },
+  ],
+  [
+    "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/5bab8787-d2ff-4a76-ab8e-2af45c54939c",
+    {
+      name: "conversations/0f7a93c2-6e41-4b85-9d27-a8c50e13f694/users/5bab8787-d2ff-4a76-ab8e-2af45c54939c",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-10-30T11:00:00Z",
+      updateTime: "2026-10-30T11:00:00Z",
+    },
+  ],
+
+  // New Group
+  [
+    "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74/users/0a54f2be-cb3b-485f-8549-1bf88b397528",
+    {
+      name: "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74/users/0a54f2be-cb3b-485f-8549-1bf88b397528",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "OWNER",
+      createTime: "2026-10-29T08:00:00Z",
+      updateTime: "2026-10-29T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74/users/a0c4e634-3acd-4c5d-aaba-e1fe4bf880c2",
+    {
+      name: "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74/users/a0c4e634-3acd-4c5d-aaba-e1fe4bf880c2",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "MEMBER",
+      createTime: "2026-10-29T08:00:00Z",
+      updateTime: "2026-10-29T08:00:00Z",
+    },
+  ],
+  [
+    "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74/users/32a777cb-88eb-4db4-8f0c-1b4d10899e83",
+    {
+      name: "conversations/2a9f61d8-4c73-4e50-b8d1-6f20a95e3c74/users/32a777cb-88eb-4db4-8f0c-1b4d10899e83",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2026-10-29T08:00:00Z",
+      updateTime: "2026-10-29T08:00:00Z",
+    },
+  ],
+
+  // Book Club
+  [
+    "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/c1b1af6d-de67-4558-adcc-219dbec51a17",
+    {
+      name: "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/c1b1af6d-de67-4558-adcc-219dbec51a17",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "OWNER",
+      createTime: "2026-10-28T10:15:00Z",
+      updateTime: "2026-10-28T10:15:00Z",
+    },
+  ],
+  [
+    "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/7248be74-da94-4e9e-95ac-311c06a391f4",
+    {
+      name: "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/7248be74-da94-4e9e-95ac-311c06a391f4",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-28T10:15:00Z",
+      updateTime: "2026-10-28T10:15:00Z",
+    },
+  ],
+  [
+    "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/5d0a63aa-b405-4198-a124-49f79755901b",
+    {
+      name: "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/5d0a63aa-b405-4198-a124-49f79755901b",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-10-28T10:15:00Z",
+      updateTime: "2026-10-28T10:15:00Z",
+    },
+  ],
+  [
+    "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/6b3a0915-f399-4f1d-a098-1a814ba227c4",
+    {
+      name: "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/6b3a0915-f399-4f1d-a098-1a814ba227c4",
+      user: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      role: "MEMBER",
+      createTime: "2026-10-28T10:15:00Z",
+      updateTime: "2026-10-28T10:15:00Z",
+    },
+  ],
+  [
+    "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/1a4814ec-18ed-4afe-b69b-5b74e56f684c",
+    {
+      name: "conversations/9c31d7a5-0e62-4f84-a9b1-3d75e20c6f48/users/1a4814ec-18ed-4afe-b69b-5b74e56f684c",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-10-28T10:15:00Z",
+      updateTime: "2026-10-28T10:15:00Z",
+    },
+  ],
+
+  // Travel Buddies ✈️
+  [
+    "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/c3137a1a-5c75-4fb3-af13-d2fee5729b53",
+    {
+      name: "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/c3137a1a-5c75-4fb3-af13-d2fee5729b53",
+      user: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      role: "OWNER",
+      createTime: "2026-10-27T13:40:00Z",
+      updateTime: "2026-10-27T13:40:00Z",
+    },
+  ],
+  [
+    "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/0bb300da-8484-4720-ab5f-f8249c7ea354",
+    {
+      name: "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/0bb300da-8484-4720-ab5f-f8249c7ea354",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-27T13:40:00Z",
+      updateTime: "2026-10-27T13:40:00Z",
+    },
+  ],
+  [
+    "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/5c08f019-422e-455f-9a09-0dbcdfdc3ea7",
+    {
+      name: "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/5c08f019-422e-455f-9a09-0dbcdfdc3ea7",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-10-27T13:40:00Z",
+      updateTime: "2026-10-27T13:40:00Z",
+    },
+  ],
+  [
+    "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/2da8ea3c-9f17-452f-a94e-eb8faca35c15",
+    {
+      name: "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/2da8ea3c-9f17-452f-a94e-eb8faca35c15",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-10-27T13:40:00Z",
+      updateTime: "2026-10-27T13:40:00Z",
+    },
+  ],
+  [
+    "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/fea432c6-cf45-4167-82fd-1323c9df23e8",
+    {
+      name: "conversations/4d82e6a1-7f30-4c95-b2e8-0a63d19f5c74/users/fea432c6-cf45-4167-82fd-1323c9df23e8",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "MEMBER",
+      createTime: "2026-10-27T13:40:00Z",
+      updateTime: "2026-10-27T13:40:00Z",
+    },
+  ],
+
+  // Untitled Conversation
+  [
+    "conversations/6f0a28d3-9c41-4e75-a3b8-1d92f60c7e54/users/260beb65-503e-4384-b6a7-bd6916009329",
+    {
+      name: "conversations/6f0a28d3-9c41-4e75-a3b8-1d92f60c7e54/users/260beb65-503e-4384-b6a7-bd6916009329",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "OWNER",
+      createTime: "2026-10-26T06:00:00Z",
+      updateTime: "2026-10-26T06:00:00Z",
+    },
+  ],
+  [
+    "conversations/6f0a28d3-9c41-4e75-a3b8-1d92f60c7e54/users/9b43e1b4-224c-494a-9acc-21398e066f78",
+    {
+      name: "conversations/6f0a28d3-9c41-4e75-a3b8-1d92f60c7e54/users/9b43e1b4-224c-494a-9acc-21398e066f78",
+      user: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      role: "MEMBER",
+      createTime: "2026-10-26T06:00:00Z",
+      updateTime: "2026-10-26T06:00:00Z",
+    },
+  ],
+
+  // Photography Enthusiasts
+  [
+    "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/27d8b8e0-33a4-4182-89e5-8ed0e1d9f3b2",
+    {
+      name: "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/27d8b8e0-33a4-4182-89e5-8ed0e1d9f3b2",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "OWNER",
+      createTime: "2026-10-25T09:20:00Z",
+      updateTime: "2026-10-25T09:20:00Z",
+    },
+  ],
+  [
+    "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/63cc6668-1062-4970-9544-8e18cbcfa936",
+    {
+      name: "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/63cc6668-1062-4970-9544-8e18cbcfa936",
+      user: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      role: "ADMIN",
+      createTime: "2026-10-25T09:20:00Z",
+      updateTime: "2026-10-25T09:20:00Z",
+    },
+  ],
+  [
+    "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/930972d7-d045-4766-82b4-7f5c4ce3cb55",
+    {
+      name: "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/930972d7-d045-4766-82b4-7f5c4ce3cb55",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "MEMBER",
+      createTime: "2026-10-25T09:20:00Z",
+      updateTime: "2026-10-25T09:20:00Z",
+    },
+  ],
+  [
+    "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/8df400ab-1420-4152-9427-88b8730fe4e9",
+    {
+      name: "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/8df400ab-1420-4152-9427-88b8730fe4e9",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "MEMBER",
+      createTime: "2026-10-25T09:20:00Z",
+      updateTime: "2026-10-25T09:20:00Z",
+    },
+  ],
+  [
+    "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/f64c327c-b920-43c7-ae08-1d5d77b1f101",
+    {
+      name: "conversations/a3e71d90-5b62-4f84-8c19-0d75a2e63f48/users/f64c327c-b920-43c7-ae08-1d5d77b1f101",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "MEMBER",
+      createTime: "2026-10-25T09:20:00Z",
+      updateTime: "2026-10-25T09:20:00Z",
+    },
+  ],
+
+  // Gym Accountability
+  [
+    "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/8bd7e7a9-f3be-48af-83b0-cae057e81502",
+    {
+      name: "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/8bd7e7a9-f3be-48af-83b0-cae057e81502",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "OWNER",
+      createTime: "2026-10-24T07:45:00Z",
+      updateTime: "2026-10-24T07:45:00Z",
+    },
+  ],
+  [
+    "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/8859a659-1c88-4d8e-bc31-6fc207537661",
+    {
+      name: "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/8859a659-1c88-4d8e-bc31-6fc207537661",
+      user: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      role: "ADMIN",
+      createTime: "2026-10-24T07:45:00Z",
+      updateTime: "2026-10-24T07:45:00Z",
+    },
+  ],
+  [
+    "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/799e95ec-3807-481d-99f1-80b1cc3e0a3a",
+    {
+      name: "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/799e95ec-3807-481d-99f1-80b1cc3e0a3a",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "MEMBER",
+      createTime: "2026-10-24T07:45:00Z",
+      updateTime: "2026-10-24T07:45:00Z",
+    },
+  ],
+  [
+    "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/2b38d152-a77f-49f6-9992-8d74d1329a8e",
+    {
+      name: "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/2b38d152-a77f-49f6-9992-8d74d1329a8e",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2026-10-24T07:45:00Z",
+      updateTime: "2026-10-24T07:45:00Z",
+    },
+  ],
+  [
+    "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/b970678e-ec50-4ba4-855b-29a5905fa362",
+    {
+      name: "conversations/1e94a7c0-6d32-4b85-b9f1-8c20e5d73a64/users/b970678e-ec50-4ba4-855b-29a5905fa362",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "MEMBER",
+      createTime: "2026-10-24T07:45:00Z",
+      updateTime: "2026-10-24T07:45:00Z",
+    },
+  ],
+
+  // This Is An Extremely Long Group Conversation Title That Should Test Text Truncation And Overflow Behavior
+  [
+    "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/e6e99156-258c-43e9-995f-43362be5864b",
+    {
+      name: "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/e6e99156-258c-43e9-995f-43362be5864b",
+      user: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      role: "OWNER",
+      createTime: "2026-10-23T16:00:00Z",
+      updateTime: "2026-10-23T16:00:00Z",
+    },
+  ],
+  [
+    "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/92e6e6ce-a51f-4b3c-b69b-e3bb9cb03ee5",
+    {
+      name: "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/92e6e6ce-a51f-4b3c-b69b-e3bb9cb03ee5",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-23T16:00:00Z",
+      updateTime: "2026-10-23T16:00:00Z",
+    },
+  ],
+  [
+    "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/1a2f8fb3-75b7-4991-bcb6-761786061bce",
+    {
+      name: "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/1a2f8fb3-75b7-4991-bcb6-761786061bce",
+      user: "users/46f2e983-8064-4e31-9b9a-a241870ed0c6",
+      role: "MEMBER",
+      createTime: "2026-10-23T16:00:00Z",
+      updateTime: "2026-10-23T16:00:00Z",
+    },
+  ],
+  [
+    "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/dc6f1b8b-9c05-4530-985b-eada5800014e",
+    {
+      name: "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/dc6f1b8b-9c05-4530-985b-eada5800014e",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "MEMBER",
+      createTime: "2026-10-23T16:00:00Z",
+      updateTime: "2026-10-23T16:00:00Z",
+    },
+  ],
+  [
+    "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/ec2bcbf7-805c-435f-b202-c6c9e34a52de",
+    {
+      name: "conversations/7b20c9e4-1d63-4f85-a2e9-5c71d0a38f64/users/ec2bcbf7-805c-435f-b202-c6c9e34a52de",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "MEMBER",
+      createTime: "2026-10-23T16:00:00Z",
+      updateTime: "2026-10-23T16:00:00Z",
+    },
+  ],
+
+  // Music Recommendations 🎧
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/fa0c31e9-d8cd-479c-9fee-ad7ad9fb1cbd",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/fa0c31e9-d8cd-479c-9fee-ad7ad9fb1cbd",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "OWNER",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/f8acbc49-3e15-495c-ae42-f360c2ba6738",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/f8acbc49-3e15-495c-ae42-f360c2ba6738",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/27fe3d2a-2cee-464e-8416-5ad146be27fa",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/27fe3d2a-2cee-464e-8416-5ad146be27fa",
+      user: "users/2acdf09e-f196-4fbb-b15c-e38a24c0d719",
+      role: "MEMBER",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/4dd3d013-b071-4e4e-869a-def75a55932c",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/4dd3d013-b071-4e4e-869a-def75a55932c",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/8c23ae45-e9bd-4e0d-b519-fd3677fd8638",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/8c23ae45-e9bd-4e0d-b519-fd3677fd8638",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+  [
+    "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/6438156c-76f1-49d3-bcfb-a1918bdb5bbc",
+    {
+      name: "conversations/5a72d1e9-8c30-4f64-b2a5-0e91d7c63f48/users/6438156c-76f1-49d3-bcfb-a1918bdb5bbc",
+      user: "users/8a1e9c47-2bd6-49a0-8f45-d1c063a72e9b",
+      role: "MEMBER",
+      createTime: "2026-10-22T12:30:00Z",
+      updateTime: "2026-10-22T12:30:00Z",
+    },
+  ],
+
+  // 日本語の勉強会 🇯🇵
+  [
+    "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/d8de177a-aa1f-42e8-b6df-165e8f47fbad",
+    {
+      name: "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/d8de177a-aa1f-42e8-b6df-165e8f47fbad",
+      user: "users/c2f7d631-8a54-4b30-9e16-f0c83d2a5b74",
+      role: "OWNER",
+      createTime: "2026-10-21T05:15:00Z",
+      updateTime: "2026-10-21T05:15:00Z",
+    },
+  ],
+  [
+    "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/f8a53285-0f1a-4b49-a58e-6f84ff58d12d",
+    {
+      name: "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/f8a53285-0f1a-4b49-a58e-6f84ff58d12d",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-21T05:15:00Z",
+      updateTime: "2026-10-21T05:15:00Z",
+    },
+  ],
+  [
+    "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/272a32c9-6e9c-400f-812a-2be542bebbff",
+    {
+      name: "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/272a32c9-6e9c-400f-812a-2be542bebbff",
+      user: "users/e4b7f082-2ac3-4de9-86f1-0d39c7a8652e",
+      role: "MEMBER",
+      createTime: "2026-10-21T05:15:00Z",
+      updateTime: "2026-10-21T05:15:00Z",
+    },
+  ],
+  [
+    "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/80bec379-b6a0-4e89-aa8f-b876149e9478",
+    {
+      name: "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/80bec379-b6a0-4e89-aa8f-b876149e9478",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "MEMBER",
+      createTime: "2026-10-21T05:15:00Z",
+      updateTime: "2026-10-21T05:15:00Z",
+    },
+  ],
+  [
+    "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/403ce2c1-0662-4c6b-93cd-a443a90073d4",
+    {
+      name: "conversations/0c83f2a7-4d61-4e95-a8b3-9d20c7e51f64/users/403ce2c1-0662-4c6b-93cd-a443a90073d4",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "MEMBER",
+      createTime: "2026-10-21T05:15:00Z",
+      updateTime: "2026-10-21T05:15:00Z",
+    },
+  ],
+
+  // Archive 2025
+  [
+    "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/fc2ec04b-81b6-4693-9559-c2c46f1a89ec",
+    {
+      name: "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/fc2ec04b-81b6-4693-9559-c2c46f1a89ec",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "OWNER",
+      createTime: "2025-01-15T09:00:00Z",
+      updateTime: "2025-01-15T09:00:00Z",
+    },
+  ],
+  [
+    "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/6bb25847-1a52-441c-978e-ad55d5a95195",
+    {
+      name: "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/6bb25847-1a52-441c-978e-ad55d5a95195",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "ADMIN",
+      createTime: "2025-01-15T09:00:00Z",
+      updateTime: "2025-01-15T09:00:00Z",
+    },
+  ],
+  [
+    "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/4039f072-647a-4363-8ed1-15f89aa54e16",
+    {
+      name: "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/4039f072-647a-4363-8ed1-15f89aa54e16",
+      user: "users/b1e5a94c-7f20-4c38-b6d9-0a72e14f6b83",
+      role: "MEMBER",
+      createTime: "2025-01-15T09:00:00Z",
+      updateTime: "2025-01-15T09:00:00Z",
+    },
+  ],
+  [
+    "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/8e4fdd01-930c-42d1-9838-aab7a79bbbb0",
+    {
+      name: "conversations/e6a19d30-7c42-4f85-b1e9-3d70a52c8f64/users/8e4fdd01-930c-42d1-9838-aab7a79bbbb0",
+      user: "users/57a0d4b1-cf5e-42f8-8de4-a1f6832c097b",
+      role: "MEMBER",
+      createTime: "2025-01-15T09:00:00Z",
+      updateTime: "2025-01-15T09:00:00Z",
+    },
+  ],
+
+  // Empty Description Test
+  [
+    "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/4bdd01a3-1f71-46b2-b147-6c4ea6566cc9",
+    {
+      name: "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/4bdd01a3-1f71-46b2-b147-6c4ea6566cc9",
+      user: "users/d3a9c450-61b8-4df2-a759-1e40c8b6f293",
+      role: "OWNER",
+      createTime: "2026-10-20T10:00:00Z",
+      updateTime: "2026-10-20T10:00:00Z",
+    },
+  ],
+  [
+    "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/ada84984-1a70-4ec3-90d3-1cab5de9e1b2",
+    {
+      name: "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/ada84984-1a70-4ec3-90d3-1cab5de9e1b2",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-20T10:00:00Z",
+      updateTime: "2026-10-20T10:00:00Z",
+    },
+  ],
+  [
+    "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/9d2c7802-614a-4221-ac7a-d47a00997938",
+    {
+      name: "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/9d2c7802-614a-4221-ac7a-d47a00997938",
+      user: "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+      role: "MEMBER",
+      createTime: "2026-10-20T10:00:00Z",
+      updateTime: "2026-10-20T10:00:00Z",
+    },
+  ],
+  [
+    "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/b165fb43-8cbc-46ac-854a-1c0f80b2c6ab",
+    {
+      name: "conversations/3d91a6e0-5c72-4b84-a1f9-8e20d7c63a54/users/b165fb43-8cbc-46ac-854a-1c0f80b2c6ab",
+      user: "users/79e60a34-70f2-421d-938b-04d21e8c3fa6",
+      role: "MEMBER",
+      createTime: "2026-10-20T10:00:00Z",
+      updateTime: "2026-10-20T10:00:00Z",
+    },
+  ],
+
+  // Planning Committee
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/ec58fb5d-0e14-41e1-9025-bf1181ebea27",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/ec58fb5d-0e14-41e1-9025-bf1181ebea27",
+      user: "users/18c3d640-5ae8-4d36-bf75-2901a87e5c42",
+      role: "OWNER",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/37199585-76f4-4cf2-9b42-899f6b6d74b7",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/37199585-76f4-4cf2-9b42-899f6b6d74b7",
+      user: "users/0e276ae1-61d2-41d6-8293-d0be73112e85",
+      role: "ADMIN",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/46b59fc2-e65c-452f-950c-3e982d9587b5",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/46b59fc2-e65c-452f-950c-3e982d9587b5",
+      user: "users/35d8c146-018a-4870-93bf-28c7a6d105e4",
+      role: "MEMBER",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/eee31661-45fc-4481-83ba-246fa419a757",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/eee31661-45fc-4481-83ba-246fa419a757",
+      user: "users/a0cd28b1-6e94-49da-833e-91f5c720d48a",
+      role: "MEMBER",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/ed6f7490-f42f-4082-8273-653fb22b5972",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/ed6f7490-f42f-4082-8273-653fb22b5972",
+      user: "users/68c5d2e9-410b-4bb7-ada6-7ca143e2f958",
+      role: "MEMBER",
+      createTime: "2026-10-19T08:30:00Z",
+      updateTime: "2026-10-19T08:30:00Z",
+    },
+  ],
+  [
+    "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/ab3c8a41-fdbe-4aeb-8ea4-0ce8d2a3c176",
+    {
+      name: "conversations/9f62c1a8-3d70-4e85-b2a9-6c41d0e73f25/users/ab3c8a41-fdbe-4aeb-8ea4-0ce8d2a3c176",
+      user: "users/9b4a70e1-3548-4dc2-9c17-582a6d0f3b4e",
+      role: "MEMBER",
       createTime: "2026-10-19T08:30:00Z",
       updateTime: "2026-10-19T08:30:00Z",
     },
