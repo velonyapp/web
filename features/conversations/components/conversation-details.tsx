@@ -8,11 +8,15 @@ import {
   SubSidebar,
   SubSidebarHeader,
   SubSidebarContent,
+  SubSidebarGroup,
+  SubSidebarGroupContent,
+  SubSidebarGroupLabel,
 } from "@/components/ui/sub-sidebar"
 import {
   ConversationDetailsProfile,
   ConversationDetailsProfileSkeleton,
 } from "@/features/conversations/components/conversation-details-profile"
+import { ConversationDetailsMemberMenu } from "@/features/conversations/components/conversation-details-member-menu"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
 import { cn } from "cn"
@@ -32,6 +36,8 @@ export function ConversationDetails({
   style,
   ...props
 }: ConversationDetailsProps) {
+  const viewportRef = React.useRef<HTMLDivElement>(null)
+
   const { data: conversation } = useConversation(conversationId)
 
   useSyncConversation(conversationId)
@@ -60,12 +66,27 @@ export function ConversationDetails({
         <h2 className="text-base font-medium text-foreground">Details</h2>
       </SubSidebarHeader>
 
-      <SubSidebarContent className="p-6 text-center text-sm">
-        {conversation === undefined || conversation.state === "pending" ? (
-          <ConversationDetailsProfileSkeleton />
-        ) : conversation.state === "ready" ? (
-          <ConversationDetailsProfile conversation={conversation} />
-        ) : null}
+      <SubSidebarContent ref={viewportRef} className="text-sm">
+        <SubSidebarGroup className="p-6 text-center">
+          <SubSidebarGroupContent>
+            {conversation === undefined || conversation.state === "pending" ? (
+              <ConversationDetailsProfileSkeleton />
+            ) : conversation.state === "ready" ? (
+              <ConversationDetailsProfile conversation={conversation} />
+            ) : null}
+          </SubSidebarGroupContent>
+        </SubSidebarGroup>
+
+        <SubSidebarGroup className="border-t px-4 py-3">
+          <SubSidebarGroupLabel render={<h3 />}>Members</SubSidebarGroupLabel>
+          <SubSidebarGroupContent>
+            <ConversationDetailsMemberMenu
+              key={conversationId}
+              conversationId={conversationId}
+              viewportRef={viewportRef}
+            />
+          </SubSidebarGroupContent>
+        </SubSidebarGroup>
       </SubSidebarContent>
     </SubSidebar>
   )

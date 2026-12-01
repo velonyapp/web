@@ -1,0 +1,68 @@
+"use client"
+
+import * as React from "react"
+import { cn } from "cn"
+
+import { Badge } from "@/components/ui/badge"
+import {
+  SubSidebarMenuButton,
+  SubSidebarMenuItem,
+} from "@/components/ui/sub-sidebar"
+import { ConversationUserAvatar } from "@/features/conversations/components/conversation-user-avatar"
+import { useUser } from "@/features/identity/hooks/use-user"
+import type { ConversationUser } from "@/types/conversation-user"
+
+const ROLE_BADGE_CLASSES = {
+  owner:
+    "border-sky-500/25 bg-sky-500/10 text-sky-800 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300",
+  admin:
+    "border-slate-500/20 bg-slate-500/10 text-slate-600 dark:border-slate-400/20 dark:bg-slate-500/15 dark:text-slate-300",
+} satisfies Record<Exclude<ConversationUser["role"], "member">, string>
+
+type ConversationDetailsMemberMenuItemProps = React.ComponentProps<
+  typeof SubSidebarMenuItem
+> & {
+  conversationUser: ConversationUser
+}
+
+export function ConversationDetailsMemberMenuItem({
+  conversationUser,
+  className,
+  ...props
+}: ConversationDetailsMemberMenuItemProps) {
+  const { data: user } = useUser(conversationUser.userId)
+
+  if (!user || user.state !== "ready") return null
+
+  return (
+    <SubSidebarMenuItem className={cn("min-w-0", className)} {...props}>
+      <SubSidebarMenuButton className="h-auto gap-3 py-3">
+        <ConversationUserAvatar user={user} size="md" />
+
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="min-w-0 flex-1 truncate font-medium">
+              {user.username}
+            </p>
+
+            {conversationUser.role !== "member" && (
+              <Badge
+                variant="secondary"
+                className={cn(
+                  "w-16 justify-center text-center capitalize",
+                  ROLE_BADGE_CLASSES[conversationUser.role]
+                )}
+              >
+                {conversationUser.role}
+              </Badge>
+            )}
+          </div>
+
+          <p className="truncate text-xs text-muted-foreground">
+            {user.email ?? "No email"}
+          </p>
+        </div>
+      </SubSidebarMenuButton>
+    </SubSidebarMenuItem>
+  )
+}

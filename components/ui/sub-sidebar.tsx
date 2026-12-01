@@ -1,6 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const SUB_SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -161,11 +164,146 @@ function SubSidebarFooter({
   )
 }
 
+function SubSidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sub-sidebar-group"
+      data-sidebar="group"
+      className={cn(
+        "relative flex w-full min-w-0 shrink-0 flex-col px-2 py-1",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function SubSidebarGroupLabel({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div"> & React.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        className: cn(
+          "flex h-8 shrink-0 items-center rounded-md px-2 text-xs text-sidebar-foreground/70 ring-sidebar-ring outline-hidden focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "sub-sidebar-group-label",
+      sidebar: "group-label",
+    },
+  })
+}
+
+function SubSidebarGroupContent({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sub-sidebar-group-content"
+      data-sidebar="group-content"
+      className={cn("w-full min-w-0 text-sm", className)}
+      {...props}
+    />
+  )
+}
+
+function SubSidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
+  return (
+    <ul
+      data-slot="sub-sidebar-menu"
+      data-sidebar="menu"
+      className={cn("flex w-full min-w-0 flex-col gap-px", className)}
+      {...props}
+    />
+  )
+}
+
+function SubSidebarMenuItem({
+  className,
+  ...props
+}: React.ComponentProps<"li">) {
+  return (
+    <li
+      data-slot="sub-sidebar-menu-item"
+      data-sidebar="menu-item"
+      className={cn("group/sub-sidebar-menu-item relative", className)}
+      {...props}
+    />
+  )
+}
+
+const subSidebarMenuButtonVariants = cva(
+  "peer/sub-sidebar-menu-button group/sub-sidebar-menu-button flex w-full min-w-0 items-center gap-2 overflow-hidden rounded-[calc(var(--radius-sm)+2px)] p-2 text-left text-sm ring-sidebar-ring outline-hidden transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  {
+    variants: {
+      variant: {
+        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        outline:
+          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+      },
+      size: {
+        default: "h-8 text-sm",
+        sm: "h-7 text-xs",
+        lg: "h-12 text-sm",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function SubSidebarMenuButton({
+  render,
+  variant = "default",
+  size = "default",
+  className,
+  ...props
+}: useRender.ComponentProps<"button"> &
+  React.ComponentProps<"button"> &
+  VariantProps<typeof subSidebarMenuButtonVariants>) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        type: "button",
+        className: cn(
+          subSidebarMenuButtonVariants({ variant, size }),
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "sub-sidebar-menu-button",
+      sidebar: "menu-button",
+      size,
+    },
+  })
+}
+
 export {
   SubSidebar,
   SubSidebarProvider,
   SubSidebarHeader,
   SubSidebarContent,
   SubSidebarFooter,
+  SubSidebarGroup,
+  SubSidebarGroupContent,
+  SubSidebarGroupLabel,
+  SubSidebarMenu,
+  SubSidebarMenuButton,
+  SubSidebarMenuItem,
   useSubSidebar,
 }

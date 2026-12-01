@@ -1,0 +1,59 @@
+"use client"
+
+import * as React from "react"
+import { SubSidebarMenu, SubSidebarMenuItem } from "@/components/ui/sub-sidebar"
+import { ConversationDetailsMemberMenuItem } from "@/features/conversations/components/conversation-details-member-menu-item"
+import { useConversationUserList } from "@/features/conversations/hooks/use-conversation-user-list"
+import { useSyncConversationUserList } from "@/features/conversations/hooks/use-sync-conversation-user-list"
+import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
+import { useIntersection } from "@/hooks/use-intersection"
+
+type ConversationDetailsMemberMenuProps = React.ComponentProps<
+  typeof SubSidebarMenu
+> & {
+  conversationId: string
+  viewportRef: React.RefObject<HTMLDivElement | null>
+}
+
+export function ConversationDetailsMemberMenu({
+  conversationId,
+  viewportRef,
+  ...props
+}: ConversationDetailsMemberMenuProps) {
+  const { data: conversationUsers } = useConversationUserList(conversationId)
+
+  const userIds = conversationUsers.map(({ userId }) => userId)
+
+  const { isFetching, fetchNextPage, hasNextPage } =
+    useSyncConversationUserList(conversationId)
+  useSyncUsers(userIds)
+
+  const lastConversationUserId = conversationUsers.at(-1)?.id
+
+  const observerRef = useIntersection<HTMLLIElement>({
+    viewportRef,
+    targetId: lastConversationUserId,
+    rootMargin: "0px 0px 750px 0px",
+    onIntersection: () => {
+      if (hasNextPage && !isFetching) {
+        void fetchNextPage({ cancelRefetch: false })
+      }
+    },
+  })
+
+  return (
+    <SubSidebarMenu aria-label="Conversation members" {...props}>
+      {conversationUsers.map((conversationUser) => (
+        <ConversationDetailsMemberMenuItem
+          key={conversationUser.id}
+          conversationUser={conversationUser}
+        />
+      ))}
+      <SubSidebarMenuItem
+        ref={observerRef}
+        aria-hidden="true"
+        className="h-px"
+      />
+    </SubSidebarMenu>
+  )
+}

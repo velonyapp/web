@@ -39,25 +39,25 @@ type AvatarProps = Omit<React.ComponentProps<typeof Avatar>, "size"> & {
   size?: keyof typeof SIZES
 }
 
-type ConversationMessageUserAvatarProps = AvatarProps & {
+type ConversationUserAvatarProps = AvatarProps & {
   user: User
 }
 
-export function ConversationMessageUserAvatar({
+export function ConversationUserAvatar({
   user,
   ...props
-}: ConversationMessageUserAvatarProps) {
+}: ConversationUserAvatarProps) {
   switch (user.state) {
     case "pending":
-      return <ConversationMessageUserAvatarPending {...props} />
+      return <ConversationUserAvatarPending {...props} />
     case "ready":
-      return <ConversationMessageUserAvatarReady user={user} {...props} />
+      return <ConversationUserAvatarReady user={user} {...props} />
     case "missing":
-      return <ConversationMessageUserAvatarMissing {...props} />
+      return <ConversationUserAvatarMissing {...props} />
   }
 }
 
-export function ConversationMessageUserAvatarPending({
+export function ConversationUserAvatarPending({
   size = "sm",
   className,
   ...props
@@ -69,16 +69,16 @@ export function ConversationMessageUserAvatarPending({
   )
 }
 
-type ConversationMessageUserAvatarReadyProps = AvatarProps & {
+type ConversationUserAvatarReadyProps = AvatarProps & {
   user: User
 }
 
-export function ConversationMessageUserAvatarReady({
+export function ConversationUserAvatarReady({
   user,
   size = "sm",
   className,
   ...props
-}: ConversationMessageUserAvatarReadyProps) {
+}: ConversationUserAvatarReadyProps) {
   return (
     <Avatar className={cn(SIZES[size].avatar, className)} {...props}>
       <AvatarImage src={user.avatarUrl ?? undefined} alt={user.username} />
@@ -91,7 +91,7 @@ export function ConversationMessageUserAvatarReady({
   )
 }
 
-export function ConversationMessageUserAvatarMissing({
+export function ConversationUserAvatarMissing({
   size = "sm",
   className,
   ...props

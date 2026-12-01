@@ -11,10 +11,10 @@ import {
   MessageHeader,
 } from "@/components/ui/message"
 import {
-  ConversationMessageUserAvatar,
-  ConversationMessageUserAvatarPending,
-  ConversationMessageUserAvatarMissing,
-} from "@/features/conversations/components/conversation-message-user-avatar"
+  ConversationUserAvatar,
+  ConversationUserAvatarPending,
+  ConversationUserAvatarMissing,
+} from "@/features/conversations/components/conversation-user-avatar"
 import { useUser } from "@/features/identity/hooks/use-user"
 import type { Message as MessageX } from "@/types/message"
 import { cn } from "cn"
@@ -60,11 +60,11 @@ export function ConversationMessage({
         )}
       >
         {message.userId === null ? (
-          <ConversationMessageUserAvatarMissing />
+          <ConversationUserAvatarMissing />
         ) : user ? (
-          <ConversationMessageUserAvatar user={user} />
+          <ConversationUserAvatar user={user} />
         ) : (
-          <ConversationMessageUserAvatarPending />
+          <ConversationUserAvatarPending />
         )}
       </MessageAvatar>
 
