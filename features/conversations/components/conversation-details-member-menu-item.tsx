@@ -4,11 +4,15 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   SubSidebarMenuButton,
   SubSidebarMenuItem,
 } from "@/components/ui/sub-sidebar"
-import { ConversationUserAvatar } from "@/features/conversations/components/conversation-user-avatar"
+import {
+  ConversationUserAvatar,
+  ConversationUserAvatarPending,
+} from "@/features/conversations/components/conversation-user-avatar"
 import { useUser } from "@/features/identity/hooks/use-user"
 import type { ConversationUser } from "@/types/conversation-user"
 
@@ -32,7 +36,16 @@ export function ConversationDetailsMemberMenuItem({
 }: ConversationDetailsMemberMenuItemProps) {
   const { data: user } = useUser(conversationUser.userId)
 
-  if (!user || user.state !== "ready") return null
+  if (user?.state === "missing") return null
+
+  if (!user || user.state === "pending") {
+    return (
+      <ConversationDetailsMemberMenuItemSkeleton
+        className={className}
+        {...props}
+      />
+    )
+  }
 
   return (
     <SubSidebarMenuItem className={cn("min-w-0", className)} {...props}>
@@ -63,6 +76,29 @@ export function ConversationDetailsMemberMenuItem({
           </p>
         </div>
       </SubSidebarMenuButton>
+    </SubSidebarMenuItem>
+  )
+}
+
+export function ConversationDetailsMemberMenuItemSkeleton({
+  className,
+  ...props
+}: React.ComponentProps<typeof SubSidebarMenuItem>) {
+  return (
+    <SubSidebarMenuItem
+      aria-hidden="true"
+      className={cn("flex min-w-0 items-center gap-3 px-2 py-3", className)}
+      {...props}
+    >
+      <ConversationUserAvatarPending size="md" />
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex h-5 items-center">
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div className="flex h-4 items-center">
+          <Skeleton className="h-3 w-4/5" />
+        </div>
+      </div>
     </SubSidebarMenuItem>
   )
 }

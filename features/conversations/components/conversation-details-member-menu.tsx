@@ -2,7 +2,10 @@
 
 import * as React from "react"
 import { SubSidebarMenu, SubSidebarMenuItem } from "@/components/ui/sub-sidebar"
-import { ConversationDetailsMemberMenuItem } from "@/features/conversations/components/conversation-details-member-menu-item"
+import {
+  ConversationDetailsMemberMenuItem,
+  ConversationDetailsMemberMenuItemSkeleton,
+} from "@/features/conversations/components/conversation-details-member-menu-item"
 import { useConversationUserList } from "@/features/conversations/hooks/use-conversation-user-list"
 import { useSyncConversationUserList } from "@/features/conversations/hooks/use-sync-conversation-user-list"
 import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
@@ -24,7 +27,7 @@ export function ConversationDetailsMemberMenu({
 
   const userIds = conversationUsers.map(({ userId }) => userId)
 
-  const { isFetching, fetchNextPage, hasNextPage } =
+  const { isPending, isFetching, fetchNextPage, hasNextPage } =
     useSyncConversationUserList(conversationId)
   useSyncUsers(userIds)
 
@@ -42,13 +45,21 @@ export function ConversationDetailsMemberMenu({
   })
 
   return (
-    <SubSidebarMenu aria-label="Conversation members" {...props}>
-      {conversationUsers.map((conversationUser) => (
-        <ConversationDetailsMemberMenuItem
-          key={conversationUser.id}
-          conversationUser={conversationUser}
-        />
-      ))}
+    <SubSidebarMenu
+      aria-label="Conversation members"
+      aria-busy={isPending}
+      {...props}
+    >
+      {isPending && conversationUsers.length === 0
+        ? Array.from({ length: 3 }, (_, index) => (
+            <ConversationDetailsMemberMenuItemSkeleton key={index} />
+          ))
+        : conversationUsers.map((conversationUser) => (
+            <ConversationDetailsMemberMenuItem
+              key={conversationUser.id}
+              conversationUser={conversationUser}
+            />
+          ))}
       <SubSidebarMenuItem
         ref={observerRef}
         aria-hidden="true"
