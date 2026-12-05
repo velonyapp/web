@@ -4,6 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
+import { PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   SubSidebarMenuButton,
@@ -13,6 +14,10 @@ import {
   ConversationUserAvatar,
   ConversationUserAvatarPending,
 } from "@/features/conversations/components/conversation-user-avatar"
+import {
+  ConversationUserPopover,
+  ConversationUserPopoverContent,
+} from "@/features/conversations/components/conversation-user-popover"
 import { useUser } from "@/features/identity/hooks/use-user"
 import type { ConversationUser } from "@/types/conversation-user"
 
@@ -49,33 +54,40 @@ export function ConversationDetailsMemberMenuItem({
 
   return (
     <SubSidebarMenuItem className={cn("min-w-0", className)} {...props}>
-      <SubSidebarMenuButton className="h-auto gap-3 py-3">
-        <ConversationUserAvatar user={user} size="md" />
+      <ConversationUserPopover>
+        <PopoverTrigger
+          render={
+            <SubSidebarMenuButton className="h-auto cursor-pointer gap-3 py-3" />
+          }
+        >
+          <ConversationUserAvatar user={user} size="md" />
 
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <p className="min-w-0 flex-1 truncate font-medium">
-              {user.username}
-            </p>
+          <span className="min-w-0 flex-1 space-y-1">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {user.username}
+              </span>
 
-            {conversationUser.role !== "member" && (
-              <Badge
-                variant="secondary"
-                className={cn(
-                  "w-16 justify-center text-center capitalize",
-                  ROLE_BADGE_CLASSES[conversationUser.role]
-                )}
-              >
-                {conversationUser.role}
-              </Badge>
-            )}
-          </div>
+              {conversationUser.role !== "member" && (
+                <Badge
+                  variant="secondary"
+                  className={cn(
+                    "w-16 justify-center text-center capitalize",
+                    ROLE_BADGE_CLASSES[conversationUser.role]
+                  )}
+                >
+                  {conversationUser.role}
+                </Badge>
+              )}
+            </span>
 
-          <p className="truncate text-xs text-muted-foreground">
-            {user.email ?? "No email"}
-          </p>
-        </div>
-      </SubSidebarMenuButton>
+            <span className="block truncate text-xs text-muted-foreground">
+              {user.email ?? "No email"}
+            </span>
+          </span>
+        </PopoverTrigger>
+        <ConversationUserPopoverContent user={user} side="left" align="start" />
+      </ConversationUserPopover>
     </SubSidebarMenuItem>
   )
 }

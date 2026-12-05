@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import { Button } from "@/components/ui/button"
 import {
   Message,
   MessageAvatar,
@@ -10,11 +11,16 @@ import {
   MessageFooter,
   MessageHeader,
 } from "@/components/ui/message"
+import { PopoverTrigger } from "@/components/ui/popover"
 import {
   ConversationUserAvatar,
   ConversationUserAvatarPending,
   ConversationUserAvatarMissing,
 } from "@/features/conversations/components/conversation-user-avatar"
+import {
+  ConversationUserPopover,
+  ConversationUserPopoverContent,
+} from "@/features/conversations/components/conversation-user-popover"
 import { useUser } from "@/features/identity/hooks/use-user"
 import type { Message as MessageX } from "@/types/message"
 import { cn } from "cn"
@@ -53,7 +59,7 @@ export function ConversationMessage({
     >
       <MessageAvatar
         className={cn(
-          "self-start group-has-data-[slot=message-footer]/message:translate-y-0",
+          "self-start overflow-visible group-has-data-[slot=message-footer]/message:translate-y-0",
           mergeWithPrevious
             ? "invisible mt-0 h-0 min-h-0 overflow-hidden"
             : "mt-2"
@@ -61,6 +67,26 @@ export function ConversationMessage({
       >
         {message.userId === null ? (
           <ConversationUserAvatarMissing />
+        ) : user?.state === "ready" ? (
+          <ConversationUserPopover>
+            <PopoverTrigger
+              aria-label={`View ${user.username}'s profile`}
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-lg"
+                  className="cursor-pointer rounded-full"
+                />
+              }
+            >
+              <ConversationUserAvatar user={user} />
+            </PopoverTrigger>
+            <ConversationUserPopoverContent
+              user={user}
+              side="right"
+              align="start"
+            />
+          </ConversationUserPopover>
         ) : user ? (
           <ConversationUserAvatar user={user} />
         ) : (
@@ -71,7 +97,30 @@ export function ConversationMessage({
       <MessageContent className="gap-0">
         <div className="flex flex-col gap-0.5">
           {!mergeWithPrevious && (
-            <MessageHeader className="px-1">{username}</MessageHeader>
+            <MessageHeader className="px-1">
+              {user?.state === "ready" ? (
+                <ConversationUserPopover>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        variant="link"
+                        size="xs"
+                        className="h-auto max-w-full cursor-pointer p-0 text-left wrap-anywhere whitespace-normal text-inherit"
+                      />
+                    }
+                  >
+                    {username}
+                  </PopoverTrigger>
+                  <ConversationUserPopoverContent
+                    user={user}
+                    side="bottom"
+                    align="start"
+                  />
+                </ConversationUserPopover>
+              ) : (
+                username
+              )}
+            </MessageHeader>
           )}
 
           <Bubble variant="secondary">
