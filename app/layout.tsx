@@ -49,7 +49,7 @@ export default function RootLayout({
         inter.variable
       )}
     >
-      <body>
+      <body className="overflow-hidden overscroll-none">
         <ThemeProvider>
           <QueryProvider>
             <DatabaseProvider>{children}</DatabaseProvider>
