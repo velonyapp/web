@@ -1,13 +1,13 @@
 "use client"
 
-import type { FormEvent } from "react"
+import type { SubmitEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
 export function SigninForm() {
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     // TODO: Submit credentials to your signin API.
   }
