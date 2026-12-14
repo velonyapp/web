@@ -18,7 +18,7 @@ import {
   ConversationUserPopover,
   ConversationUserPopoverContent,
 } from "@/features/conversations/components/conversation-user-popover"
-import { useUser } from "@/features/identity/hooks/use-user"
+import { useUser } from "@/features/conversations/hooks/use-user"
 import type { ConversationUser } from "@/types/conversation-user"
 
 const ROLE_BADGE_CLASSES = {

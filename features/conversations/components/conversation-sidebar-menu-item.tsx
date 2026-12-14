@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/tooltip"
 import type { Conversation } from "@/types/conversation"
 import { useConversationLatestMessage } from "@/features/conversations/hooks/use-conversation-latest-message"
-import { useUser } from "@/features/identity/hooks/use-user"
+import { useUser } from "@/features/conversations/hooks/use-user"
 import Link from "next/link"
 
 type ConversationSidebarMenuItemProps = React.ComponentProps<

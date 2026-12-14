@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Field, FieldSeparator } from "@/components/ui/field"
 
-export function AuthSocial() {
+export function OnboardingSocial() {
   return (
     <>
       <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">

@@ -21,7 +21,7 @@ import {
   ConversationUserPopover,
   ConversationUserPopoverContent,
 } from "@/features/conversations/components/conversation-user-popover"
-import { useUser } from "@/features/identity/hooks/use-user"
+import { useUser } from "@/features/conversations/hooks/use-user"
 import type { Message as MessageX } from "@/types/message"
 import { cn } from "cn"
 

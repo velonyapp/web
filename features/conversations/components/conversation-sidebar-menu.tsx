@@ -13,7 +13,7 @@ import {
 } from "@/features/conversations/components/conversation-sidebar-menu-item"
 import { useConversationLatestMessages } from "@/features/conversations/hooks/use-conversation-latest-messages"
 import { useSyncConversationLatestMessages } from "@/features/conversations/hooks/use-sync-conversation-latest-messages"
-import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
+import { useSyncUsers } from "@/features/conversations/hooks/use-sync-users"
 
 type ConversationSidebarMenuProps = React.ComponentProps<typeof SidebarMenu> & {
   viewportRef: React.RefObject<HTMLDivElement | null>

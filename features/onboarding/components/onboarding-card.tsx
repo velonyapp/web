@@ -1,17 +1,17 @@
 import type { ReactNode } from "react"
 
-import { AuthArtwork } from "@/components/auth/auth-artwork"
-import { AuthSocial } from "@/components/auth/auth-social"
+import { OnboardingArtwork } from "@/features/onboarding/components/onboarding-artwork"
+import { OnboardingSocial } from "@/features/onboarding/components/onboarding-social"
 import { Card, CardContent } from "@/components/ui/card"
 import { FieldDescription, FieldGroup } from "@/components/ui/field"
 
-type AuthCardProps = {
+type OnboardingCardProps = {
   title: string
   children: ReactNode
   footer: ReactNode
 }
 
-export function AuthCard({ title, children, footer }: AuthCardProps) {
+export function OnboardingCard({ title, children, footer }: OnboardingCardProps) {
   return (
     <Card className="overflow-hidden p-0">
       <CardContent className="grid p-0 md:grid-cols-2">
@@ -21,13 +21,13 @@ export function AuthCard({ title, children, footer }: AuthCardProps) {
               <h1 className="text-2xl font-bold">{title}</h1>
             </div>
             {children}
-            <AuthSocial />
+            <OnboardingSocial />
             <FieldDescription className="text-center">
               {footer}
             </FieldDescription>
           </FieldGroup>
         </div>
-        <AuthArtwork />
+        <OnboardingArtwork />
       </CardContent>
     </Card>
   )

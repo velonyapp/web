@@ -94,15 +94,15 @@ const signupSchema = z.object({
     }),
 })
 
-type SignupFormValues = z.infer<typeof signupSchema>
+type OnboardingSignupFormValues = z.infer<typeof signupSchema>
 
-export function SignupForm() {
+export function OnboardingSignupForm() {
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<SignupFormValues>({
+  } = useForm<OnboardingSignupFormValues>({
     resolver: zodResolver(signupSchema),
     mode: "onChange",
     defaultValues: {
@@ -116,7 +116,7 @@ export function SignupForm() {
   const hasWhitespace = /\p{White_Space}/u.test(password)
   const isTooLong = Array.from(password).length > 64
 
-  function onSubmit(values: SignupFormValues) {
+  function onSubmit(values: OnboardingSignupFormValues) {
     // TODO: Submit values to your signup API.
   }
 

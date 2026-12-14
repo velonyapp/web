@@ -14,7 +14,7 @@ import {
 import { useIntersection } from "@/hooks/use-intersection"
 import { useMessageList } from "@/features/conversations/hooks/use-message-list"
 import { useSyncMessageList } from "@/features/conversations/hooks/use-sync-message-list"
-import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
+import { useSyncUsers } from "@/features/conversations/hooks/use-sync-users"
 import { ConversationMessage } from "@/features/conversations/components/conversation-message"
 import type { Message } from "@/types/message"
 import { cn } from "cn"

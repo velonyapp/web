@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
-export function SigninForm() {
+export function OnboardingSigninForm() {
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     // TODO: Submit credentials to your signin API.

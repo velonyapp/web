@@ -8,7 +8,7 @@ import {
 } from "@/features/conversations/components/conversation-details-member-menu-item"
 import { useConversationUserList } from "@/features/conversations/hooks/use-conversation-user-list"
 import { useSyncConversationUserList } from "@/features/conversations/hooks/use-sync-conversation-user-list"
-import { useSyncUsers } from "@/features/identity/hooks/use-sync-users"
+import { useSyncUsers } from "@/features/conversations/hooks/use-sync-users"
 import { useIntersection } from "@/hooks/use-intersection"
 
 type ConversationDetailsMemberMenuProps = React.ComponentProps<

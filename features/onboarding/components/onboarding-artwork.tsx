@@ -106,7 +106,7 @@ function RepellingGroup({
   )
 }
 
-export function AuthArtwork() {
+export function OnboardingArtwork() {
   const id = useId()
   const reduced = useReducedMotion() === true
   const paint = (name: string) => `url(#${id}-${name})`
