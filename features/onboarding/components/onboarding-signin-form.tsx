@@ -1,42 +1,131 @@
 "use client"
 
-import type { SubmitEvent } from "react"
+import { useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { KratosError } from "@/services/common"
+import { loginUser } from "@/services/login-user"
+
+function trimWhitespace(value: string) {
+  return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
+}
+
+const signinSchema = z.object({
+  identifier: z
+    .string()
+    .transform(trimWhitespace)
+    .refine((value) => value.length > 0, {
+      message: "Username or email is required.",
+    }),
+  password: z
+    .string()
+    .transform(trimWhitespace)
+    .refine((value) => value.length > 0, {
+      message: "Password is required.",
+    }),
+})
+
+type OnboardingSigninFormValues = z.infer<typeof signinSchema>
 
 export function OnboardingSigninForm() {
-  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    // TODO: Submit credentials to your signin API.
+  const router = useRouter()
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = useForm<OnboardingSigninFormValues>({
+    resolver: zodResolver(signinSchema),
+    defaultValues: {
+      identifier: "",
+      password: "",
+    },
+  })
+
+  async function onSubmit(values: OnboardingSigninFormValues) {
+    clearErrors("root")
+
+    try {
+      await loginUser(values.identifier, values.password)
+      router.replace("/")
+    } catch (error) {
+      if (
+        error instanceof KratosError &&
+        error.reason === "LOGIN_CREDENTIALS_INVALID"
+      ) {
+        setError("root", {
+          message: "Invalid username, email, or password.",
+        })
+        return
+      }
+
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      })
+    }
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="identifier">Username or Email</FieldLabel>
           <Input
             id="identifier"
-            name="identifier"
             type="text"
             placeholder="johndoe or john@example.com"
             autoComplete="username"
+            aria-invalid={!!errors.identifier}
+            aria-describedby={
+              errors.identifier ? "identifier-error" : undefined
+            }
+            required
+            {...register("identifier")}
           />
+          {errors.identifier && (
+            <FieldError id="identifier-error" errors={[errors.identifier]} />
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor="password">Password</FieldLabel>
           <Input
             id="password"
-            name="password"
             type="password"
             autoComplete="current-password"
+            aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? "password-error" : undefined}
+            required
+            {...register("password")}
           />
+          {errors.password && (
+            <FieldError id="password-error" errors={[errors.password]} />
+          )}
         </Field>
         <Field>
-          <Button type="submit" className="cursor-pointer">
-            Sign In
+          {errors.root && (
+            <FieldError role="alert">{errors.root.message}</FieldError>
+          )}
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="cursor-pointer"
+          >
+            {isSubmitting ? "Signing In..." : "Sign In"}
           </Button>
         </Field>
       </FieldGroup>

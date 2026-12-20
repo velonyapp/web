@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { cn } from "cn"
 import { Check, Circle } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
@@ -14,6 +15,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { KratosError } from "@/services/common"
+import { registerUser } from "@/services/register-user"
 
 function trimWhitespace(value: string) {
   return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
@@ -97,11 +100,15 @@ const signupSchema = z.object({
 type OnboardingSignupFormValues = z.infer<typeof signupSchema>
 
 export function OnboardingSignupForm() {
+  const router = useRouter()
+
   const {
     register,
     control,
     handleSubmit,
-    formState: { errors },
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
   } = useForm<OnboardingSignupFormValues>({
     resolver: zodResolver(signupSchema),
     mode: "onChange",
@@ -116,8 +123,31 @@ export function OnboardingSignupForm() {
   const hasWhitespace = /\p{White_Space}/u.test(password)
   const isTooLong = Array.from(password).length > 64
 
-  function onSubmit(values: OnboardingSignupFormValues) {
-    // TODO: Submit values to your signup API.
+  async function onSubmit(values: OnboardingSignupFormValues) {
+    clearErrors("root")
+
+    try {
+      await registerUser(values.username, values.password)
+      router.replace("/")
+    } catch (error) {
+      if (
+        error instanceof KratosError &&
+        error.reason === "USERNAME_ALREADY_EXISTS"
+      ) {
+        setError("username", {
+          type: "server",
+          message: "Username already exists.",
+        })
+        return
+      }
+
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      })
+    }
   }
 
   return (
@@ -185,8 +215,15 @@ export function OnboardingSignupForm() {
           </div>
         </Field>
         <Field>
-          <Button type="submit" className="cursor-pointer">
-            Create Account
+          {errors.root && (
+            <FieldError role="alert">{errors.root.message}</FieldError>
+          )}
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="cursor-pointer"
+          >
+            {isSubmitting ? "Creating Account..." : "Create Account"}
           </Button>
         </Field>
       </FieldGroup>
