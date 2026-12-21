@@ -14,7 +14,7 @@ import {
 export const ConversationSchema = z.object({
   name: z.string(),
   title: z.string(),
-  description: z.string(),
+  description: z.string().default(""),
   avatarUrl: z.string().optional(),
   createTime: z.coerce.date(),
   updateTime: z.coerce.date(),

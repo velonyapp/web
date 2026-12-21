@@ -34,7 +34,7 @@ export function useCreateMessage(conversationId: string) {
       ])
 
       try {
-        const message = await createMessage(conversationId, id, userId, content)
+        const message = await createMessage(conversationId, id, content)
 
         collection.utils.applyPatches([
           {
