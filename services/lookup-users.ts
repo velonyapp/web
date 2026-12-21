@@ -1,17 +1,42 @@
 import * as z from "zod"
 
-import { UserSchema, toUser } from "@/services/common"
-import { usersMock } from "@/services/mock"
+import {
+  KratosError,
+  KratosErrorSchema,
+  UserSchema,
+  apiFetch,
+  toUser,
+} from "@/services/common"
 import type { User } from "@/types/user"
 import { userName } from "@/lib/api/resource-names"
 
 const LookupUsersResponseSchema = z.object({
-  users: z.record(z.string(), UserSchema.transform(toUser)),
+  users: z.record(z.string(), UserSchema.transform(toUser)).default({}),
 })
 
 export async function lookupUsers(ids: string[]): Promise<Map<string, User>> {
+  if (ids.length === 0) {
+    return new Map()
+  }
+
   const names = ids.map((id) => (id.startsWith("users/") ? id : `users/${id}`))
-  const response = await fetchMock(names)
+  const response = await apiFetch("/api/users/lookup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ names }),
+  })
+
+  if (!response.ok) {
+    const json = await response.json().catch(() => undefined)
+    const parsed = KratosErrorSchema.safeParse(json)
+    throw new KratosError(
+      response.status,
+      parsed.success ? parsed.data : undefined
+    )
+  }
+
   const data: unknown = await response.json()
   const { users } = LookupUsersResponseSchema.parse(data)
   const userMap = new Map<string, User>()
@@ -31,17 +56,4 @@ export async function lookupUsers(ids: string[]): Promise<Map<string, User>> {
   }
 
   return userMap
-}
-
-async function fetchMock(names: string[]): Promise<Response> {
-  await new Promise((resolve) => setTimeout(resolve, 500))
-
-  const users = new Map<string, unknown>()
-
-  for (const name of names) {
-    const user = usersMock.get(name)
-    if (user) users.set(name, user)
-  }
-
-  return Response.json({ users: Object.fromEntries(users) })
 }

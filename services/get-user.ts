@@ -1,11 +1,16 @@
-import { UserSchema, toUser } from "@/services/common"
-import { usersMock } from "@/services/mock"
+import {
+  KratosError,
+  KratosErrorSchema,
+  UserSchema,
+  apiFetch,
+  toUser,
+} from "@/services/common"
 import type { User } from "@/types/user"
 
 const GetUserResponseSchema = UserSchema.transform(toUser)
 
 export async function getUser(id: string): Promise<User> {
-  const response = await fetchMock(id)
+  const response = await apiFetch(`/api/users/${encodeURIComponent(id)}`)
 
   if (response.status === 404) {
     return {
@@ -18,14 +23,15 @@ export async function getUser(id: string): Promise<User> {
     }
   }
 
+  if (!response.ok) {
+    const json = await response.json().catch(() => undefined)
+    const parsed = KratosErrorSchema.safeParse(json)
+    throw new KratosError(
+      response.status,
+      parsed.success ? parsed.data : undefined
+    )
+  }
+
   const data: unknown = await response.json()
   return GetUserResponseSchema.parse(data)
-}
-
-async function fetchMock(id: string): Promise<Response> {
-  await new Promise((resolve) => setTimeout(resolve, 500))
-
-  const user = usersMock.get(`users/${id}`)
-
-  return user ? Response.json(user) : new Response(null, { status: 404 })
 }
