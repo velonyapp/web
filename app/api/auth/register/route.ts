@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { env } from "@/env"
 
 interface RegisterUserResponse {
   accessToken: string
@@ -8,7 +9,7 @@ interface RegisterUserResponse {
 export async function POST(req: NextRequest) {
   let response: Response
   try {
-    response = await fetch("https://api.velony.app/v1/users:register", {
+    response = await fetch(`${env.API_URL}/v1/users:register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/protojson",
