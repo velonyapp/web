@@ -1,6 +1,6 @@
 import * as z from "zod"
 
-import { MessageSchema, toMessage } from "@/services/common"
+import { MessageSchema, toMessage } from "@/services/schemas"
 import {
   conversationsMock,
   messagesMock,

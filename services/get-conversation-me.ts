@@ -1,7 +1,7 @@
 import {
   ConversationUserSchema,
   toConversationUser,
-} from "@/services/common"
+} from "@/services/schemas"
 import { conversationUsersMock } from "@/services/mock"
 import type { ConversationUser } from "@/types/conversation-user"
 import { conversationUserName } from "@/lib/api/resource-names"

@@ -5,7 +5,7 @@ import type {
   ConversationUserSchema,
   MessageSchema,
   UserSchema,
-} from "@/services/common"
+} from "@/services/schemas"
 
 export const conversationsMock = new Map<
   string,

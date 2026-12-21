@@ -1,6 +1,6 @@
 import * as z from "zod"
 
-import { ConversationUserSchema, toConversationUser } from "@/services/common"
+import { ConversationUserSchema, toConversationUser } from "@/services/schemas"
 import { conversationUsersMock } from "@/services/mock"
 import type { ConversationUser } from "@/types/conversation-user"
 import { conversationUserName } from "@/lib/api/resource-names"

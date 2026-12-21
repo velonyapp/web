@@ -1,7 +1,7 @@
 import {
   ConversationSchema,
   toConversation,
-} from "@/services/common"
+} from "@/services/schemas"
 import { conversationsMock } from "@/services/mock"
 import type { Conversation } from "@/types/conversation"
 

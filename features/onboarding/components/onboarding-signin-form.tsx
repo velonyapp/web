@@ -13,7 +13,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { KratosError } from "@/services/common"
+import { KratosError } from "@/lib/api/errors"
 import { loginUser } from "@/services/login-user"
 
 function trimWhitespace(value: string) {

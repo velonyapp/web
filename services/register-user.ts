@@ -1,4 +1,4 @@
-import { KratosError, KratosErrorSchema } from "@/services/common"
+import { KratosError } from "@/lib/api/errors"
 
 export async function registerUser(username: string, password: string) {
   const response = await fetch("/api/auth/register", {
@@ -12,11 +12,6 @@ export async function registerUser(username: string, password: string) {
   })
 
   if (!response.ok) {
-    const json = await response.json().catch(() => undefined)
-    const parsed = KratosErrorSchema.safeParse(json)
-    throw new KratosError(
-      response.status,
-      parsed.success ? parsed.data : undefined
-    )
+    throw await KratosError.fromResponse(response)
   }
 }

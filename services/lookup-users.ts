@@ -1,14 +1,10 @@
 import * as z from "zod"
 
-import {
-  KratosError,
-  KratosErrorSchema,
-  UserSchema,
-  apiFetch,
-  toUser,
-} from "@/services/common"
-import type { User } from "@/types/user"
+import { apiFetch } from "@/lib/api/client"
+import { KratosError } from "@/lib/api/errors"
 import { userName } from "@/lib/api/resource-names"
+import { UserSchema, toUser } from "@/services/schemas"
+import type { User } from "@/types/user"
 
 const LookupUsersResponseSchema = z.object({
   users: z.record(z.string(), UserSchema.transform(toUser)).default({}),
@@ -29,12 +25,7 @@ export async function lookupUsers(ids: string[]): Promise<Map<string, User>> {
   })
 
   if (!response.ok) {
-    const json = await response.json().catch(() => undefined)
-    const parsed = KratosErrorSchema.safeParse(json)
-    throw new KratosError(
-      response.status,
-      parsed.success ? parsed.data : undefined
-    )
+    throw await KratosError.fromResponse(response)
   }
 
   const data: unknown = await response.json()
