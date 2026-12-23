@@ -12,6 +12,13 @@ import {
   MessageHeader,
 } from "@/components/ui/message"
 import { PopoverTrigger } from "@/components/ui/popover"
+import { ConversationMessageActions } from "@/features/conversations/components/conversation-message-actions"
+import {
+  ConversationMessageActionsProvider,
+  useConversationMessageActions,
+} from "@/features/conversations/components/conversation-message-actions-provider"
+import { ConversationMessageContextMenu } from "@/features/conversations/components/conversation-message-context-menu"
+import { ConversationMessageEditor } from "@/features/conversations/components/conversation-message-editor"
 import {
   ConversationUserAvatar,
   ConversationUserAvatarPending,
@@ -123,9 +130,9 @@ export function ConversationMessage({
             </MessageHeader>
           )}
 
-          <Bubble variant="secondary">
-            <BubbleContent>{message.content}</BubbleContent>
-          </Bubble>
+          <ConversationMessageActionsProvider message={message}>
+            <ConversationMessageBody />
+          </ConversationMessageActionsProvider>
         </div>
 
         {!mergeWithNext && (
@@ -135,6 +142,25 @@ export function ConversationMessage({
         )}
       </MessageContent>
     </Message>
+  )
+}
+
+function ConversationMessageBody() {
+  const { message, isEditing } = useConversationMessageActions()
+
+  if (isEditing) {
+    return <ConversationMessageEditor />
+  }
+
+  return (
+    <div className="flex items-end gap-1">
+      <ConversationMessageContextMenu>
+        <Bubble variant="secondary">
+          <BubbleContent>{message.content}</BubbleContent>
+        </Bubble>
+      </ConversationMessageContextMenu>
+      <ConversationMessageActions />
+    </div>
   )
 }
 
