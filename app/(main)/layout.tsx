@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense, useSyncExternalStore } from "react"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 
 import { AppSidebar } from "@/features/app/app-sidebar"
@@ -12,12 +14,33 @@ import {
 import { ConversationSidebar } from "@/features/conversations/components/conversation-sidebar"
 import { ModelSidebar } from "@/features/models/components/model-sidebar"
 import { AgentSidebar } from "@/features/agents/components/agent-sidebar"
+import { useMe } from "@/hooks/use-me"
 
-export default function MainLayout({
+const emptySubscribe = () => () => {}
+
+function MainSplash() {
+  return (
+    <div className="flex h-svh w-full items-center justify-center bg-background">
+      <Image
+        src="/images/velony-icon.png"
+        alt="VelonY"
+        width={48}
+        height={48}
+        className="size-12"
+        priority
+        unoptimized
+      />
+    </div>
+  )
+}
+
+function MainLayoutContent({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  useMe()
+
   const pathname = usePathname()
 
   const showConversationSidebar = pathname === "/" || pathname.startsWith("/c/")
@@ -48,5 +71,27 @@ export default function MainLayout({
         {children}
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+export default function MainLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
+
+  if (!isClient) {
+    return <MainSplash />
+  }
+
+  return (
+    <Suspense fallback={<MainSplash />}>
+      <MainLayoutContent>{children}</MainLayoutContent>
+    </Suspense>
   )
 }

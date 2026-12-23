@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query"
 
 import { conversationsCollection } from "@/collections/conversations"
 import { messagesCollection } from "@/collections/messages"
+import { useMe } from "@/hooks/use-me"
 import { createConversation } from "@/services/create-conversation"
 import { createMessage } from "@/services/create-message"
 
@@ -22,6 +23,7 @@ function deriveTitle(content: string): string {
 
 export function useStartConversation() {
   const router = useRouter()
+  const { data: me } = useMe()
   const client = useDbClient()
   const conversations = client.collection(conversationsCollection)
   const messages = client.collection(messagesCollection)
@@ -50,7 +52,7 @@ export function useStartConversation() {
           value: {
             id: messageId,
             conversationId: conversation.id,
-            userId: null,
+            userId: me.id,
             content,
             state: "creating",
             createTime: now,
