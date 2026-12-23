@@ -10,10 +10,10 @@ export async function GET(
   const searchParams = new URLSearchParams()
 
   const pageSize = req.nextUrl.searchParams.get("pageSize")
-  if (pageSize) searchParams.set("pageSize", pageSize)
+  if (pageSize) searchParams.set("page_size", pageSize)
 
   const pageToken = req.nextUrl.searchParams.get("pageToken")
-  if (pageToken) searchParams.set("pageToken", pageToken)
+  if (pageToken) searchParams.set("page_token", pageToken)
 
   const query = searchParams.toString()
   const url = `${env.API_URL}/v1/conversations/${encodeURIComponent(id)}/messages${query ? `?${query}` : ""}`
@@ -53,7 +53,7 @@ export async function POST(
   const searchParams = new URLSearchParams()
 
   const messageId = req.nextUrl.searchParams.get("messageId")
-  if (messageId) searchParams.set("messageId", messageId)
+  if (messageId) searchParams.set("message_id", messageId)
 
   const query = searchParams.toString()
   const url = `${env.API_URL}/v1/conversations/${encodeURIComponent(id)}/messages${query ? `?${query}` : ""}`

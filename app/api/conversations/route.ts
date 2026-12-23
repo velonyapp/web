@@ -6,10 +6,10 @@ export async function GET(req: NextRequest) {
   const params = new URLSearchParams()
 
   const pageSize = req.nextUrl.searchParams.get("pageSize")
-  if (pageSize) params.set("pageSize", pageSize)
+  if (pageSize) params.set("page_size", pageSize)
 
   const pageToken = req.nextUrl.searchParams.get("pageToken")
-  if (pageToken) params.set("pageToken", pageToken)
+  if (pageToken) params.set("page_token", pageToken)
 
   const query = params.toString()
   const url = `${env.API_URL}/v1/conversations${query ? `?${query}` : ""}`
