@@ -13,7 +13,7 @@ import {
 import { useConversationMessageActions } from "@/features/conversations/components/conversation-message-actions-provider"
 
 type ConversationMessageContextMenuProps = {
-  children: React.ReactNode
+  children: React.ReactElement
 }
 
 export function ConversationMessageContextMenu({
@@ -28,9 +28,7 @@ export function ConversationMessageContextMenu({
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="select-text">
-        {children}
-      </ContextMenuTrigger>
+      <ContextMenuTrigger render={children} className="select-text" />
       <ContextMenuContent>
         <ContextMenuItem
           onClick={() => {
