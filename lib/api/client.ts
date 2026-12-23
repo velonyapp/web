@@ -2,6 +2,16 @@ import { KratosError, KratosErrorSchema } from "@/lib/api/errors"
 
 let refreshPromise: Promise<void> | null = null
 
+function redirectToSignIn() {
+  if (
+    typeof window !== "undefined" &&
+    !window.location.pathname.startsWith("/onboarding")
+  ) {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/onboarding/signin")
+  }
+}
+
 function refreshSession(): Promise<void> {
   if (refreshPromise) return refreshPromise
 
@@ -15,13 +25,8 @@ function refreshSession(): Promise<void> {
     if (!response.ok) {
       const error = await KratosError.fromResponse(response)
 
-      if (
-        response.status === 401 &&
-        typeof window !== "undefined" &&
-        window.location.pathname !== "/onboarding/signin"
-      ) {
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/onboarding/signin")
+      if (response.status === 401) {
+        redirectToSignIn()
       }
 
       throw error
@@ -54,8 +59,14 @@ export async function apiFetch(
 
     if (parsed.success && parsed.data.reason === "JWT_TOKEN_EXPIRED") {
       await refreshSession()
-      return fetch(input, requestInit)
+      const retryResponse = await fetch(input, requestInit)
+      if (retryResponse.status === 401) {
+        redirectToSignIn()
+      }
+      return retryResponse
     }
+
+    redirectToSignIn()
   }
 
   return response
