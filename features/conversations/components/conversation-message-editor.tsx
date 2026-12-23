@@ -35,7 +35,10 @@ export function ConversationMessageEditor() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-[80%]">
+    <form
+      onSubmit={handleSubmit}
+      className="w-full max-w-[80%] group-data-[align=end]/message:self-end"
+    >
       <InputGroup
         className="h-auto min-h-0 gap-1 overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-input has-[[data-slot=input-group-control]:focus-visible]:ring-0"
         style={{ borderRadius: "20px" }}

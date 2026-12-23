@@ -29,6 +29,7 @@ import {
   ConversationUserPopoverContent,
 } from "@/features/conversations/components/conversation-user-popover"
 import { useUser } from "@/features/conversations/hooks/use-user"
+import { useMe } from "@/hooks/use-me"
 import type { Message as MessageX } from "@/types/message"
 import { cn } from "cn"
 
@@ -45,6 +46,8 @@ export function ConversationMessage({
   className,
   ...props
 }: ConversationMessageProps) {
+  const { data: me } = useMe()
+  const isMe = message.userId !== null && message.userId === me.id
   const { data: user } = useUser(message.userId ?? "")
 
   let username = "Unknown"
@@ -58,52 +61,55 @@ export function ConversationMessage({
 
   return (
     <Message
+      align={isMe ? "end" : "start"}
       className={cn(
         message.state === "ready" ? undefined : "opacity-70",
         className
       )}
       {...props}
     >
-      <MessageAvatar
-        className={cn(
-          "self-start overflow-visible group-has-data-[slot=message-footer]/message:translate-y-0",
-          mergeWithPrevious
-            ? "invisible mt-0 h-0 min-h-0 overflow-hidden"
-            : "mt-2"
-        )}
-      >
-        {message.userId === null ? (
-          <ConversationUserAvatarMissing />
-        ) : user?.state === "ready" ? (
-          <ConversationUserPopover>
-            <PopoverTrigger
-              aria-label={`View ${user.username}'s profile`}
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-lg"
-                  className="cursor-pointer rounded-full"
-                />
-              }
-            >
-              <ConversationUserAvatar user={user} />
-            </PopoverTrigger>
-            <ConversationUserPopoverContent
-              user={user}
-              side="right"
-              align="start"
-            />
-          </ConversationUserPopover>
-        ) : user ? (
-          <ConversationUserAvatar user={user} />
-        ) : (
-          <ConversationUserAvatarPending />
-        )}
-      </MessageAvatar>
+      {!isMe && (
+        <MessageAvatar
+          className={cn(
+            "self-start overflow-visible group-has-data-[slot=message-footer]/message:translate-y-0",
+            mergeWithPrevious
+              ? "invisible mt-0 h-0 min-h-0 overflow-hidden"
+              : "mt-2"
+          )}
+        >
+          {message.userId === null ? (
+            <ConversationUserAvatarMissing />
+          ) : user?.state === "ready" ? (
+            <ConversationUserPopover>
+              <PopoverTrigger
+                aria-label={`View ${user.username}'s profile`}
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    className="cursor-pointer rounded-full"
+                  />
+                }
+              >
+                <ConversationUserAvatar user={user} />
+              </PopoverTrigger>
+              <ConversationUserPopoverContent
+                user={user}
+                side="right"
+                align="start"
+              />
+            </ConversationUserPopover>
+          ) : user ? (
+            <ConversationUserAvatar user={user} />
+          ) : (
+            <ConversationUserAvatarPending />
+          )}
+        </MessageAvatar>
+      )}
 
       <MessageContent className="gap-0">
-        <div className="flex flex-col gap-0.5">
-          {!mergeWithPrevious && (
+        <div className="flex w-full flex-col gap-0.5">
+          {!isMe && !mergeWithPrevious && (
             <MessageHeader className="px-1">
               {user?.state === "ready" ? (
                 <ConversationUserPopover>
@@ -131,7 +137,7 @@ export function ConversationMessage({
           )}
 
           <ConversationMessageActionsProvider message={message}>
-            <ConversationMessageBody />
+            <ConversationMessageBody isMe={isMe} />
           </ConversationMessageActionsProvider>
         </div>
 
@@ -145,7 +151,7 @@ export function ConversationMessage({
   )
 }
 
-function ConversationMessageBody() {
+function ConversationMessageBody({ isMe }: { isMe: boolean }) {
   const { message, isEditing } = useConversationMessageActions()
 
   if (isEditing) {
@@ -153,9 +159,9 @@ function ConversationMessageBody() {
   }
 
   return (
-    <div className="flex items-end gap-1">
+    <div className="flex w-full items-end gap-1 group-data-[align=end]/message:flex-row-reverse">
       <ConversationMessageContextMenu>
-        <Bubble variant="secondary">
+        <Bubble variant={isMe ? "tinted" : "secondary"}>
           <BubbleContent>{message.content}</BubbleContent>
         </Bubble>
       </ConversationMessageContextMenu>
