@@ -1,4 +1,4 @@
-import { KratosError, KratosErrorSchema } from "@/lib/api/errors"
+import { KratosError } from "@/lib/api/errors"
 
 let refreshPromise: Promise<void> | null = null
 
@@ -51,22 +51,12 @@ export async function apiFetch(
   const response = await fetch(input, requestInit)
 
   if (response.status === 401) {
-    const json = await response
-      .clone()
-      .json()
-      .catch(() => undefined)
-    const parsed = KratosErrorSchema.safeParse(json)
-
-    if (parsed.success && parsed.data.reason === "JWT_TOKEN_EXPIRED") {
-      await refreshSession()
-      const retryResponse = await fetch(input, requestInit)
-      if (retryResponse.status === 401) {
-        redirectToSignIn()
-      }
-      return retryResponse
+    await refreshSession()
+    const retryResponse = await fetch(input, requestInit)
+    if (retryResponse.status === 401) {
+      redirectToSignIn()
     }
-
-    redirectToSignIn()
+    return retryResponse
   }
 
   return response
