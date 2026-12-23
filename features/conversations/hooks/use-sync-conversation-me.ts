@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 
 import { conversationUsersCollection } from "@/collections/conversation-users"
 import { useMe } from "@/hooks/use-me"
-import { getConversationMe } from "@/services/get-conversation-me"
+import { getConversationUser } from "@/services/get-conversation-user"
 
 export function useSyncConversationMe(conversationId: string) {
   const { data: me } = useMe()
@@ -41,7 +41,10 @@ export function useSyncConversationMe(conversationId: string) {
         ])
 
         try {
-          const conversationUser = await getConversationMe(conversationId)
+          const conversationUser = await getConversationUser(
+            conversationId,
+            "me"
+          )
 
           if (conversationUser.state === "missing") {
             collection.utils.applyPatches([

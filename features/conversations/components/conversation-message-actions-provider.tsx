@@ -2,10 +2,9 @@
 
 import * as React from "react"
 
-import { useConversationUser } from "@/features/conversations/hooks/use-conversation-user"
+import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
 import { useDeleteMessage } from "@/features/conversations/hooks/use-delete-message"
 import { useUpdateMessage } from "@/features/conversations/hooks/use-update-message"
-import { useMe } from "@/hooks/use-me"
 import type { Message } from "@/types/message"
 
 type ConversationMessageActionsContextValue = {
@@ -34,11 +33,7 @@ export function ConversationMessageActionsProvider({
   children,
 }: ConversationMessageActionsProviderProps) {
   const [isEditing, setIsEditing] = React.useState(false)
-  const { data: me } = useMe()
-  const { data: conversationMe } = useConversationUser(
-    message.conversationId,
-    me.id
-  )
+  const { data: conversationMe } = useConversationMe(message.conversationId)
   const { mutate: deleteMessage } = useDeleteMessage()
   const { mutate: updateMessage } = useUpdateMessage()
 

@@ -3,19 +3,20 @@ import { KratosError } from "@/lib/api/errors"
 import { ConversationUserSchema, toConversationUser } from "@/services/schemas"
 import type { ConversationUser } from "@/types/conversation-user"
 
-const GetConversationMeResponseSchema =
+const GetConversationUserResponseSchema =
   ConversationUserSchema.transform(toConversationUser)
 
-export async function getConversationMe(
-  conversationId: string
+export async function getConversationUser(
+  conversationId: string,
+  id: string
 ): Promise<ConversationUser> {
   const response = await apiFetch(
-    `/api/conversations/${encodeURIComponent(conversationId)}/users/me`
+    `/api/conversations/${encodeURIComponent(conversationId)}/users/${encodeURIComponent(id)}`
   )
 
   if (response.status === 404) {
     return {
-      id: "me",
+      id,
       conversationId,
       userId: "",
       role: "member",
@@ -30,5 +31,5 @@ export async function getConversationMe(
   }
 
   const data: unknown = await response.json()
-  return GetConversationMeResponseSchema.parse(data)
+  return GetConversationUserResponseSchema.parse(data)
 }

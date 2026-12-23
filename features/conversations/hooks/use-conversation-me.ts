@@ -3,8 +3,11 @@
 import { eq, useLiveQuery } from "@tanstack/react-db"
 
 import { conversationUsersCollection } from "@/collections/conversation-users"
+import { useMe } from "@/hooks/use-me"
 
-export function useConversationUser(conversationId: string, userId: string) {
+export function useConversationMe(conversationId: string) {
+  const { data: me } = useMe()
+
   return useLiveQuery({
     query: (q) =>
       q
@@ -12,7 +15,7 @@ export function useConversationUser(conversationId: string, userId: string) {
         .where(({ conversationUser }) =>
           eq(conversationUser.conversationId, conversationId)
         )
-        .where(({ conversationUser }) => eq(conversationUser.userId, userId))
+        .where(({ conversationUser }) => eq(conversationUser.userId, me.id))
         .findOne(),
   })
 }
