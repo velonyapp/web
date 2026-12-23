@@ -10,6 +10,7 @@ import {
 import { ConversationDetails } from "@/features/conversations/components/conversation-details"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
+import { useSyncConversationMe } from "@/features/conversations/hooks/use-sync-conversation-me"
 
 type ConversationPageProps = {
   params: Promise<{ id: string }>
@@ -22,6 +23,7 @@ export default function ConversationPage({ params }: ConversationPageProps) {
   const { data: conversation } = useConversation(id)
 
   useSyncConversation(id)
+  useSyncConversationMe(id)
 
   return (
     <div className="@container flex min-w-0">
