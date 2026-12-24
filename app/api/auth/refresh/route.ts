@@ -4,6 +4,8 @@ import { env } from "@/env"
 interface RefreshUserSessionResponse {
   accessToken: string
   refreshToken: string
+  accessTokenExpireTime: string
+  refreshTokenExpireTime: string
 }
 
 export async function POST(req: NextRequest) {
@@ -56,6 +58,8 @@ export async function POST(req: NextRequest) {
   const {
     accessToken,
     refreshToken: newRefreshToken,
+    accessTokenExpireTime,
+    refreshTokenExpireTime,
     ...payload
   } = (await response.json()) as RefreshUserSessionResponse &
     Record<string, unknown>
@@ -63,19 +67,27 @@ export async function POST(req: NextRequest) {
   const res = NextResponse.json(payload, { status: response.status })
 
   if (accessToken) {
+    const expires = accessTokenExpireTime
+      ? new Date(accessTokenExpireTime)
+      : undefined
     res.cookies.set("accessToken", accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
+      ...(expires && !Number.isNaN(expires.getTime()) && { expires }),
     })
   }
   if (newRefreshToken) {
+    const expires = refreshTokenExpireTime
+      ? new Date(refreshTokenExpireTime)
+      : undefined
     res.cookies.set("refreshToken", newRefreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
+      ...(expires && !Number.isNaN(expires.getTime()) && { expires }),
     })
   }
 
