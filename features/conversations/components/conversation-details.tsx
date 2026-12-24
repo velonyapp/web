@@ -45,13 +45,11 @@ export function ConversationDetails({
   return (
     <SubSidebar
       side="right"
-      className={cn("h-dvh", className)}
-      style={
-        {
-          "--sidebar-width": "min(22.5rem,50cqw)",
-          ...style,
-        } as React.CSSProperties
-      }
+      className={cn(
+        "h-dvh [--sidebar-width:min(22.5rem,50cqw)] @max-2xl:[--sidebar-width:100cqw] @max-2xl:*:data-[slot=sub-sidebar-container]:border-l-0 @max-2xl:*:data-[slot=sub-sidebar-container]:transition-none @max-2xl:*:data-[slot=sub-sidebar-gap]:transition-none",
+        className
+      )}
+      style={style}
       {...props}
     >
       <SubSidebarHeader className="shrink-0 flex-row items-center gap-2 border-b p-4">

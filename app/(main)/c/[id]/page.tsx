@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 import { useSubSidebar } from "@/components/ui/sub-sidebar"
 import { ConversationContent } from "@/features/conversations/components/conversation-content"
 import {
@@ -18,7 +19,7 @@ type ConversationPageProps = {
 
 export default function ConversationPage({ params }: ConversationPageProps) {
   const { id } = React.use(params)
-  const { setOpen: setDetailsOpen } = useSubSidebar()
+  const { open: detailsOpen, setOpen: setDetailsOpen } = useSubSidebar()
 
   const { data: conversation } = useConversation(id)
 
@@ -27,7 +28,12 @@ export default function ConversationPage({ params }: ConversationPageProps) {
 
   return (
     <div className="@container flex min-w-0">
-      <main className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col">
+      <main
+        className={cn(
+          "flex h-dvh min-h-0 min-w-0 flex-1 flex-col",
+          detailsOpen && "@max-2xl:hidden"
+        )}
+      >
         {conversation === undefined || conversation.state === "pending" ? (
           <ConversationHeaderSkeleton />
         ) : conversation.state === "ready" ? (

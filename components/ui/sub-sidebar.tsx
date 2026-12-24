@@ -95,17 +95,17 @@ function SubSidebar({
         "group/sub-sidebar relative shrink-0 overflow-hidden text-sidebar-foreground",
         className
       )}
-      style={{ "--sidebar-width": "16rem", ...style } as React.CSSProperties}
+      style={style}
       {...props}
     >
       <div
         data-slot="sub-sidebar-gap"
-        className="relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-[collapsible=offcanvas]/sub-sidebar:w-0 motion-reduce:transition-none"
+        className="relative w-(--sidebar-width,16rem) bg-transparent transition-[width] duration-200 ease-linear group-data-[collapsible=offcanvas]/sub-sidebar:w-0 motion-reduce:transition-none"
       />
       <div
         data-slot="sub-sidebar-container"
         data-side={side}
-        className="absolute inset-y-0 z-10 flex h-full w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:border-r data-[side=left]:group-data-[collapsible=offcanvas]/sub-sidebar:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:border-l data-[side=right]:group-data-[collapsible=offcanvas]/sub-sidebar:right-[calc(var(--sidebar-width)*-1)] motion-reduce:transition-none"
+        className="absolute inset-y-0 z-10 flex h-full w-(--sidebar-width,16rem) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:border-r data-[side=left]:group-data-[collapsible=offcanvas]/sub-sidebar:left-[calc(var(--sidebar-width,16rem)*-1)] data-[side=right]:right-0 data-[side=right]:border-l data-[side=right]:group-data-[collapsible=offcanvas]/sub-sidebar:right-[calc(var(--sidebar-width,16rem)*-1)] motion-reduce:transition-none"
       >
         <div
           data-slot="sub-sidebar-inner"
