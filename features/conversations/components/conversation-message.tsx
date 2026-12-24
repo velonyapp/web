@@ -161,7 +161,14 @@ function ConversationMessageBody({ isMe }: { isMe: boolean }) {
   return (
     <div className="flex w-full items-end gap-1 group-data-[align=end]/message:flex-row-reverse">
       <ConversationMessageContextMenu>
-        <Bubble variant={isMe ? "tinted" : "secondary"}>
+        <Bubble
+          variant={isMe ? "default" : "secondary"}
+          className={
+            isMe
+              ? "*:data-[slot=bubble-content]:bg-linear-to-b *:data-[slot=bubble-content]:from-[#c83758] *:data-[slot=bubble-content]:via-[#7d2f96] *:data-[slot=bubble-content]:to-[#3649b8] *:data-[slot=bubble-content]:bg-fixed *:data-[slot=bubble-content]:text-white"
+              : undefined
+          }
+        >
           <BubbleContent>{message.content}</BubbleContent>
         </Bubble>
       </ConversationMessageContextMenu>

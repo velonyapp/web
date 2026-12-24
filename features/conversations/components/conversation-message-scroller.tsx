@@ -83,13 +83,18 @@ export function ConversationMessageScroller({
             <EarlierMessagesSpinner key={conversationId} />
           )}
 
-          <MessageScrollerViewport ref={viewportRef} preserveScrollOnPrepend>
+          <MessageScrollerViewport
+            ref={viewportRef}
+            preserveScrollOnPrepend
+            className="contain-none"
+          >
             <MessageScrollerContent className="gap-1">
               {messages.map((message, index, messages) => (
                 <MessageScrollerItem
                   key={message.id}
                   ref={index === 0 ? observerRef : undefined}
                   messageId={message.id}
+                  className="[content-visibility:visible]"
                 >
                   <ConversationMessage
                     message={message}
