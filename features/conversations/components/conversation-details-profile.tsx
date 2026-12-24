@@ -48,7 +48,7 @@ export function ConversationDetailsProfile({
             onClose={() => setIsEditingTitle(false)}
           />
         ) : (
-          <div className="relative w-full px-10 py-0.5">
+          <div className="relative w-full px-8 py-0.5">
             <h3 className="text-center text-lg leading-snug font-semibold wrap-anywhere">
               {conversation.title}
             </h3>
@@ -56,10 +56,10 @@ export function ConversationDetailsProfile({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-lg"
+                size="icon"
                 aria-label="Edit conversation title"
                 onClick={() => setIsEditingTitle(true)}
-                className="absolute top-0 right-0 cursor-pointer text-muted-foreground/60 hover:text-foreground"
+                className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
               >
                 <Pencil />
               </Button>
@@ -73,7 +73,7 @@ export function ConversationDetailsProfile({
             onClose={() => setIsEditingDescription(false)}
           />
         ) : hasDescription ? (
-          <div className="relative w-full py-0.5 pr-10 text-left">
+          <div className="relative w-full py-0.5 pr-8 text-left">
             <p className="leading-relaxed wrap-anywhere whitespace-pre-wrap text-muted-foreground">
               {conversation.description}
             </p>
@@ -81,10 +81,10 @@ export function ConversationDetailsProfile({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-lg"
+                size="icon"
                 aria-label="Edit conversation description"
                 onClick={() => setIsEditingDescription(true)}
-                className="absolute top-0 right-0 cursor-pointer text-muted-foreground/60 hover:text-foreground"
+                className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
               >
                 <Pencil />
               </Button>
@@ -146,7 +146,7 @@ function ConversationTitleEditor({
   }
 
   return (
-    <div className="relative w-full px-10 py-0.5">
+    <div className="relative w-full px-8 py-0.5">
       <TextareaAutosize
         ref={textareaRef}
         aria-label="Conversation title"
@@ -176,11 +176,11 @@ function ConversationTitleEditor({
       <Button
         type="button"
         variant="ghost"
-        size="icon-lg"
+        size="icon"
         aria-label="Save conversation title"
         onMouseDown={(event) => event.preventDefault()}
         onClick={commit}
-        className="absolute top-0 right-0 cursor-pointer text-muted-foreground hover:text-foreground"
+        className="absolute top-0 -right-1 cursor-pointer text-muted-foreground hover:text-foreground"
       >
         <Check />
       </Button>
@@ -226,7 +226,7 @@ function ConversationDescriptionEditor({
   }
 
   return (
-    <div className="relative w-full py-0.5 pr-10">
+    <div className="relative w-full py-0.5 pr-8">
       <TextareaAutosize
         ref={textareaRef}
         aria-label="Conversation description"
@@ -259,11 +259,11 @@ function ConversationDescriptionEditor({
       <Button
         type="button"
         variant="ghost"
-        size="icon-lg"
+        size="icon"
         aria-label="Save conversation description"
         onMouseDown={(event) => event.preventDefault()}
         onClick={commit}
-        className="absolute top-0 right-0 cursor-pointer text-muted-foreground hover:text-foreground"
+        className="absolute top-0 -right-1 cursor-pointer text-muted-foreground hover:text-foreground"
       >
         <Check />
       </Button>

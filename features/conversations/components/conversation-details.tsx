@@ -67,7 +67,7 @@ export function ConversationDetails({
       </SubSidebarHeader>
 
       <SubSidebarContent ref={viewportRef} className="text-sm">
-        <SubSidebarGroup className="p-6 text-center">
+        <SubSidebarGroup className="px-4 py-6 text-center">
           <SubSidebarGroupContent>
             {conversation === undefined || conversation.state === "pending" ? (
               <ConversationDetailsProfileSkeleton />
