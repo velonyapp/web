@@ -179,3 +179,14 @@
     animation: none;
   }
 }
+
+.chat-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 16%, transparent)
+    transparent;
+}
+
+.chat-scrollbar:hover {
+  scrollbar-color: color-mix(in oklch, var(--foreground) 28%, transparent)
+    transparent;
+}

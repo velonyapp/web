@@ -74,7 +74,7 @@ export function ConversationMessageScroller({
 
   return (
     <div
-      className={cn("flex h-dvh min-h-0 flex-col px-2", className)}
+      className={cn("flex min-h-0 flex-1 flex-col", className)}
       {...props}
     >
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
@@ -86,9 +86,9 @@ export function ConversationMessageScroller({
           <MessageScrollerViewport
             ref={viewportRef}
             preserveScrollOnPrepend
-            className="contain-none"
+            className="contain-none chat-scrollbar"
           >
-            <MessageScrollerContent className="gap-1">
+            <MessageScrollerContent className="gap-1 px-4 pt-3 pb-4">
               {messages.map((message, index, messages) => (
                 <MessageScrollerItem
                   key={message.id}
@@ -109,7 +109,7 @@ export function ConversationMessageScroller({
             </MessageScrollerContent>
           </MessageScrollerViewport>
 
-          <MessageScrollerButton />
+          <MessageScrollerButton className="rounded-full shadow-md" />
         </MessageScroller>
       </MessageScrollerProvider>
     </div>
