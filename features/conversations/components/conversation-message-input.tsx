@@ -45,6 +45,7 @@ export function ConversationMessageInput({
           ref={textareaRef}
           data-slot="input-group-control"
           aria-label="Message"
+          autoFocus
           value={content}
           onChange={(event) => setContent(event.target.value)}
           onKeyDown={(event) => {
