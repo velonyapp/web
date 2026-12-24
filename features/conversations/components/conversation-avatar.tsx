@@ -4,24 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Conversation } from "@/types/conversation"
 import { cn } from "cn"
-import {
-  AnchorIcon,
-  CompassIcon,
-  FlameIcon,
-  Flower2Icon,
-  GemIcon,
-  LeafIcon,
-  MoonIcon,
-  MountainIcon,
-  OrbitIcon,
-  RocketIcon,
-  SparklesIcon,
-  StarIcon,
-  SunIcon,
-  WavesIcon,
-  WindIcon,
-  ZapIcon,
-} from "lucide-react"
+import { UsersRoundIcon } from "lucide-react"
 
 const COLORS = [
   "bg-rose-500/15 text-rose-300",
@@ -40,25 +23,6 @@ const COLORS = [
   "bg-amber-500/15 text-amber-300",
   "bg-orange-500/15 text-orange-300",
   "bg-slate-500/15 text-slate-300",
-]
-
-const ICONS = [
-  StarIcon,
-  SunIcon,
-  MoonIcon,
-  OrbitIcon,
-  LeafIcon,
-  Flower2Icon,
-  MountainIcon,
-  WavesIcon,
-  FlameIcon,
-  ZapIcon,
-  SparklesIcon,
-  WindIcon,
-  CompassIcon,
-  RocketIcon,
-  GemIcon,
-  AnchorIcon,
 ]
 
 const SIZES = {
@@ -85,9 +49,6 @@ export function ConversationAvatar({
   className,
   ...props
 }: ConversationAvatarProps) {
-  const avatarHash = hash(conversation.id)
-  const Icon = ICONS[(avatarHash >>> 16) % ICONS.length]
-
   return (
     <Avatar
       className={cn(
@@ -105,9 +66,9 @@ export function ConversationAvatar({
       <AvatarFallback
         role="img"
         aria-label={`${conversation.title} avatar`}
-        className={cn("rounded-[inherit]", COLORS[avatarHash % COLORS.length])}
+        className={cn("rounded-[inherit]", color(conversation.id))}
       >
-        <Icon className={SIZES[size].icon} aria-hidden="true" />
+        <UsersRoundIcon className={SIZES[size].icon} aria-hidden="true" />
       </AvatarFallback>
     </Avatar>
   )
@@ -130,12 +91,12 @@ export function ConversationAvatarSkeleton({
   )
 }
 
-function hash(conversationId: string) {
+function color(conversationId: string) {
   let hash = 0
 
   for (const char of conversationId) {
     hash = (hash * 31 + char.codePointAt(0)!) | 0
   }
 
-  return hash >>> 0
+  return COLORS[(hash >>> 0) % COLORS.length]
 }
