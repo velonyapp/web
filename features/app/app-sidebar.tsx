@@ -19,9 +19,13 @@ import {
 import { BotIcon, CpuIcon, HouseIcon } from "lucide-react"
 import Image from "next/image"
 
+import { ConversationUserAvatar } from "@/features/conversations/components/conversation-user-avatar"
+import { useMe } from "@/hooks/use-me"
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
   const { setOpen } = useSidebar()
+  const { data: me } = useMe()
 
   return (
     <Sidebar
@@ -108,7 +112,29 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter></SidebarFooter>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={{
+                children: "Settings",
+                hidden: false,
+              }}
+              render={<Link href="/settings/account" />}
+              onClick={() => {
+                setOpen(true)
+              }}
+              isActive={
+                pathname === "/settings" || pathname.startsWith("/settings/")
+              }
+              className="justify-center rounded-full p-0! hover:bg-transparent hover:opacity-85 active:bg-transparent data-active:bg-transparent"
+            >
+              <ConversationUserAvatar user={me} size="sm" />
+              <span className="sr-only">Settings</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }
