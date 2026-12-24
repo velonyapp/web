@@ -7,7 +7,7 @@ import {
   ConversationAvatarSkeleton,
 } from "./conversation-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
-import { SidebarMenuItem } from "@/components/ui/sidebar"
+import { SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import {
   Tooltip,
   TooltipContent,
@@ -29,6 +29,7 @@ export function ConversationSidebarMenuItem({
   className,
   ...props
 }: ConversationSidebarMenuItemProps) {
+  const { isMobile, setOpenMobile } = useSidebar()
   const { data: lastMessage } = useConversationLatestMessage(conversation.id)
   const { data: lastMessageUser } = useUser(lastMessage?.userId ?? "")
 
@@ -52,6 +53,11 @@ export function ConversationSidebarMenuItem({
           render={
             <Link
               href={`/c/${conversation.id}`}
+              onClick={() => {
+                if (isMobile) {
+                  setOpenMobile(false)
+                }
+              }}
               className="flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             />
           }
