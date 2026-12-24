@@ -1,10 +1,10 @@
 "use client"
 
 import { Suspense, useSyncExternalStore } from "react"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
 
 import { AppSidebar } from "@/features/app/app-sidebar"
+import { MainSplash } from "@/features/app/main-splash"
 import {
   Sidebar,
   SidebarInset,
@@ -17,22 +17,6 @@ import { AgentSidebar } from "@/features/agents/components/agent-sidebar"
 import { useMe } from "@/hooks/use-me"
 
 const emptySubscribe = () => () => {}
-
-function MainSplash() {
-  return (
-    <div className="flex h-svh w-full items-center justify-center bg-background">
-      <Image
-        src="/images/velony-icon.png"
-        alt="VelonY"
-        width={48}
-        height={48}
-        className="size-12"
-        priority
-        unoptimized
-      />
-    </div>
-  )
-}
 
 function MainLayoutContent({
   children,
