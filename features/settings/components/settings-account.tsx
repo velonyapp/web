@@ -56,13 +56,24 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp"
 import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ConversationUserAvatar } from "@/features/conversations/components/conversation-user-avatar"
+import { useChangeUsername } from "@/features/settings/hooks/use-change-username"
+import { useConfirmEmailChange } from "@/features/settings/hooks/use-confirm-email-change"
+import { useRemoveAvatar } from "@/features/settings/hooks/use-remove-avatar"
+import { useRemoveEmail } from "@/features/settings/hooks/use-remove-email"
+import { useRequestEmailChange } from "@/features/settings/hooks/use-request-email-change"
+import { useUploadAvatar } from "@/features/settings/hooks/use-upload-avatar"
 import { useMe } from "@/hooks/use-me"
+import { KratosError } from "@/lib/api/errors"
+
+const ALLOWED_AVATAR_TYPES = new Set(["image/png", "image/jpeg", "image/webp"])
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
 function trimWhitespace(value: string) {
   return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
@@ -198,11 +209,6 @@ type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>
 type AddPasswordFormValues = z.infer<typeof addPasswordSchema>
 type RemovePasswordFormValues = z.infer<typeof removePasswordSchema>
 
-type AvatarOverride =
-  | { mode: "custom"; url: string }
-  | { mode: "removed" }
-  | null
-
 type SocialProviderId = "apple" | "google" | "meta"
 
 type SocialProvider = {
@@ -234,15 +240,17 @@ const SOCIAL_PROVIDERS: SocialProvider[] = [
 
 export function SettingsAccount() {
   const { data: me } = useMe()
+  const changeUsernameMutation = useChangeUsername()
+  const uploadAvatarMutation = useUploadAvatar()
+  const removeAvatarMutation = useRemoveAvatar()
+  const removeEmailMutation = useRemoveEmail()
 
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const objectUrlRef = React.useRef<string | null>(null)
-  const [avatarOverride, setAvatarOverride] =
-    React.useState<AvatarOverride>(null)
-  const [currentUsername, setCurrentUsername] = React.useState(me.username)
-  const [currentEmail, setCurrentEmail] = React.useState<string | null>(
-    me.email
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = React.useState<string | null>(
+    null
   )
+  const [avatarError, setAvatarError] = React.useState<string | null>(null)
   const [hasPassword, setHasPassword] = React.useState(true)
   const [connectedProviders, setConnectedProviders] = React.useState<
     SocialProviderId[]
@@ -285,18 +293,27 @@ export function SettingsAccount() {
     }
   }, [])
 
-  const effectiveAvatarUrl =
-    avatarOverride?.mode === "custom"
-      ? avatarOverride.url
-      : avatarOverride?.mode === "removed"
-        ? null
-        : me.avatarUrl
+  const effectiveAvatarUrl = avatarPreviewUrl ?? me.avatarUrl
+  const isAvatarBusy =
+    uploadAvatarMutation.isPending || removeAvatarMutation.isPending
 
-  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ""
 
     if (!file) {
+      return
+    }
+
+    setAvatarError(null)
+
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      setAvatarError("Avatar must be a PNG, JPEG, or WebP image.")
+      return
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError("Avatar must be 5 MB or smaller.")
       return
     }
 
@@ -306,19 +323,46 @@ export function SettingsAccount() {
 
     const nextUrl = URL.createObjectURL(file)
     objectUrlRef.current = nextUrl
-    setAvatarOverride({ mode: "custom", url: nextUrl })
+    setAvatarPreviewUrl(nextUrl)
+
+    try {
+      await uploadAvatarMutation.mutateAsync(file)
+    } catch (error) {
+      if (error instanceof KratosError) {
+        if (error.code === 429) {
+          setAvatarError(
+            "Please wait a few seconds before uploading another avatar."
+          )
+        } else if (error.code === 413) {
+          setAvatarError("Avatar must be 5 MB or smaller.")
+        } else {
+          setAvatarError(error.message)
+        }
+      } else {
+        setAvatarError(
+          error instanceof Error
+            ? error.message
+            : "Failed to upload avatar. Please try again."
+        )
+      }
+    } finally {
+      if (objectUrlRef.current === nextUrl) {
+        URL.revokeObjectURL(nextUrl)
+        objectUrlRef.current = null
+      }
+      setAvatarPreviewUrl((current) => (current === nextUrl ? null : current))
+    }
   }
 
-  function removeAvatar() {
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current)
-      objectUrlRef.current = null
-    }
-
-    setAvatarOverride({ mode: "removed" })
+  async function handleRemoveAvatar() {
+    setAvatarError(null)
+    await removeAvatarMutation.mutateAsync()
   }
 
   function openFilePicker() {
+    if (isAvatarBusy) {
+      return
+    }
     fileInputRef.current?.click()
   }
 
@@ -327,6 +371,8 @@ export function SettingsAccount() {
     control,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isDirty, isValid },
   } = useForm<UsernameFormValues>({
     resolver: zodResolver(usernameSchema),
@@ -338,24 +384,66 @@ export function SettingsAccount() {
 
   const watchedUsername = useWatch({ control, name: "username" })
   const hasUsernameChanged =
-    trimWhitespace(watchedUsername ?? "") !== currentUsername
+    trimWhitespace(watchedUsername ?? "") !== me.username
 
   function handleUsernameSubmit(values: UsernameFormValues) {
-    if (values.username === currentUsername) {
+    if (values.username === me.username) {
       return
     }
 
     setPendingUsername(values.username)
   }
 
-  function handleConfirmUsername() {
+  async function handleConfirmUsername() {
     if (!pendingUsername) {
       return
     }
 
-    // UI-only placeholder until wired to the backend endpoint.
-    setCurrentUsername(pendingUsername)
-    reset({ username: pendingUsername })
+    clearErrors("username")
+
+    try {
+      const updated =
+        await changeUsernameMutation.mutateAsync(pendingUsername)
+      reset({ username: updated.username })
+      setPendingUsername(null)
+    } catch (error) {
+      setPendingUsername(null)
+
+      if (error instanceof KratosError) {
+        if (error.reason === "USERNAME_ALREADY_EXISTS") {
+          setError("username", {
+            type: "server",
+            message: "Username already exists.",
+          })
+          return
+        }
+
+        if (error.reason === "USERNAME_INVALID") {
+          setError("username", {
+            type: "server",
+            message:
+              "Username must be 3–31 characters and contain only letters, numbers, and underscores.",
+          })
+          return
+        }
+
+        if (error.code === 429) {
+          setError("username", {
+            type: "server",
+            message: "You can only change your username once every 7 days.",
+          })
+          return
+        }
+      }
+
+      setError("username", {
+        type: "server",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to change username. Please try again.",
+      })
+    }
   }
 
   return (
@@ -406,36 +494,49 @@ export function SettingsAccount() {
               type="submit"
               size="sm"
               className="cursor-pointer"
-              disabled={!isDirty || !isValid || !hasUsernameChanged}
+              disabled={
+                !isDirty ||
+                !isValid ||
+                !hasUsernameChanged ||
+                changeUsernameMutation.isPending
+              }
             >
-              Save
+              {changeUsernameMutation.isPending ? "Saving..." : "Save"}
             </Button>
           </div>
         </form>
 
-        <div className="order-1 md:order-2 md:pt-5">
+        <div className="order-1 flex flex-col items-start gap-2 md:order-2 md:items-end md:pt-5">
           <div className="relative w-fit">
             <input
               ref={fileInputRef}
               type="file"
               accept="image/png,image/jpeg,image/webp"
               className="hidden"
+              disabled={isAvatarBusy}
               onChange={handleFileChange}
             />
             <ConversationUserAvatar
               user={{ ...me, avatarUrl: effectiveAvatarUrl }}
               size="3xl"
             />
+            {uploadAvatarMutation.isPending && (
+              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-background/60">
+                <Spinner className="size-5" />
+              </div>
+            )}
 
             <div className="absolute right-0 bottom-0">
               {effectiveAvatarUrl ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
+                    disabled={isAvatarBusy}
                     render={
                       <Button
                         type="button"
                         variant="outline"
                         size="icon"
+                        disabled={isAvatarBusy}
                         className="size-7 cursor-pointer rounded-full bg-background shadow-sm"
                       />
                     }
@@ -446,6 +547,7 @@ export function SettingsAccount() {
                   <DropdownMenuContent align="end" className="w-40">
                     <DropdownMenuItem
                       className="cursor-pointer"
+                      disabled={isAvatarBusy}
                       onClick={openFilePicker}
                     >
                       Upload avatar
@@ -453,6 +555,7 @@ export function SettingsAccount() {
                     <DropdownMenuItem
                       variant="destructive"
                       className="cursor-pointer"
+                      disabled={isAvatarBusy}
                       onClick={() => setRemoveAvatarOpen(true)}
                     >
                       Remove avatar
@@ -464,6 +567,7 @@ export function SettingsAccount() {
                   type="button"
                   variant="outline"
                   size="icon"
+                  disabled={isAvatarBusy}
                   className="size-7 cursor-pointer rounded-full bg-background shadow-sm"
                   onClick={openFilePicker}
                 >
@@ -473,6 +577,14 @@ export function SettingsAccount() {
               )}
             </div>
           </div>
+          {avatarError && (
+            <FieldError
+              role="alert"
+              className="max-w-44 text-left md:text-right"
+            >
+              {avatarError}
+            </FieldError>
+          )}
         </div>
       </div>
 
@@ -493,13 +605,13 @@ export function SettingsAccount() {
               <div className="min-w-0 space-y-0.5">
                 <p className="text-sm font-medium leading-none">Email</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {currentEmail ?? "Not set"}
+                  {me.email ?? "Not set"}
                 </p>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              {currentEmail ? (
+              {me.email ? (
                 <>
                   <Button
                     type="button"
@@ -670,13 +782,15 @@ export function SettingsAccount() {
       <RemoveAvatarAlertDialog
         open={removeAvatarOpen}
         onOpenChange={setRemoveAvatarOpen}
-        onConfirm={removeAvatar}
+        isPending={removeAvatarMutation.isPending}
+        onConfirm={handleRemoveAvatar}
       />
 
       <ConfirmUsernameAlertDialog
         pendingUsername={pendingUsername}
+        isPending={changeUsernameMutation.isPending}
         onOpenChange={(open) => {
-          if (!open) {
+          if (!open && !changeUsernameMutation.isPending) {
             setPendingUsername(null)
           }
         }}
@@ -686,18 +800,17 @@ export function SettingsAccount() {
       <EmailChangeDialog
         open={emailDialogOpen}
         onOpenChange={setEmailDialogOpen}
-        currentEmail={currentEmail}
-        onEmailConfirmed={(nextEmail) => {
-          setCurrentEmail(nextEmail)
-          setEmailDialogOpen(false)
-        }}
+        currentEmail={me.email}
       />
 
       <RemoveEmailAlertDialog
         open={removeEmailOpen}
         onOpenChange={setRemoveEmailOpen}
-        currentEmail={currentEmail}
-        onConfirm={() => setCurrentEmail(null)}
+        currentEmail={me.email}
+        isPending={removeEmailMutation.isPending}
+        onConfirm={async () => {
+          await removeEmailMutation.mutateAsync()
+        }}
       />
 
       <ChangePasswordDialog
@@ -755,14 +868,40 @@ export function SettingsAccount() {
 function RemoveAvatarAlertDialog({
   open,
   onOpenChange,
+  isPending,
   onConfirm,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onConfirm: () => void
+  isPending: boolean
+  onConfirm: () => Promise<void>
 }) {
+  const [error, setError] = React.useState<string | null>(null)
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (isPending && !nextOpen) {
+      return
+    }
+    setError(null)
+    onOpenChange(nextOpen)
+  }
+
+  async function handleConfirm() {
+    setError(null)
+    try {
+      await onConfirm()
+      onOpenChange(false)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to remove avatar. Please try again."
+      )
+    }
+  }
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Remove avatar?</AlertDialogTitle>
@@ -770,19 +909,18 @@ function RemoveAvatarAlertDialog({
             Your account will revert to the default avatar.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {error && <FieldError role="alert">{error}</FieldError>}
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer">
+          <AlertDialogCancel className="cursor-pointer" disabled={isPending}>
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             className="cursor-pointer"
-            onClick={() => {
-              onConfirm()
-              onOpenChange(false)
-            }}
+            disabled={isPending}
+            onClick={() => void handleConfirm()}
           >
-            Remove
+            {isPending ? "Removing..." : "Remove"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -792,12 +930,14 @@ function RemoveAvatarAlertDialog({
 
 function ConfirmUsernameAlertDialog({
   pendingUsername,
+  isPending,
   onOpenChange,
   onConfirm,
 }: {
   pendingUsername: string | null
+  isPending: boolean
   onOpenChange: (open: boolean) => void
-  onConfirm: () => void
+  onConfirm: () => Promise<void>
 }) {
   return (
     <AlertDialog open={pendingUsername !== null} onOpenChange={onOpenChange}>
@@ -810,17 +950,15 @@ function ConfirmUsernameAlertDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer">
+          <AlertDialogCancel className="cursor-pointer" disabled={isPending}>
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             className="cursor-pointer"
-            onClick={() => {
-              onConfirm()
-              onOpenChange(false)
-            }}
+            disabled={isPending}
+            onClick={() => void onConfirm()}
           >
-            Change username
+            {isPending ? "Changing..." : "Change username"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -832,16 +970,18 @@ function EmailChangeDialog({
   open,
   onOpenChange,
   currentEmail,
-  onEmailConfirmed,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   currentEmail: string | null
-  onEmailConfirmed: (email: string) => void
 }) {
+  const requestEmailChangeMutation = useRequestEmailChange()
+  const confirmEmailChangeMutation = useConfirmEmailChange()
+
   const [step, setStep] = React.useState<"request" | "confirm">("request")
   const [pendingEmail, setPendingEmail] = React.useState("")
   const [otp, setOtp] = React.useState("")
+  const [confirmError, setConfirmError] = React.useState<string | null>(null)
   const [cooldownSeconds, setCooldownSeconds] = React.useState(0)
 
   const emailSchema = React.useMemo(
@@ -853,6 +993,8 @@ function EmailChangeDialog({
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isValid },
   } = useForm<EmailFormValues>({
     resolver: zodResolver(emailSchema),
@@ -861,6 +1003,9 @@ function EmailChangeDialog({
       email: "",
     },
   })
+
+  const isBusy =
+    requestEmailChangeMutation.isPending || confirmEmailChangeMutation.isPending
 
   React.useEffect(() => {
     if (step !== "confirm" || cooldownSeconds <= 0) {
@@ -880,44 +1025,131 @@ function EmailChangeDialog({
     setStep("request")
     setPendingEmail("")
     setOtp("")
+    setConfirmError(null)
     setCooldownSeconds(0)
     reset({ email: "" })
   }
 
   function handleOpenChange(nextOpen: boolean) {
+    if (isBusy && !nextOpen) {
+      return
+    }
     resetDialogState()
     onOpenChange(nextOpen)
   }
 
-  function handleRequestSubmit(values: EmailFormValues) {
-    // UI-only placeholder until wired to the backend endpoint.
-    setPendingEmail(values.email)
-    setOtp("")
-    setCooldownSeconds(60)
-    setStep("confirm")
+  async function handleRequestSubmit(values: EmailFormValues) {
+    clearErrors("email")
+
+    try {
+      await requestEmailChangeMutation.mutateAsync(values.email)
+      setPendingEmail(values.email)
+      setOtp("")
+      setConfirmError(null)
+      setCooldownSeconds(60)
+      setStep("confirm")
+    } catch (error) {
+      if (error instanceof KratosError) {
+        if (error.reason === "EMAIL_ALREADY_EXISTS") {
+          setError("email", {
+            type: "server",
+            message: "This email address is already in use.",
+          })
+          return
+        }
+
+        if (error.code === 429) {
+          setError("email", {
+            type: "server",
+            message: "Please wait before requesting another verification code.",
+          })
+          return
+        }
+      }
+
+      setError("email", {
+        type: "server",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to send verification code. Please try again.",
+      })
+    }
   }
 
-  function handleConfirmSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleConfirmSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (otp.length !== 6) {
+    if (otp.length !== 6 || isBusy) {
       return
     }
 
-    // UI-only placeholder until wired to the backend endpoint.
-    const confirmedEmail = pendingEmail
-    resetDialogState()
-    onEmailConfirmed(confirmedEmail)
+    setConfirmError(null)
+
+    try {
+      await confirmEmailChangeMutation.mutateAsync(otp)
+      resetDialogState()
+      onOpenChange(false)
+    } catch (error) {
+      if (error instanceof KratosError) {
+        if (error.reason === "REQUEST_TOKEN_INVALID") {
+          setConfirmError("Invalid verification code.")
+          return
+        }
+
+        if (error.reason === "CHANGE_REQUEST_EXPIRED") {
+          setConfirmError(
+            "Verification code has expired. Please request a new one."
+          )
+          return
+        }
+
+        if (error.reason === "CHANGE_NOT_REQUESTED") {
+          setConfirmError(
+            "No pending email change found. Please request a new code."
+          )
+          return
+        }
+
+        if (error.reason === "EMAIL_ALREADY_EXISTS") {
+          setConfirmError("This email address is already in use.")
+          return
+        }
+      }
+
+      setConfirmError(
+        error instanceof Error
+          ? error.message
+          : "Failed to verify email. Please try again."
+      )
+    }
   }
 
-  function handleResend() {
-    if (cooldownSeconds > 0) {
+  async function handleResend() {
+    if (cooldownSeconds > 0 || isBusy || !pendingEmail) {
       return
     }
 
-    // UI-only placeholder until wired to the backend endpoint.
-    setOtp("")
-    setCooldownSeconds(60)
+    setConfirmError(null)
+
+    try {
+      await requestEmailChangeMutation.mutateAsync(pendingEmail)
+      setOtp("")
+      setCooldownSeconds(60)
+    } catch (error) {
+      if (error instanceof KratosError && error.code === 429) {
+        setConfirmError(
+          "Please wait before requesting another verification code."
+        )
+        return
+      }
+
+      setConfirmError(
+        error instanceof Error
+          ? error.message
+          : "Failed to resend verification code. Please try again."
+      )
+    }
   }
 
   return (
@@ -950,6 +1182,7 @@ function EmailChangeDialog({
                 placeholder="you@example.com"
                 autoComplete="email"
                 autoFocus
+                disabled={requestEmailChangeMutation.isPending}
                 aria-invalid={!!errors.email}
                 aria-describedby={
                   errors.email ? "settings-new-email-error" : undefined
@@ -966,10 +1199,12 @@ function EmailChangeDialog({
 
             <DialogFooter>
               <DialogClose
+                disabled={requestEmailChangeMutation.isPending}
                 render={
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={requestEmailChangeMutation.isPending}
                     className="cursor-pointer"
                   />
                 }
@@ -979,9 +1214,11 @@ function EmailChangeDialog({
               <Button
                 type="submit"
                 className="cursor-pointer"
-                disabled={!isValid}
+                disabled={!isValid || requestEmailChangeMutation.isPending}
               >
-                Send code
+                {requestEmailChangeMutation.isPending
+                  ? "Sending..."
+                  : "Send code"}
               </Button>
             </DialogFooter>
           </form>
@@ -1000,7 +1237,13 @@ function EmailChangeDialog({
                 maxLength={6}
                 pattern={REGEXP_ONLY_DIGITS}
                 value={otp}
-                onChange={setOtp}
+                disabled={isBusy}
+                onChange={(value) => {
+                  setOtp(value)
+                  if (confirmError) {
+                    setConfirmError(null)
+                  }
+                }}
                 autoFocus
                 aria-label="Verification code"
               >
@@ -1017,14 +1260,22 @@ function EmailChangeDialog({
                 </InputOTPGroup>
               </InputOTP>
 
+              {confirmError && (
+                <FieldError role="alert" className="text-center">
+                  {confirmError}
+                </FieldError>
+              )}
+
               <div className="flex w-full items-center justify-between text-xs">
                 <Button
                   type="button"
                   variant="link"
                   size="sm"
+                  disabled={isBusy}
                   className="h-auto cursor-pointer px-0 text-muted-foreground hover:text-foreground"
                   onClick={() => {
                     setOtp("")
+                    setConfirmError(null)
                     setStep("request")
                   }}
                 >
@@ -1035,22 +1286,26 @@ function EmailChangeDialog({
                   variant="link"
                   size="sm"
                   className="h-auto cursor-pointer px-0"
-                  disabled={cooldownSeconds > 0}
-                  onClick={handleResend}
+                  disabled={cooldownSeconds > 0 || isBusy}
+                  onClick={() => void handleResend()}
                 >
-                  {cooldownSeconds > 0
-                    ? `Resend in ${cooldownSeconds}s`
-                    : "Resend code"}
+                  {requestEmailChangeMutation.isPending
+                    ? "Sending..."
+                    : cooldownSeconds > 0
+                      ? `Resend in ${cooldownSeconds}s`
+                      : "Resend code"}
                 </Button>
               </div>
             </div>
 
             <DialogFooter>
               <DialogClose
+                disabled={isBusy}
                 render={
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={isBusy}
                     className="cursor-pointer"
                   />
                 }
@@ -1060,9 +1315,11 @@ function EmailChangeDialog({
               <Button
                 type="submit"
                 className="cursor-pointer"
-                disabled={otp.length !== 6}
+                disabled={otp.length !== 6 || isBusy}
               >
-                Verify email
+                {confirmEmailChangeMutation.isPending
+                  ? "Verifying..."
+                  : "Verify email"}
               </Button>
             </DialogFooter>
           </form>
@@ -1076,15 +1333,41 @@ function RemoveEmailAlertDialog({
   open,
   onOpenChange,
   currentEmail,
+  isPending,
   onConfirm,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   currentEmail: string | null
-  onConfirm: () => void
+  isPending: boolean
+  onConfirm: () => Promise<void>
 }) {
+  const [error, setError] = React.useState<string | null>(null)
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (isPending && !nextOpen) {
+      return
+    }
+    setError(null)
+    onOpenChange(nextOpen)
+  }
+
+  async function handleConfirm() {
+    setError(null)
+    try {
+      await onConfirm()
+      onOpenChange(false)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to remove email. Please try again."
+      )
+    }
+  }
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Remove email?</AlertDialogTitle>
@@ -1092,19 +1375,18 @@ function RemoveEmailAlertDialog({
             You will no longer be able to sign in with {currentEmail}.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {error && <FieldError role="alert">{error}</FieldError>}
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer">
+          <AlertDialogCancel className="cursor-pointer" disabled={isPending}>
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             className="cursor-pointer"
-            onClick={() => {
-              onConfirm()
-              onOpenChange(false)
-            }}
+            disabled={isPending}
+            onClick={() => void handleConfirm()}
           >
-            Remove
+            {isPending ? "Removing..." : "Remove"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
