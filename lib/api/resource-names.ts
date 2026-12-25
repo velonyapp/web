@@ -8,3 +8,4 @@ export const messageName = new PathTemplate(
   "conversations/{conversation}/messages/{message}"
 )
 export const userName = new PathTemplate("users/{user}")
+export const sessionName = new PathTemplate("users/{user}/sessions/{session}")

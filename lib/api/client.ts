@@ -12,18 +12,28 @@ function redirectToSignIn() {
   }
 }
 
+function requestRefresh(): Promise<Response> {
+  return fetch("/api/auth/refresh", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+  })
+}
+
 function refreshSession(): Promise<void> {
   if (refreshPromise) return refreshPromise
 
   refreshPromise = (async () => {
-    const response = await fetch("/api/auth/refresh", {
-      method: "POST",
-      credentials: "same-origin",
-      cache: "no-store",
-    })
+    let response = await requestRefresh()
 
     if (!response.ok) {
-      const error = await KratosError.fromResponse(response)
+      let error = await KratosError.fromResponse(response)
+
+      if (response.status === 409 && error.reason === "VERSION_CONFLICT") {
+        response = await requestRefresh()
+        if (response.ok) return
+        error = await KratosError.fromResponse(response)
+      }
 
       if (response.status === 401) {
         redirectToSignIn()

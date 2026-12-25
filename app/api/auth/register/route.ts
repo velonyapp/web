@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { env } from "@/env"
+import { getForwardedClientHeaders, setSessionCookies } from "@/lib/api/auth"
 
-interface RegisterUserResponse {
+interface RegisterResponse {
+  session: string
   accessToken: string
   refreshToken: string
   accessTokenExpireTime: string
@@ -11,11 +13,12 @@ interface RegisterUserResponse {
 export async function POST(req: NextRequest) {
   let response: Response
   try {
-    response = await fetch(`${env.API_URL}/v1/users:register`, {
+    response = await fetch(`${env.API_URL}/v1:register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/protojson",
         Accept: "application/protojson",
+        ...getForwardedClientHeaders(req),
       },
       body: await req.text(),
     })
@@ -38,39 +41,23 @@ export async function POST(req: NextRequest) {
   }
 
   const {
+    session,
     accessToken,
     refreshToken,
     accessTokenExpireTime,
     refreshTokenExpireTime,
     ...payload
-  } = (await response.json()) as RegisterUserResponse & Record<string, unknown>
+  } = (await response.json()) as RegisterResponse & Record<string, unknown>
 
   const res = NextResponse.json(payload, { status: response.status })
 
-  if (accessToken) {
-    const expires = accessTokenExpireTime
-      ? new Date(accessTokenExpireTime)
-      : undefined
-    res.cookies.set("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      ...(expires && !Number.isNaN(expires.getTime()) && { expires }),
-    })
-  }
-  if (refreshToken) {
-    const expires = refreshTokenExpireTime
-      ? new Date(refreshTokenExpireTime)
-      : undefined
-    res.cookies.set("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      ...(expires && !Number.isNaN(expires.getTime()) && { expires }),
-    })
-  }
+  setSessionCookies(res, {
+    session,
+    accessToken,
+    refreshToken,
+    accessTokenExpireTime,
+    refreshTokenExpireTime,
+  })
 
   return res
 }

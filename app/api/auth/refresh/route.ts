@@ -1,32 +1,63 @@
 import { NextRequest, NextResponse } from "next/server"
 import { env } from "@/env"
+import {
+  clearAuthCookies,
+  getForwardedClientHeaders,
+  setAccessTokenCookie,
+} from "@/lib/api/auth"
+import { sessionName } from "@/lib/api/resource-names"
 
-interface RefreshUserSessionResponse {
+interface RefreshSessionResponse {
   accessToken: string
-  refreshToken: string
   accessTokenExpireTime: string
-  refreshTokenExpireTime: string
+}
+
+function resolveCanonicalSession(session: string): string | null {
+  try {
+    const matched = sessionName.match(session)
+    const userId = String(matched.user)
+    const sessionId = String(matched.session)
+
+    if (
+      !userId ||
+      !sessionId ||
+      userId === "me" ||
+      userId === "." ||
+      userId === ".." ||
+      sessionId === "." ||
+      sessionId === ".."
+    ) {
+      return null
+    }
+
+    return `users/${encodeURIComponent(userId)}/sessions/${encodeURIComponent(sessionId)}`
+  } catch {
+    return null
+  }
 }
 
 export async function POST(req: NextRequest) {
   const refreshToken = req.cookies.get("refreshToken")?.value
-  if (!refreshToken) {
+  const session = req.cookies.get("session")?.value
+  const canonicalSession = session ? resolveCanonicalSession(session) : null
+
+  if (!refreshToken || !canonicalSession) {
     const res = NextResponse.json(
-      { error: "Missing refresh token" },
+      { error: "Missing or invalid session credentials" },
       { status: 401 }
     )
-    res.cookies.delete("accessToken")
-    res.cookies.delete("refreshToken")
+    clearAuthCookies(res)
     return res
   }
 
   let response: Response
   try {
-    response = await fetch(`${env.API_URL}/v1/users:refreshSession`, {
+    response = await fetch(`${env.API_URL}/v1/${canonicalSession}:refresh`, {
       method: "POST",
       headers: {
         "Content-Type": "application/protojson",
         Accept: "application/protojson",
+        ...getForwardedClientHeaders(req),
       },
       body: JSON.stringify({ refreshToken }),
     })
@@ -48,48 +79,18 @@ export async function POST(req: NextRequest) {
     })
 
     if (response.status === 401) {
-      res.cookies.delete("accessToken")
-      res.cookies.delete("refreshToken")
+      clearAuthCookies(res)
     }
 
     return res
   }
 
-  const {
-    accessToken,
-    refreshToken: newRefreshToken,
-    accessTokenExpireTime,
-    refreshTokenExpireTime,
-    ...payload
-  } = (await response.json()) as RefreshUserSessionResponse &
-    Record<string, unknown>
+  const { accessToken, accessTokenExpireTime, ...payload } =
+    (await response.json()) as RefreshSessionResponse & Record<string, unknown>
 
   const res = NextResponse.json(payload, { status: response.status })
 
-  if (accessToken) {
-    const expires = accessTokenExpireTime
-      ? new Date(accessTokenExpireTime)
-      : undefined
-    res.cookies.set("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      ...(expires && !Number.isNaN(expires.getTime()) && { expires }),
-    })
-  }
-  if (newRefreshToken) {
-    const expires = refreshTokenExpireTime
-      ? new Date(refreshTokenExpireTime)
-      : undefined
-    res.cookies.set("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      ...(expires && !Number.isNaN(expires.getTime()) && { expires }),
-    })
-  }
+  setAccessTokenCookie(res, accessToken, accessTokenExpireTime)
 
   return res
 }

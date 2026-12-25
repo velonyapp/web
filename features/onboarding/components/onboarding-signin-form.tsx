@@ -61,10 +61,7 @@ export function OnboardingSigninForm() {
       await loginUser(values.identifier, values.password)
       router.replace("/")
     } catch (error) {
-      if (
-        error instanceof KratosError &&
-        error.reason === "LOGIN_CREDENTIALS_INVALID"
-      ) {
+      if (error instanceof KratosError && error.code === 401) {
         setError("root", {
           message: "Invalid username, email, or password.",
         })
