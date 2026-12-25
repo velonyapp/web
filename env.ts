@@ -4,6 +4,7 @@ import * as z from "zod"
 export const env = createEnv({
   server: {
     API_URL: z.url(),
+    ASSET_URL: z.url(),
   },
   client: {},
   experimental__runtimeEnv: {},

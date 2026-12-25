@@ -27,12 +27,35 @@ export async function GET(
     )
   }
 
-  const headers = new Headers()
-  const contentType = response.headers.get("content-type")
-  if (contentType) headers.set("content-type", contentType)
+  if (!response.ok) {
+    const headers = new Headers()
+    const contentType = response.headers.get("content-type")
+    if (contentType) headers.set("content-type", contentType)
 
-  return new NextResponse(await response.text(), {
-    status: response.status,
-    headers,
-  })
+    return new NextResponse(await response.text(), {
+      status: response.status,
+      headers,
+    })
+  }
+
+  const { avatarKey, ...user } = (await response.json()) as {
+    avatarKey?: string
+  } & Record<string, unknown>
+
+  const assetBase = env.ASSET_URL.endsWith("/")
+    ? env.ASSET_URL
+    : `${env.ASSET_URL}/`
+
+  return NextResponse.json(
+    {
+      ...user,
+      ...(avatarKey && {
+        avatarUrl: new URL(
+          avatarKey.replace(/^\/+/, ""),
+          assetBase
+        ).toString(),
+      }),
+    },
+    { status: response.status }
+  )
 }

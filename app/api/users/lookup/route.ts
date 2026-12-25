@@ -45,12 +45,48 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const headers = new Headers()
-  const contentType = response.headers.get("content-type")
-  if (contentType) headers.set("content-type", contentType)
+  if (!response.ok) {
+    const headers = new Headers()
+    const contentType = response.headers.get("content-type")
+    if (contentType) headers.set("content-type", contentType)
 
-  return new NextResponse(await response.text(), {
-    status: response.status,
-    headers,
-  })
+    return new NextResponse(await response.text(), {
+      status: response.status,
+      headers,
+    })
+  }
+
+  const data = (await response.json()) as {
+    users?: Record<string, { avatarKey?: string } & Record<string, unknown>>
+  } & Record<string, unknown>
+
+  const assetBase = env.ASSET_URL.endsWith("/")
+    ? env.ASSET_URL
+    : `${env.ASSET_URL}/`
+
+  const users = Object.fromEntries(
+    Object.entries(data.users ?? {}).map(([key, value]) => {
+      const { avatarKey, ...user } = value
+      return [
+        key,
+        {
+          ...user,
+          ...(avatarKey && {
+            avatarUrl: new URL(
+              avatarKey.replace(/^\/+/, ""),
+              assetBase
+            ).toString(),
+          }),
+        },
+      ]
+    })
+  )
+
+  return NextResponse.json(
+    {
+      ...data,
+      users,
+    },
+    { status: response.status }
+  )
 }
