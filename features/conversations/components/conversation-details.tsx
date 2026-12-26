@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { XIcon } from "lucide-react"
+import { Link2, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -17,7 +17,9 @@ import {
   ConversationDetailsProfileSkeleton,
 } from "@/features/conversations/components/conversation-details-profile"
 import { ConversationDetailsMemberMenu } from "@/features/conversations/components/conversation-details-member-menu"
+import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
+import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
 import { cn } from "cn"
 
@@ -37,8 +39,14 @@ export function ConversationDetails({
   ...props
 }: ConversationDetailsProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
+  const [invitesOpen, setInvitesOpen] = React.useState(false)
 
   const { data: conversation } = useConversation(conversationId)
+  const { data: conversationMe } = useConversationMe(conversationId)
+
+  const canManageInvites =
+    conversationMe?.state === "ready" &&
+    (conversationMe.role === "owner" || conversationMe.role === "admin")
 
   useSyncConversation(conversationId)
 
@@ -76,7 +84,21 @@ export function ConversationDetails({
         </SubSidebarGroup>
 
         <SubSidebarGroup className="border-t px-4 py-3">
-          <SubSidebarGroupLabel render={<h3 />}>Members</SubSidebarGroupLabel>
+          <div className="flex items-center justify-between gap-2">
+            <SubSidebarGroupLabel render={<h3 />}>Members</SubSidebarGroupLabel>
+            {canManageInvites && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="cursor-pointer text-muted-foreground hover:text-foreground"
+                onClick={() => setInvitesOpen(true)}
+              >
+                <Link2 />
+                Invite
+              </Button>
+            )}
+          </div>
           <SubSidebarGroupContent>
             <ConversationDetailsMemberMenu
               key={conversationId}
@@ -86,6 +108,14 @@ export function ConversationDetails({
           </SubSidebarGroupContent>
         </SubSidebarGroup>
       </SubSidebarContent>
+
+      {canManageInvites && (
+        <ConversationInvitesDialog
+          conversationId={conversationId}
+          open={invitesOpen}
+          onOpenChange={setInvitesOpen}
+        />
+      )}
     </SubSidebar>
   )
 }

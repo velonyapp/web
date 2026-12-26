@@ -1,6 +1,9 @@
 import { PathTemplate } from "google-gax"
 
 export const conversationName = new PathTemplate("conversations/{conversation}")
+export const conversationInviteName = new PathTemplate(
+  "conversations/{conversation}/invites/{conversation_invite}"
+)
 export const conversationUserName = new PathTemplate(
   "conversations/{conversation}/users/{conversation_user}"
 )

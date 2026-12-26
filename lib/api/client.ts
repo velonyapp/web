@@ -7,8 +7,12 @@ function redirectToSignIn() {
     typeof window !== "undefined" &&
     !window.location.pathname.startsWith("/onboarding")
   ) {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/onboarding/signin")
+    const currentPath = `${window.location.pathname}${window.location.search}`
+    const target =
+      currentPath && currentPath !== "/"
+        ? `/onboarding/signin?next=${encodeURIComponent(currentPath)}`
+        : "/onboarding/signin"
+    window.location.assign(target)
   }
 }
 

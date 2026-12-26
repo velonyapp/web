@@ -37,7 +37,13 @@ const signinSchema = z.object({
 
 type OnboardingSigninFormValues = z.infer<typeof signinSchema>
 
-export function OnboardingSigninForm() {
+type OnboardingSigninFormProps = {
+  nextPath?: string
+}
+
+export function OnboardingSigninForm({
+  nextPath = "/",
+}: OnboardingSigninFormProps) {
   const router = useRouter()
 
   const {
@@ -59,7 +65,7 @@ export function OnboardingSigninForm() {
 
     try {
       await loginUser(values.identifier, values.password)
-      router.replace("/")
+      router.replace(nextPath)
     } catch (error) {
       if (error instanceof KratosError && error.code === 401) {
         setError("root", {

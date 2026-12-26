@@ -2,12 +2,17 @@ import * as z from "zod"
 
 import type { Authentication, OAuthProvider } from "@/types/authentication"
 import type { Conversation } from "@/types/conversation"
+import type {
+  ConversationInvite,
+  ConversationPreview,
+} from "@/types/conversation-invite"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { Message } from "@/types/message"
 import type { Session } from "@/types/session"
 import type { User } from "@/types/user"
 import {
   authenticationName,
+  conversationInviteName,
   conversationName,
   conversationUserName,
   messageName,
@@ -30,6 +35,24 @@ export const ConversationUserSchema = z.object({
   role: z.enum(["OWNER", "ADMIN", "MEMBER"]),
   createTime: z.coerce.date(),
   updateTime: z.coerce.date(),
+})
+
+export const ConversationInviteSchema = z.object({
+  name: z.string(),
+  user: z.string().nullish(),
+  code: z.string(),
+  useCount: z.number().int().default(0),
+  maxUseCount: z.number().int().nullish(),
+  expireTime: z.string().min(1).pipe(z.coerce.date()).nullish(),
+  active: z.boolean().default(false),
+  createTime: z.coerce.date(),
+  updateTime: z.coerce.date(),
+})
+
+export const ConversationPreviewSchema = z.object({
+  title: z.string(),
+  description: z.string().default(""),
+  userCount: z.number().int().default(0),
 })
 
 export const MessageSchema = z.object({
@@ -72,6 +95,38 @@ export function toConversationUser(
     state: "ready",
     createTime: conversationUser.createTime,
     updateTime: conversationUser.updateTime,
+  }
+}
+
+export function toConversationInvite(
+  invite: z.output<typeof ConversationInviteSchema>
+): ConversationInvite {
+  const name = conversationInviteName.match(invite.name)
+
+  return {
+    id: name.conversation_invite.toString(),
+    conversationId: name.conversation.toString(),
+    userId:
+      invite.user == null
+        ? null
+        : userName.match(invite.user).user.toString(),
+    code: invite.code,
+    useCount: invite.useCount,
+    maxUseCount: invite.maxUseCount ?? null,
+    expireTime: invite.expireTime ?? null,
+    active: invite.active,
+    createTime: invite.createTime,
+    updateTime: invite.updateTime,
+  }
+}
+
+export function toConversationPreview(
+  preview: z.output<typeof ConversationPreviewSchema>
+): ConversationPreview {
+  return {
+    title: preview.title,
+    description: preview.description,
+    userCount: preview.userCount,
   }
 }
 

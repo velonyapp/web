@@ -99,7 +99,13 @@ const signupSchema = z.object({
 
 type OnboardingSignupFormValues = z.infer<typeof signupSchema>
 
-export function OnboardingSignupForm() {
+type OnboardingSignupFormProps = {
+  nextPath?: string
+}
+
+export function OnboardingSignupForm({
+  nextPath = "/",
+}: OnboardingSignupFormProps) {
   const router = useRouter()
 
   const {
@@ -128,7 +134,7 @@ export function OnboardingSignupForm() {
 
     try {
       await registerUser(values.username, values.password)
-      router.replace("/")
+      router.replace(nextPath)
     } catch (error) {
       if (
         error instanceof KratosError &&
