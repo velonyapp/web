@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <linearGradient id="velony-fill" gradientUnits="userSpaceOnUse" x1="180" y1="150" x2="770" y2="850">
+      <stop offset="0%" stop-color="#FF5855" />
+      <stop offset="24%" stop-color="#EF4971" />
+      <stop offset="50%" stop-color="#BC4A9C" />
+      <stop offset="76%" stop-color="#7E54BD" />
+      <stop offset="100%" stop-color="#4C6BC8" />
+    </linearGradient>
+    <linearGradient id="velony-rim" gradientUnits="userSpaceOnUse" x1="180" y1="150" x2="770" y2="850">
+      <stop offset="0%" stop-color="#E64143" />
+      <stop offset="35%" stop-color="#C43A75" />
+      <stop offset="70%" stop-color="#6B43A8" />
+      <stop offset="100%" stop-color="#3C5AB5" />
+    </linearGradient>
+  </defs>
+
+  <path fill="url(#velony-fill)" fill-rule="evenodd" stroke="url(#velony-rim)" stroke-width="2" stroke-linejoin="round" d="M 472,123
+       C 675,123 851,195 851,355
+       C 851,460 812,558 748,650
+       C 684,742 610,874 525,874
+       C 440,874 348,758 268,645
+       C 196,543 145,435 145,325
+       C 145,178 290,123 472,123 Z
+       M 378,281
+       C 342,281 314,310 314,346
+       C 314,480 420,623 558,623
+       C 635,623 728,415 741,328
+       C 743,319 738,317 734,322
+       C 702,368 654,452 616,452
+       C 558,452 475,281 378,281 Z" />
+</svg>

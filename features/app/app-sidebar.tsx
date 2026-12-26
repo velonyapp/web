@@ -17,7 +17,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { BotIcon, CpuIcon, HouseIcon } from "lucide-react"
-import Image from "next/image"
+import { VelonYIcon } from "@/components/brand/velony-logo"
 
 import { ConversationUserAvatar } from "@/features/conversations/components/conversation-user-avatar"
 import { useMe } from "@/hooks/use-me"
@@ -38,13 +38,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <div className="flex h-8 items-center gap-2">
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
-                <Image
-                  src="/images/velony-icon.png"
-                  alt="VelonY"
-                  width={32}
-                  height={32}
-                  className="size-8 object-contain"
-                />
+                <VelonYIcon aria-hidden="true" className="size-8" />
               </div>
               <span className="sr-only">VelonY</span>
             </div>

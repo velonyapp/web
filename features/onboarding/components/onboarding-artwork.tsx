@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, type PointerEvent, type ReactNode } from "react"
+import { VelonYIcon } from "@/components/brand/velony-logo"
 import {
   motion,
   useMotionValue,
@@ -268,7 +269,7 @@ export function OnboardingArtwork() {
               <rect x="0" y="0" width="234" height="234" rx="54" fill={paint("tile")} />
               <rect x="1" y="1" width="232" height="232" rx="53" stroke={paint("rim")} strokeWidth="2" />
               <rect x="8" y="8" width="218" height="218" rx="47" stroke="#e0b0dc" strokeOpacity=".10" />
-              <image href="/images/velony-icon.png" x="16" y="16" width="202" height="202" preserveAspectRatio="xMidYMid meet" />
+              <VelonYIcon x={16} y={16} width={202} height={202} />
             </g>
           </motion.g>
         </RepellingGroup>

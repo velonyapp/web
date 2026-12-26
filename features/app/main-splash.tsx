@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { VelonYIcon, VelonYWordmark } from "@/components/brand/velony-logo"
 
 export function MainSplash() {
   return (
@@ -14,14 +14,9 @@ export function MainSplash() {
           aria-hidden="true"
           className="animate-splash-glow pointer-events-none absolute -inset-12 rounded-full bg-linear-to-br from-[#ff5a6e]/30 via-[#b048b8]/25 to-[#5468e8]/30 blur-3xl"
         />
-        <Image
-          src="/images/velony-icon.png"
-          alt="VelonY"
-          width={88}
-          height={88}
-          className="animate-splash-breathe relative size-20 object-contain drop-shadow-[0_12px_28px_rgba(176,72,184,0.22)] sm:size-22"
-          priority
-          unoptimized
+        <VelonYIcon
+          aria-hidden="true"
+          className="animate-splash-breathe relative size-20 drop-shadow-[0_12px_28px_rgba(176,72,184,0.22)] sm:size-22"
         />
       </div>
 
@@ -32,14 +27,9 @@ export function MainSplash() {
         >
           <div className="animate-splash-progress h-full w-1/3 rounded-full bg-linear-to-r from-[#ff5a6e] via-[#b048b8] to-[#5468e8]" />
         </div>
-        <Image
-          src="/images/velony-wordmark.png"
-          alt="VelonY"
-          width={96}
-          height={24}
-          className="h-5 w-auto object-contain opacity-90 sm:h-6"
-          priority
-          unoptimized
+        <VelonYWordmark
+          aria-hidden="true"
+          className="h-5 w-auto opacity-90 sm:h-6"
         />
         <span className="sr-only">Loading VelonY</span>
       </div>
