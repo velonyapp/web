@@ -7,12 +7,11 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
 import {
   ConversationAvatar,
   ConversationAvatarSkeleton,
 } from "@/features/conversations/components/conversation-avatar"
-import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
-import { useUpdateConversation } from "@/features/conversations/hooks/use-update-conversation"
 import type { Conversation } from "@/types/conversation"
 
 type ConversationDetailsProfileProps = React.ComponentProps<"div"> & {
@@ -24,13 +23,13 @@ export function ConversationDetailsProfile({
   className,
   ...props
 }: ConversationDetailsProfileProps) {
-  const [isEditingTitle, setIsEditingTitle] = React.useState(false)
-  const [isEditingDescription, setIsEditingDescription] = React.useState(false)
-  const { data: conversationMe } = useConversationMe(conversation.id)
-
-  const canUpdate =
-    conversationMe?.state === "ready" &&
-    (conversationMe.role === "owner" || conversationMe.role === "admin")
+  const {
+    canUpdate,
+    isEditingTitle,
+    startEditingTitle,
+    isEditingDescription,
+    startEditingDescription,
+  } = useConversationActions()
 
   const hasDescription = conversation.description.trim().length > 0
 
@@ -43,10 +42,7 @@ export function ConversationDetailsProfile({
 
       <div className="w-full space-y-2">
         {isEditingTitle ? (
-          <ConversationTitleEditor
-            conversation={conversation}
-            onClose={() => setIsEditingTitle(false)}
-          />
+          <ConversationTitleEditor initialTitle={conversation.title} />
         ) : (
           <div className="relative w-full px-8 py-0.5">
             <h3 className="text-center text-lg leading-snug font-semibold wrap-anywhere">
@@ -58,7 +54,7 @@ export function ConversationDetailsProfile({
                 variant="ghost"
                 size="icon"
                 aria-label="Edit conversation title"
-                onClick={() => setIsEditingTitle(true)}
+                onClick={startEditingTitle}
                 className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
               >
                 <Pencil />
@@ -69,8 +65,7 @@ export function ConversationDetailsProfile({
 
         {isEditingDescription ? (
           <ConversationDescriptionEditor
-            conversation={conversation}
-            onClose={() => setIsEditingDescription(false)}
+            initialDescription={conversation.description}
           />
         ) : hasDescription ? (
           <div className="relative w-full py-0.5 pr-8 text-left">
@@ -83,7 +78,7 @@ export function ConversationDetailsProfile({
                 variant="ghost"
                 size="icon"
                 aria-label="Edit conversation description"
-                onClick={() => setIsEditingDescription(true)}
+                onClick={startEditingDescription}
                 className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
               >
                 <Pencil />
@@ -96,7 +91,7 @@ export function ConversationDetailsProfile({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setIsEditingDescription(true)}
+              onClick={startEditingDescription}
               className="cursor-pointer px-0 text-muted-foreground/60 hover:bg-transparent hover:text-foreground"
             >
               Add description
@@ -108,17 +103,11 @@ export function ConversationDetailsProfile({
   )
 }
 
-function ConversationTitleEditor({
-  conversation,
-  onClose,
-}: {
-  conversation: Conversation
-  onClose: () => void
-}) {
-  const [title, setTitle] = React.useState(conversation.title)
+function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
+  const { cancelEditingTitle, saveTitle } = useConversationActions()
+  const [title, setTitle] = React.useState(initialTitle)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const settledRef = React.useRef(false)
-  const { mutate: updateConversation } = useUpdateConversation()
 
   React.useEffect(() => {
     const textarea = textareaRef.current
@@ -131,18 +120,13 @@ function ConversationTitleEditor({
   function commit() {
     if (settledRef.current) return
     settledRef.current = true
-    onClose()
-
-    const trimmed = title.trim()
-    if (!trimmed || trimmed === conversation.title) return
-
-    updateConversation({ conversation, title: trimmed })
+    saveTitle(title)
   }
 
   function cancel() {
     if (settledRef.current) return
     settledRef.current = true
-    onClose()
+    cancelEditingTitle()
   }
 
   return (
@@ -189,16 +173,14 @@ function ConversationTitleEditor({
 }
 
 function ConversationDescriptionEditor({
-  conversation,
-  onClose,
+  initialDescription,
 }: {
-  conversation: Conversation
-  onClose: () => void
+  initialDescription: string
 }) {
-  const [description, setDescription] = React.useState(conversation.description)
+  const { cancelEditingDescription, saveDescription } = useConversationActions()
+  const [description, setDescription] = React.useState(initialDescription)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const settledRef = React.useRef(false)
-  const { mutate: updateConversation } = useUpdateConversation()
 
   React.useEffect(() => {
     const textarea = textareaRef.current
@@ -211,18 +193,13 @@ function ConversationDescriptionEditor({
   function commit() {
     if (settledRef.current) return
     settledRef.current = true
-    onClose()
-
-    const trimmed = description.trim()
-    if (trimmed === conversation.description) return
-
-    updateConversation({ conversation, description: trimmed })
+    saveDescription(description)
   }
 
   function cancel() {
     if (settledRef.current) return
     settledRef.current = true
-    onClose()
+    cancelEditingDescription()
   }
 
   return (

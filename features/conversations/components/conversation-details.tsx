@@ -12,14 +12,12 @@ import {
   SubSidebarGroupContent,
   SubSidebarGroupLabel,
 } from "@/components/ui/sub-sidebar"
+import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
 import {
   ConversationDetailsProfile,
   ConversationDetailsProfileSkeleton,
 } from "@/features/conversations/components/conversation-details-profile"
 import { ConversationDetailsMemberMenu } from "@/features/conversations/components/conversation-details-member-menu"
-import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
-import { useConversation } from "@/features/conversations/hooks/use-conversation"
-import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
 import { cn } from "cn"
 
@@ -39,14 +37,8 @@ export function ConversationDetails({
   ...props
 }: ConversationDetailsProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
-  const [invitesOpen, setInvitesOpen] = React.useState(false)
-
-  const { data: conversation } = useConversation(conversationId)
-  const { data: conversationMe } = useConversationMe(conversationId)
-
-  const canManageInvites =
-    conversationMe?.state === "ready" &&
-    (conversationMe.role === "owner" || conversationMe.role === "admin")
+  const { conversation, canManageInvites, openInvites } =
+    useConversationActions()
 
   useSyncConversation(conversationId)
 
@@ -92,7 +84,7 @@ export function ConversationDetails({
                 variant="ghost"
                 size="sm"
                 className="cursor-pointer text-muted-foreground hover:text-foreground"
-                onClick={() => setInvitesOpen(true)}
+                onClick={openInvites}
               >
                 <Link2 />
                 Invite
@@ -108,14 +100,6 @@ export function ConversationDetails({
           </SubSidebarGroupContent>
         </SubSidebarGroup>
       </SubSidebarContent>
-
-      {canManageInvites && (
-        <ConversationInvitesDialog
-          conversationId={conversationId}
-          open={invitesOpen}
-          onOpenChange={setInvitesOpen}
-        />
-      )}
     </SubSidebar>
   )
 }

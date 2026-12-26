@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { useSubSidebar } from "@/components/ui/sub-sidebar"
+import { ConversationActionsProvider } from "@/features/conversations/components/conversation-actions-provider"
 import { ConversationContent } from "@/features/conversations/components/conversation-content"
 import {
   ConversationHeader,
@@ -27,31 +28,33 @@ export default function ConversationPage({ params }: ConversationPageProps) {
   useSyncConversationMe(id)
 
   return (
-    <div className="@container flex min-w-0">
-      <main
-        className={cn(
-          "flex h-dvh min-h-0 min-w-0 flex-1 flex-col",
-          detailsOpen && "@max-2xl:hidden"
-        )}
-      >
-        {conversation === undefined || conversation.state === "pending" ? (
-          <ConversationHeaderSkeleton />
-        ) : conversation.state === "ready" ? (
-          <ConversationHeader
-            conversation={conversation}
-            className="cursor-pointer"
-            onClick={() => setDetailsOpen((open) => !open)}
-          />
-        ) : null}
+    <ConversationActionsProvider key={id} conversationId={id}>
+      <div className="@container flex min-w-0">
+        <main
+          className={cn(
+            "flex h-dvh min-h-0 min-w-0 flex-1 flex-col",
+            detailsOpen && "@max-2xl:hidden"
+          )}
+        >
+          {conversation === undefined || conversation.state === "pending" ? (
+            <ConversationHeaderSkeleton />
+          ) : conversation.state === "ready" ? (
+            <ConversationHeader
+              conversation={conversation}
+              className="cursor-pointer"
+              onClick={() => setDetailsOpen((open) => !open)}
+            />
+          ) : null}
 
-        <ConversationContent conversationId={id} />
-      </main>
+          <ConversationContent conversationId={id} />
+        </main>
 
-      <ConversationDetails
-        key={id}
-        conversationId={id}
-        onClose={() => setDetailsOpen(false)}
-      />
-    </div>
+        <ConversationDetails
+          key={id}
+          conversationId={id}
+          onClose={() => setDetailsOpen(false)}
+        />
+      </div>
+    </ConversationActionsProvider>
   )
 }

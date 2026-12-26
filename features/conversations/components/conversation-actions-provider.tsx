@@ -1,0 +1,250 @@
+"use client"
+
+import * as React from "react"
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
+import { useConversation } from "@/features/conversations/hooks/use-conversation"
+import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
+import { useDeleteConversationUser } from "@/features/conversations/hooks/use-delete-conversation-user"
+import { useDemoteConversationUser } from "@/features/conversations/hooks/use-demote-conversation-user"
+import { usePromoteConversationUser } from "@/features/conversations/hooks/use-promote-conversation-user"
+import { useUpdateConversation } from "@/features/conversations/hooks/use-update-conversation"
+import type { Conversation } from "@/types/conversation"
+import type { ConversationUser } from "@/types/conversation-user"
+import type { User } from "@/types/user"
+
+type KickTarget = {
+  conversationUser: ConversationUser
+  user: User
+}
+
+type ConversationActionsContextValue = {
+  conversationId: string
+  conversation: Conversation | undefined
+  conversationMe: ConversationUser | undefined
+  canAct: boolean
+  canUpdate: boolean
+  canManageInvites: boolean
+  isEditingTitle: boolean
+  startEditingTitle: () => void
+  cancelEditingTitle: () => void
+  saveTitle: (title: string) => void
+  isEditingDescription: boolean
+  startEditingDescription: () => void
+  cancelEditingDescription: () => void
+  saveDescription: (description: string) => void
+  invitesOpen: boolean
+  openInvites: () => void
+  closeInvites: () => void
+  setInvitesOpen: (open: boolean) => void
+  canManageMember: (member: ConversationUser) => boolean
+  promoteMember: (member: ConversationUser) => void
+  demoteMember: (member: ConversationUser) => void
+  requestKickMember: (member: ConversationUser, user: User) => void
+}
+
+const ConversationActionsContext =
+  React.createContext<ConversationActionsContextValue | null>(null)
+
+type ConversationActionsProviderProps = {
+  conversationId: string
+  children: React.ReactNode
+}
+
+export function ConversationActionsProvider({
+  conversationId,
+  children,
+}: ConversationActionsProviderProps) {
+  const [isEditingTitle, setIsEditingTitle] = React.useState(false)
+  const [isEditingDescription, setIsEditingDescription] = React.useState(false)
+  const [invitesOpen, setInvitesOpen] = React.useState(false)
+  const [kickTarget, setKickTarget] = React.useState<KickTarget | null>(null)
+
+  const { data: conversation } = useConversation(conversationId)
+  const { data: conversationMe } = useConversationMe(conversationId)
+
+  const { mutate: updateConversation } = useUpdateConversation()
+  const { mutate: promoteConversationUser } = usePromoteConversationUser()
+  const { mutate: demoteConversationUser } = useDemoteConversationUser()
+  const { mutate: deleteConversationUser } = useDeleteConversationUser()
+
+  const canAct = conversation?.state === "ready"
+  const isAdminOrOwner =
+    conversationMe?.state === "ready" &&
+    (conversationMe.role === "owner" || conversationMe.role === "admin")
+
+  const canUpdate = canAct && isAdminOrOwner
+  const canManageInvites = canAct && isAdminOrOwner
+
+  const canManageMember = React.useCallback(
+    (member: ConversationUser) =>
+      conversationMe?.state === "ready" &&
+      member.state === "ready" &&
+      conversationMe.id !== member.id &&
+      conversationMe.userId !== member.userId &&
+      (conversationMe.role === "owner" ||
+        (conversationMe.role === "admin" && member.role !== "owner")),
+    [conversationMe]
+  )
+
+  const value = React.useMemo<ConversationActionsContextValue>(
+    () => ({
+      conversationId,
+      conversation,
+      conversationMe,
+      canAct,
+      canUpdate,
+      canManageInvites,
+      isEditingTitle: canUpdate && isEditingTitle,
+      startEditingTitle: () => {
+        if (canUpdate) setIsEditingTitle(true)
+      },
+      cancelEditingTitle: () => {
+        setIsEditingTitle(false)
+      },
+      saveTitle: (title: string) => {
+        setIsEditingTitle(false)
+        if (!canUpdate || !conversation) return
+
+        const trimmed = title.trim()
+        if (!trimmed || trimmed === conversation.title) return
+
+        updateConversation({ conversation, title: trimmed })
+      },
+      isEditingDescription: canUpdate && isEditingDescription,
+      startEditingDescription: () => {
+        if (canUpdate) setIsEditingDescription(true)
+      },
+      cancelEditingDescription: () => {
+        setIsEditingDescription(false)
+      },
+      saveDescription: (description: string) => {
+        setIsEditingDescription(false)
+        if (!canUpdate || !conversation) return
+
+        const trimmed = description.trim()
+        if (trimmed === conversation.description) return
+
+        updateConversation({ conversation, description: trimmed })
+      },
+      invitesOpen: canManageInvites && invitesOpen,
+      openInvites: () => {
+        if (canManageInvites) setInvitesOpen(true)
+      },
+      closeInvites: () => {
+        setInvitesOpen(false)
+      },
+      setInvitesOpen: (open: boolean) => {
+        if (!open) {
+          setInvitesOpen(false)
+        } else if (canManageInvites) {
+          setInvitesOpen(true)
+        }
+      },
+      canManageMember,
+      promoteMember: (member: ConversationUser) => {
+        if (canManageMember(member) && member.role === "member") {
+          promoteConversationUser(member)
+        }
+      },
+      demoteMember: (member: ConversationUser) => {
+        if (canManageMember(member) && member.role === "admin") {
+          demoteConversationUser(member)
+        }
+      },
+      requestKickMember: (member: ConversationUser, user: User) => {
+        if (canManageMember(member)) {
+          setKickTarget({ conversationUser: member, user })
+        }
+      },
+    }),
+    [
+      conversationId,
+      conversation,
+      conversationMe,
+      canAct,
+      canUpdate,
+      canManageInvites,
+      isEditingTitle,
+      isEditingDescription,
+      invitesOpen,
+      canManageMember,
+      updateConversation,
+      promoteConversationUser,
+      demoteConversationUser,
+    ]
+  )
+
+  function handleConfirmKick() {
+    if (!kickTarget) return
+    const target = kickTarget.conversationUser
+    setKickTarget(null)
+    if (!canManageMember(target)) return
+    deleteConversationUser(target)
+  }
+
+  return (
+    <ConversationActionsContext.Provider value={value}>
+      {children}
+
+      {canManageInvites && (
+        <ConversationInvitesDialog
+          conversationId={conversationId}
+          open={invitesOpen}
+          onOpenChange={setInvitesOpen}
+        />
+      )}
+
+      <AlertDialog
+        open={kickTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setKickTarget(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Remove {kickTarget?.user.username}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              They will lose access to this conversation.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              className="cursor-pointer"
+              onClick={handleConfirmKick}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </ConversationActionsContext.Provider>
+  )
+}
+
+export function useConversationActions() {
+  const context = React.useContext(ConversationActionsContext)
+  if (!context) {
+    throw new Error(
+      "useConversationActions must be used within a ConversationActionsProvider"
+    )
+  }
+
+  return context
+}
