@@ -566,19 +566,19 @@ export function SettingsSecurity() {
         </FieldDescription>
 
         {sessionsQuery.isPending ? (
-          <div className="mt-1 divide-y divide-border overflow-hidden rounded-lg border bg-card">
-            {[0, 1].map((index) => (
-              <div
-                key={index}
-                className="flex items-center gap-3 px-3.5 py-3"
-              >
-                <Skeleton className="size-8 shrink-0 rounded-md" />
-                <div className="space-y-1.5">
-                  <Skeleton className="h-3.5 w-36" />
-                  <Skeleton className="h-3 w-52" />
-                </div>
+          <div className="mt-1 overflow-hidden rounded-lg border bg-card">
+            <div className="flex min-h-9 items-center justify-between gap-2 border-b bg-muted/30 px-3.5 py-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Current session
+              </p>
+            </div>
+            <div className="flex items-center gap-3 px-3.5 py-3">
+              <Skeleton className="size-8 shrink-0 rounded-md" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3 w-52" />
               </div>
-            ))}
+            </div>
           </div>
         ) : sessionsQuery.isError ? (
           <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-3">
