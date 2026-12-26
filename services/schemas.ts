@@ -3,11 +3,13 @@ import * as z from "zod"
 import type { Conversation } from "@/types/conversation"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { Message } from "@/types/message"
+import type { Session } from "@/types/session"
 import type { User } from "@/types/user"
 import {
   conversationName,
   conversationUserName,
   messageName,
+  sessionName,
   userName,
 } from "@/lib/api/resource-names"
 
@@ -104,5 +106,27 @@ export function toUser(user: z.output<typeof UserSchema>): User {
     email: user.email ?? null,
     avatarUrl: user.avatarUrl ?? null,
     createTime: user.createTime,
+  }
+}
+
+export const SessionSchema = z.object({
+  name: z.string(),
+  userAgent: z.string().optional(),
+  ipAddress: z.string().optional(),
+  createTime: z.coerce.date(),
+  lastActiveTime: z.coerce.date(),
+  expireTime: z.coerce.date(),
+  current: z.boolean().default(false),
+})
+
+export function toSession(session: z.output<typeof SessionSchema>): Session {
+  return {
+    id: sessionName.match(session.name).session.toString(),
+    userAgent: session.userAgent ?? null,
+    ipAddress: session.ipAddress ?? null,
+    createTime: session.createTime,
+    lastActiveTime: session.lastActiveTime,
+    expireTime: session.expireTime,
+    current: session.current,
   }
 }
