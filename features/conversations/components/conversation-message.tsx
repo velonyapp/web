@@ -137,12 +137,16 @@ export function ConversationMessage({
           )}
 
           <ConversationMessageActionsProvider message={message}>
-            <ConversationMessageBody isMe={isMe} />
+            <ConversationMessageBody
+              isMe={isMe}
+              mergeWithPrevious={mergeWithPrevious}
+              mergeWithNext={mergeWithNext}
+            />
           </ConversationMessageActionsProvider>
         </div>
 
         {!mergeWithNext && (
-          <MessageFooter className="px-2">
+          <MessageFooter className="px-1">
             <time dateTime={message.createTime.toISOString()}>{timestamp}</time>
           </MessageFooter>
         )}
@@ -151,7 +155,15 @@ export function ConversationMessage({
   )
 }
 
-function ConversationMessageBody({ isMe }: { isMe: boolean }) {
+function ConversationMessageBody({
+  isMe,
+  mergeWithPrevious,
+  mergeWithNext,
+}: {
+  isMe: boolean
+  mergeWithPrevious: boolean
+  mergeWithNext: boolean
+}) {
   const { message, isEditing } = useConversationMessageActions()
 
   if (isEditing) {
@@ -169,7 +181,20 @@ function ConversationMessageBody({ isMe }: { isMe: boolean }) {
               : undefined
           }
         >
-          <BubbleContent>{message.content}</BubbleContent>
+          <BubbleContent
+            className={cn(
+              mergeWithPrevious &&
+                (isMe
+                  ? "rounded-tr-[calc(var(--radius)*0.4)]"
+                  : "rounded-tl-[calc(var(--radius)*0.4)]"),
+              mergeWithNext &&
+                (isMe
+                  ? "rounded-br-[calc(var(--radius)*0.4)]"
+                  : "rounded-bl-[calc(var(--radius)*0.4)]")
+            )}
+          >
+            {message.content}
+          </BubbleContent>
         </Bubble>
       </ConversationMessageContextMenu>
       <ConversationMessageActions />

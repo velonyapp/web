@@ -88,24 +88,32 @@ export function ConversationMessageScroller({
             preserveScrollOnPrepend
             className="contain-none chat-scrollbar"
           >
-            <MessageScrollerContent className="gap-1 px-4 pt-3 pb-4">
-              {messages.map((message, index, messages) => (
-                <MessageScrollerItem
-                  key={message.id}
-                  ref={index === 0 ? observerRef : undefined}
-                  messageId={message.id}
-                  className="[content-visibility:visible]"
-                >
-                  <ConversationMessage
-                    message={message}
-                    mergeWithPrevious={shouldMerge(
-                      message,
-                      messages[index - 1]
+            <MessageScrollerContent className="gap-0.5 px-4 pt-3 pb-4">
+              {messages.map((message, index, messages) => {
+                const mergeWithPrevious = shouldMerge(
+                  message,
+                  messages[index - 1]
+                )
+                const mergeWithNext = shouldMerge(message, messages[index + 1])
+
+                return (
+                  <MessageScrollerItem
+                    key={message.id}
+                    ref={index === 0 ? observerRef : undefined}
+                    messageId={message.id}
+                    className={cn(
+                      "[content-visibility:visible]",
+                      !mergeWithPrevious && "mt-0.5 first:mt-0"
                     )}
-                    mergeWithNext={shouldMerge(message, messages[index + 1])}
-                  />
-                </MessageScrollerItem>
-              ))}
+                  >
+                    <ConversationMessage
+                      message={message}
+                      mergeWithPrevious={mergeWithPrevious}
+                      mergeWithNext={mergeWithNext}
+                    />
+                  </MessageScrollerItem>
+                )
+              })}
             </MessageScrollerContent>
           </MessageScrollerViewport>
 
