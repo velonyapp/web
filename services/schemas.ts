@@ -1,11 +1,13 @@
 import * as z from "zod"
 
+import type { Authentication, OAuthProvider } from "@/types/authentication"
 import type { Conversation } from "@/types/conversation"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { Message } from "@/types/message"
 import type { Session } from "@/types/session"
 import type { User } from "@/types/user"
 import {
+  authenticationName,
   conversationName,
   conversationUserName,
   messageName,
@@ -128,5 +130,29 @@ export function toSession(session: z.output<typeof SessionSchema>): Session {
     lastActiveTime: session.lastActiveTime,
     expireTime: session.expireTime,
     current: session.current,
+  }
+}
+
+export const AuthenticationSchema = z.object({
+  name: z.string(),
+  passwordSet: z.boolean().default(false),
+  oauthProviders: z.array(z.string()).default([]),
+})
+
+const OAUTH_PROVIDER_MAP: Record<string, OAuthProvider> = {
+  OAUTH_PROVIDER_GOOGLE: "google",
+  OAUTH_PROVIDER_APPLE: "apple",
+  OAUTH_PROVIDER_META: "meta",
+}
+
+export function toAuthentication(
+  authentication: z.output<typeof AuthenticationSchema>
+): Authentication {
+  return {
+    userId: authenticationName.match(authentication.name).user.toString(),
+    passwordSet: authentication.passwordSet,
+    oauthProviders: authentication.oauthProviders
+      .map((provider) => OAUTH_PROVIDER_MAP[provider])
+      .filter((provider): provider is OAuthProvider => provider !== undefined),
   }
 }

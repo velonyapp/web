@@ -51,9 +51,15 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useAuthentication } from "@/features/settings/hooks/use-authentication"
 import { useBatchRevokeSessions } from "@/features/settings/hooks/use-batch-revoke-sessions"
+import { useChangePassword } from "@/features/settings/hooks/use-change-password"
+import { useRemovePassword } from "@/features/settings/hooks/use-remove-password"
 import { useRevokeSession } from "@/features/settings/hooks/use-revoke-session"
 import { useSessions } from "@/features/settings/hooks/use-sessions"
+import { useSetPassword } from "@/features/settings/hooks/use-set-password"
+import { KratosError } from "@/lib/api/errors"
+import type { OAuthProvider } from "@/types/authentication"
 import type { Session } from "@/types/session"
 
 function trimWhitespace(value: string) {
@@ -135,10 +141,8 @@ type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>
 type AddPasswordFormValues = z.infer<typeof addPasswordSchema>
 type RemovePasswordFormValues = z.infer<typeof removePasswordSchema>
 
-type SocialProviderId = "apple" | "google" | "meta"
-
 type SocialProvider = {
-  id: SocialProviderId
+  id: OAuthProvider
   name: string
   iconPath: string
 }
@@ -272,14 +276,11 @@ function SessionDeviceIcon({ deviceType }: { deviceType: DeviceType }) {
 }
 
 export function SettingsSecurity() {
+  const authenticationQuery = useAuthentication()
   const sessionsQuery = useSessions()
   const revokeSessionMutation = useRevokeSession()
   const batchRevokeSessionsMutation = useBatchRevokeSessions()
 
-  const [hasPassword, setHasPassword] = React.useState(true)
-  const [connectedProviders, setConnectedProviders] = React.useState<
-    SocialProviderId[]
-  >([])
   const [passwordDialogMode, setPasswordDialogMode] = React.useState<
     "change" | "add" | null
   >(null)
@@ -291,19 +292,23 @@ export function SettingsSecurity() {
     React.useState<Session | null>(null)
   const [revokeAllOpen, setRevokeAllOpen] = React.useState(false)
 
+  const hasPassword = authenticationQuery.data?.passwordSet ?? false
+  const connectedProviders = React.useMemo(
+    () => authenticationQuery.data?.oauthProviders ?? [],
+    [authenticationQuery.data?.oauthProviders]
+  )
+
   const authMethodCount = (hasPassword ? 1 : 0) + connectedProviders.length
   const canRemoveAuthMethod = authMethodCount > 1
 
-  function handleConnectProvider(providerId: SocialProviderId) {
+  function handleConnectProvider(providerId: OAuthProvider) {
     // UI-only placeholder until wired to the backend OAuth flow.
-    setConnectedProviders((prev) =>
-      prev.includes(providerId) ? prev : [...prev, providerId]
-    )
+    void providerId
   }
 
-  function handleDisconnectProvider(providerId: SocialProviderId) {
+  function handleDisconnectProvider(providerId: OAuthProvider) {
     // UI-only placeholder until wired to the backend endpoint.
-    setConnectedProviders((prev) => prev.filter((id) => id !== providerId))
+    void providerId
   }
 
   const sessions = React.useMemo(
@@ -347,60 +352,93 @@ export function SettingsSecurity() {
         <FieldTitle>Password</FieldTitle>
         <FieldDescription>Manage your account password.</FieldDescription>
 
-        <div className="mt-1 overflow-hidden rounded-lg border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-foreground">
-                <KeyRoundIcon className="size-4" />
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium leading-none">Password</p>
-                <p className="text-xs text-muted-foreground">
-                  {hasPassword ? "••••••••••••" : "Not set"}
-                </p>
+        {authenticationQuery.isPending ? (
+          <div className="mt-1 overflow-hidden rounded-lg border bg-card">
+            <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+              <div className="flex items-center gap-3">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-foreground">
+                  <KeyRoundIcon className="size-4" />
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium leading-none">Password</p>
+                  <Skeleton className="h-3 w-24" />
+                </div>
               </div>
             </div>
+          </div>
+        ) : authenticationQuery.isError ? (
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-3">
+            <FieldError role="alert">
+              {authenticationQuery.error instanceof Error
+                ? authenticationQuery.error.message
+                : "Failed to load sign-in methods."}
+            </FieldError>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="cursor-pointer"
+              onClick={() => void authenticationQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-1 overflow-hidden rounded-lg border bg-card">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3">
+              <div className="flex items-center gap-3">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-foreground">
+                  <KeyRoundIcon className="size-4" />
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium leading-none">Password</p>
+                  <p className="text-xs text-muted-foreground">
+                    {hasPassword ? "••••••••••••" : "Not set"}
+                  </p>
+                </div>
+              </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              {hasPassword ? (
-                <>
-                  {canRemoveAuthMethod ? (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {hasPassword ? (
+                  <>
+                    {canRemoveAuthMethod ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer"
+                        onClick={() => setRemovePasswordOpen(true)}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <DisabledAuthMethodButton label="Remove" />
+                    )}
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       className="cursor-pointer"
-                      onClick={() => setRemovePasswordOpen(true)}
+                      onClick={() => setPasswordDialogMode("change")}
                     >
-                      Remove
+                      Change
                     </Button>
-                  ) : (
-                    <DisabledAuthMethodButton label="Remove" />
-                  )}
+                  </>
+                ) : (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     className="cursor-pointer"
-                    onClick={() => setPasswordDialogMode("change")}
+                    onClick={() => setPasswordDialogMode("add")}
                   >
-                    Change
+                    Add
                   </Button>
-                </>
-              ) : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="cursor-pointer"
-                  onClick={() => setPasswordDialogMode("add")}
-                >
-                  Add
-                </Button>
-              )}
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </Field>
 
       <Separator />
@@ -411,14 +449,12 @@ export function SettingsSecurity() {
           Connect external accounts to sign in.
         </FieldDescription>
 
-        <div className="mt-1 divide-y divide-border overflow-hidden rounded-lg border bg-card">
-          {SOCIAL_PROVIDERS.map((provider) => {
-            const isConnected = connectedProviders.includes(provider.id)
-
-            return (
+        {authenticationQuery.isPending ? (
+          <div className="mt-1 divide-y divide-border overflow-hidden rounded-lg border bg-card">
+            {SOCIAL_PROVIDERS.map((provider) => (
               <div
                 key={provider.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3"
+                className="flex items-center justify-between gap-3 px-3.5 py-3"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-foreground">
@@ -431,45 +467,94 @@ export function SettingsSecurity() {
                       <path d={provider.iconPath} fill="currentColor" />
                     </svg>
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1.5">
                     <p className="text-sm font-medium leading-none">
                       {provider.name}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {isConnected ? "Connected" : "Not connected"}
-                    </p>
+                    <Skeleton className="h-3 w-20" />
                   </div>
                 </div>
+              </div>
+            ))}
+          </div>
+        ) : authenticationQuery.isError ? (
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-3">
+            <FieldError role="alert">
+              {authenticationQuery.error instanceof Error
+                ? authenticationQuery.error.message
+                : "Failed to load connected accounts."}
+            </FieldError>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="cursor-pointer"
+              onClick={() => void authenticationQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-1 divide-y divide-border overflow-hidden rounded-lg border bg-card">
+            {SOCIAL_PROVIDERS.map((provider) => {
+              const isConnected = connectedProviders.includes(provider.id)
 
-                {isConnected ? (
-                  canRemoveAuthMethod ? (
+              return (
+                <div
+                  key={provider.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-foreground">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        className="size-4"
+                      >
+                        <path d={provider.iconPath} fill="currentColor" />
+                      </svg>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-medium leading-none">
+                        {provider.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {isConnected ? "Connected" : "Not connected"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {isConnected ? (
+                    canRemoveAuthMethod ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer"
+                        onClick={() => setPendingDisconnect(provider)}
+                      >
+                        Disconnect
+                      </Button>
+                    ) : (
+                      <DisabledAuthMethodButton label="Disconnect" />
+                    )
+                  ) : (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       className="cursor-pointer"
-                      onClick={() => setPendingDisconnect(provider)}
+                      onClick={() => handleConnectProvider(provider.id)}
                     >
-                      Disconnect
+                      Connect
                     </Button>
-                  ) : (
-                    <DisabledAuthMethodButton label="Disconnect" />
-                  )
-                ) : (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="cursor-pointer"
-                    onClick={() => handleConnectProvider(provider.id)}
-                  >
-                    Connect
-                  </Button>
-                )}
-              </div>
-            )
-          })}
-        </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
       </Field>
 
       <Separator />
@@ -485,16 +570,13 @@ export function SettingsSecurity() {
             {[0, 1].map((index) => (
               <div
                 key={index}
-                className="flex items-center justify-between gap-3 px-3.5 py-3"
+                className="flex items-center gap-3 px-3.5 py-3"
               >
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-8 shrink-0 rounded-md" />
-                  <div className="space-y-1.5">
-                    <Skeleton className="h-3.5 w-36" />
-                    <Skeleton className="h-3 w-52" />
-                  </div>
+                <Skeleton className="size-8 shrink-0 rounded-md" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-3.5 w-36" />
+                  <Skeleton className="h-3 w-52" />
                 </div>
-                <Skeleton className="h-7 w-16" />
               </div>
             ))}
           </div>
@@ -573,10 +655,6 @@ export function SettingsSecurity() {
             setPasswordDialogMode(null)
           }
         }}
-        onPasswordChanged={() => {
-          setHasPassword(true)
-          setPasswordDialogMode(null)
-        }}
       />
 
       <AddPasswordDialog
@@ -586,19 +664,11 @@ export function SettingsSecurity() {
             setPasswordDialogMode(null)
           }
         }}
-        onPasswordAdded={() => {
-          setHasPassword(true)
-          setPasswordDialogMode(null)
-        }}
       />
 
       <RemovePasswordDialog
         open={removePasswordOpen}
         onOpenChange={setRemovePasswordOpen}
-        onPasswordRemoved={() => {
-          setHasPassword(false)
-          setRemovePasswordOpen(false)
-        }}
       />
 
       <DisconnectAccountAlertDialog
@@ -874,17 +944,19 @@ function PasswordRequirementsList({
 function ChangePasswordDialog({
   open,
   onOpenChange,
-  onPasswordChanged,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onPasswordChanged: () => void
 }) {
+  const changePasswordMutation = useChangePassword()
+
   const {
     register,
     control,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isValid },
   } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
@@ -902,14 +974,49 @@ function ChangePasswordDialog({
     trimWhitespace(newPassword) === trimWhitespace(currentPassword)
 
   function handleOpenChange(nextOpen: boolean) {
+    if (changePasswordMutation.isPending && !nextOpen) {
+      return
+    }
     reset({ currentPassword: "", newPassword: "" })
     onOpenChange(nextOpen)
   }
 
-  function handleFormSubmit() {
-    // UI-only placeholder until wired to the backend endpoint.
-    reset({ currentPassword: "", newPassword: "" })
-    onPasswordChanged()
+  async function handleFormSubmit(values: ChangePasswordFormValues) {
+    clearErrors("root")
+
+    try {
+      await changePasswordMutation.mutateAsync({
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      })
+      reset({ currentPassword: "", newPassword: "" })
+      onOpenChange(false)
+    } catch (error) {
+      if (error instanceof KratosError) {
+        if (error.reason === "CURRENT_PASSWORD_INVALID") {
+          setError("currentPassword", {
+            type: "server",
+            message: "Current password is incorrect.",
+          })
+          return
+        }
+
+        if (error.reason === "PASSWORD_INVALID") {
+          setError("newPassword", {
+            type: "server",
+            message: "Password does not meet the requirements.",
+          })
+          return
+        }
+      }
+
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to change password. Please try again.",
+      })
+    }
   }
 
   return (
@@ -936,6 +1043,7 @@ function ChangePasswordDialog({
               type="password"
               autoComplete="current-password"
               autoFocus
+              disabled={changePasswordMutation.isPending}
               aria-invalid={!!errors.currentPassword}
               aria-describedby={
                 errors.currentPassword
@@ -960,6 +1068,7 @@ function ChangePasswordDialog({
               id="settings-new-password"
               type="password"
               autoComplete="new-password"
+              disabled={changePasswordMutation.isPending}
               aria-invalid={!!errors.newPassword}
               aria-describedby="settings-change-password-requirements"
               {...register("newPassword")}
@@ -975,12 +1084,18 @@ function ChangePasswordDialog({
             )}
           </Field>
 
+          {errors.root && (
+            <FieldError role="alert">{errors.root.message}</FieldError>
+          )}
+
           <DialogFooter>
             <DialogClose
+              disabled={changePasswordMutation.isPending}
               render={
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={changePasswordMutation.isPending}
                   className="cursor-pointer"
                 />
               }
@@ -990,9 +1105,11 @@ function ChangePasswordDialog({
             <Button
               type="submit"
               className="cursor-pointer"
-              disabled={!isValid}
+              disabled={!isValid || changePasswordMutation.isPending}
             >
-              Change password
+              {changePasswordMutation.isPending
+                ? "Changing..."
+                : "Change password"}
             </Button>
           </DialogFooter>
         </form>
@@ -1004,17 +1121,19 @@ function ChangePasswordDialog({
 function AddPasswordDialog({
   open,
   onOpenChange,
-  onPasswordAdded,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onPasswordAdded: () => void
 }) {
+  const setPasswordMutation = useSetPassword()
+
   const {
     register,
     control,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isValid },
   } = useForm<AddPasswordFormValues>({
     resolver: zodResolver(addPasswordSchema),
@@ -1027,14 +1146,39 @@ function AddPasswordDialog({
   const newPassword = useWatch({ control, name: "newPassword" }) ?? ""
 
   function handleOpenChange(nextOpen: boolean) {
+    if (setPasswordMutation.isPending && !nextOpen) {
+      return
+    }
     reset({ newPassword: "" })
     onOpenChange(nextOpen)
   }
 
-  function handleFormSubmit() {
-    // UI-only placeholder until wired to the backend endpoint.
-    reset({ newPassword: "" })
-    onPasswordAdded()
+  async function handleFormSubmit(values: AddPasswordFormValues) {
+    clearErrors("root")
+
+    try {
+      await setPasswordMutation.mutateAsync(values.newPassword)
+      reset({ newPassword: "" })
+      onOpenChange(false)
+    } catch (error) {
+      if (
+        error instanceof KratosError &&
+        error.reason === "PASSWORD_INVALID"
+      ) {
+        setError("newPassword", {
+          type: "server",
+          message: "Password does not meet the requirements.",
+        })
+        return
+      }
+
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to add password. Please try again.",
+      })
+    }
   }
 
   return (
@@ -1059,6 +1203,7 @@ function AddPasswordDialog({
               type="password"
               autoComplete="new-password"
               autoFocus
+              disabled={setPasswordMutation.isPending}
               aria-invalid={!!errors.newPassword}
               aria-describedby="settings-add-password-requirements"
               {...register("newPassword")}
@@ -1069,12 +1214,18 @@ function AddPasswordDialog({
             />
           </Field>
 
+          {errors.root && (
+            <FieldError role="alert">{errors.root.message}</FieldError>
+          )}
+
           <DialogFooter>
             <DialogClose
+              disabled={setPasswordMutation.isPending}
               render={
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={setPasswordMutation.isPending}
                   className="cursor-pointer"
                 />
               }
@@ -1084,9 +1235,9 @@ function AddPasswordDialog({
             <Button
               type="submit"
               className="cursor-pointer"
-              disabled={!isValid}
+              disabled={!isValid || setPasswordMutation.isPending}
             >
-              Add password
+              {setPasswordMutation.isPending ? "Adding..." : "Add password"}
             </Button>
           </DialogFooter>
         </form>
@@ -1098,16 +1249,18 @@ function AddPasswordDialog({
 function RemovePasswordDialog({
   open,
   onOpenChange,
-  onPasswordRemoved,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onPasswordRemoved: () => void
 }) {
+  const removePasswordMutation = useRemovePassword()
+
   const {
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isValid },
   } = useForm<RemovePasswordFormValues>({
     resolver: zodResolver(removePasswordSchema),
@@ -1118,14 +1271,45 @@ function RemovePasswordDialog({
   })
 
   function handleOpenChange(nextOpen: boolean) {
+    if (removePasswordMutation.isPending && !nextOpen) {
+      return
+    }
     reset({ currentPassword: "" })
     onOpenChange(nextOpen)
   }
 
-  function handleFormSubmit() {
-    // UI-only placeholder until wired to the backend endpoint.
-    reset({ currentPassword: "" })
-    onPasswordRemoved()
+  async function handleFormSubmit(values: RemovePasswordFormValues) {
+    clearErrors("root")
+
+    try {
+      await removePasswordMutation.mutateAsync(values.currentPassword)
+      reset({ currentPassword: "" })
+      onOpenChange(false)
+    } catch (error) {
+      if (error instanceof KratosError) {
+        if (error.reason === "CURRENT_PASSWORD_INVALID") {
+          setError("currentPassword", {
+            type: "server",
+            message: "Current password is incorrect.",
+          })
+          return
+        }
+
+        if (error.reason === "CANNOT_REMOVE_LAST_AUTH_STRATEGY") {
+          setError("root", {
+            message: "You need at least one sign-in method.",
+          })
+          return
+        }
+      }
+
+      setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to remove password. Please try again.",
+      })
+    }
   }
 
   return (
@@ -1153,6 +1337,7 @@ function RemovePasswordDialog({
               type="password"
               autoComplete="current-password"
               autoFocus
+              disabled={removePasswordMutation.isPending}
               aria-invalid={!!errors.currentPassword}
               aria-describedby={
                 errors.currentPassword
@@ -1169,12 +1354,18 @@ function RemovePasswordDialog({
             )}
           </Field>
 
+          {errors.root && (
+            <FieldError role="alert">{errors.root.message}</FieldError>
+          )}
+
           <DialogFooter>
             <DialogClose
+              disabled={removePasswordMutation.isPending}
               render={
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={removePasswordMutation.isPending}
                   className="cursor-pointer"
                 />
               }
@@ -1185,9 +1376,11 @@ function RemovePasswordDialog({
               type="submit"
               variant="destructive"
               className="cursor-pointer"
-              disabled={!isValid}
+              disabled={!isValid || removePasswordMutation.isPending}
             >
-              Remove password
+              {removePasswordMutation.isPending
+                ? "Removing..."
+                : "Remove password"}
             </Button>
           </DialogFooter>
         </form>
