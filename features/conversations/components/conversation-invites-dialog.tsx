@@ -316,6 +316,19 @@ export function ConversationInvitesDialog({
   })
   const deleteInviteMutation = useDeleteConversationInvite(conversationId)
 
+  const { mutate: deleteInvite } = deleteInviteMutation
+
+  const handleDeleteInvite = React.useCallback(
+    (invite: ConversationInvite) => {
+      if (isInviteActive(invite, Date.now())) {
+        setPendingDelete(invite)
+      } else {
+        deleteInvite(invite.id)
+      }
+    },
+    [deleteInvite]
+  )
+
   const invites = React.useMemo(
     () =>
       invitesQuery.data?.pages.flatMap((page) => page.conversationInvites) ??
@@ -440,7 +453,7 @@ export function ConversationInvitesDialog({
                             : null
                         }
                         nowMs={nowMs}
-                        onDelete={setPendingDelete}
+                        onDelete={handleDeleteInvite}
                       />
                     ))}
                   </div>
@@ -467,7 +480,7 @@ export function ConversationInvitesDialog({
         </DialogContent>
       </Dialog>
 
-      <DeleteInviteAlertDialog
+      <RevokeInviteAlertDialog
         invite={pendingDelete}
         isPending={deleteInviteMutation.isPending}
         onOpenChange={(nextOpen) => {
@@ -903,7 +916,7 @@ function InviteRowSkeleton() {
   )
 }
 
-function DeleteInviteAlertDialog({
+function RevokeInviteAlertDialog({
   invite,
   isPending,
   onOpenChange,
@@ -937,19 +950,14 @@ function DeleteInviteAlertDialog({
     }
   }
 
-  const isRevoke = invite?.active ?? true
-
   return (
     <AlertDialog open={invite !== null} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {isRevoke ? "Revoke invite link?" : "Delete invite link?"}
-          </AlertDialogTitle>
+          <AlertDialogTitle>Revoke invite link?</AlertDialogTitle>
           <AlertDialogDescription>
-            {isRevoke
-              ? "Anyone with this link will no longer be able to join. Current members will not be affected."
-              : "This permanently removes the inactive invite link from the list."}
+            Anyone with this link will no longer be able to join. Current
+            members will not be affected.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -969,7 +977,7 @@ function DeleteInviteAlertDialog({
             }}
           >
             {isPending ? <Spinner /> : null}
-            {isRevoke ? "Revoke" : "Delete"}
+            Revoke
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
