@@ -1,12 +1,24 @@
-import * as React from "react"
+"use client"
 
+import * as React from "react"
+import { Link2, LogOut, MoreVertical, Trash2 } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarOpenTrigger } from "@/features/app/sidebar-open-trigger"
+import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
 import {
   ConversationAvatar,
   ConversationAvatarSkeleton,
 } from "@/features/conversations/components/conversation-avatar"
 import { cn } from "cn"
-import { Skeleton } from "@/components/ui/skeleton"
 import type { Conversation } from "@/types/conversation"
 
 type ConversationHeaderProps = React.ComponentProps<"div"> & {
@@ -18,6 +30,16 @@ export function ConversationHeader({
   className,
   ...props
 }: ConversationHeaderProps) {
+  const {
+    canManageInvites,
+    canLeave,
+    canDelete,
+    openInvites,
+    requestLeave,
+    requestDelete,
+  } = useConversationActions()
+
+  const hasMenuActions = canManageInvites || canLeave || canDelete
   const subtitle =
     conversation.description.trim() ||
     `Created at ${createTimeFormatter.format(conversation.createTime)}`
@@ -44,6 +66,65 @@ export function ConversationHeader({
           </p>
         </div>
       </div>
+
+      {hasMenuActions && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Conversation options"
+                onClick={(event) => event.stopPropagation()}
+                className="shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
+              />
+            }
+          >
+            <MoreVertical />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            side="bottom"
+            className="w-44"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {canManageInvites && (
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={openInvites}
+              >
+                <Link2 />
+                Invite
+              </DropdownMenuItem>
+            )}
+            {canManageInvites && (canLeave || canDelete) && (
+              <DropdownMenuSeparator />
+            )}
+            {canLeave && (
+              <DropdownMenuItem
+                variant="destructive"
+                className="cursor-pointer"
+                onClick={requestLeave}
+              >
+                <LogOut />
+                Leave group
+              </DropdownMenuItem>
+            )}
+            {canLeave && canDelete && <DropdownMenuSeparator />}
+            {canDelete && (
+              <DropdownMenuItem
+                variant="destructive"
+                className="cursor-pointer"
+                onClick={requestDelete}
+              >
+                <Trash2 />
+                Delete group
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   )
 }
