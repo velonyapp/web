@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/sub-sidebar"
 import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
 import {
-  ConversationDetailsDescription,
   ConversationDetailsProfile,
   ConversationDetailsProfileSkeleton,
 } from "@/features/conversations/components/conversation-details-profile"
@@ -49,7 +48,6 @@ export function ConversationDetails({
   const {
     conversation,
     conversationMe,
-    canUpdate,
     canManageInvites,
     canLeave,
     canDelete,
@@ -96,86 +94,80 @@ export function ConversationDetails({
             {conversation === undefined || conversation.state === "pending" ? (
               <ConversationDetailsProfileSkeleton />
             ) : conversation.state === "ready" ? (
-              <ConversationDetailsProfile conversation={conversation} />
-            ) : null}
-
-            {isPendingActions ? (
-              <div className="mt-4 flex items-center justify-center gap-2">
-                <Skeleton className="h-8 w-20 rounded-md" />
-                <Skeleton className="h-8 w-20 rounded-md" />
-              </div>
-            ) : canShowActions ? (
-              <div className="mt-4 flex items-center justify-center gap-2">
-                {canManageInvites && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="lg"
-                    className="cursor-pointer gap-1.5 px-3"
-                    onClick={openInvites}
-                  >
-                    <Link2 />
-                    Invite
-                  </Button>
-                )}
-                {canShowMore && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
+              <ConversationDetailsProfile
+                conversation={conversation}
+                actions={
+                  isPendingActions ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <Skeleton className="h-8 w-20 rounded-md" />
+                      <Skeleton className="h-8 w-20 rounded-md" />
+                    </div>
+                  ) : canShowActions ? (
+                    <div className="flex items-center justify-center gap-2">
+                      {canManageInvites && (
                         <Button
                           type="button"
                           variant="secondary"
                           size="lg"
                           className="cursor-pointer gap-1.5 px-3"
-                          aria-label="More conversation actions"
-                        />
-                      }
-                    >
-                      <MoreHorizontal />
-                      More
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      side="bottom"
-                      className="w-44"
-                    >
-                      {canLeave && (
-                        <DropdownMenuItem
-                          variant="destructive"
-                          className="cursor-pointer"
-                          onClick={requestLeave}
+                          onClick={openInvites}
                         >
-                          <LogOut />
-                          Leave group
-                        </DropdownMenuItem>
+                          <Link2 />
+                          Invite
+                        </Button>
                       )}
-                      {canLeave && canDelete && <DropdownMenuSeparator />}
-                      {canDelete && (
-                        <DropdownMenuItem
-                          variant="destructive"
-                          className="cursor-pointer"
-                          onClick={requestDelete}
-                        >
-                          <Trash2 />
-                          Delete group
-                        </DropdownMenuItem>
+                      {canShowMore && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            render={
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="lg"
+                                className="cursor-pointer gap-1.5 px-3"
+                                aria-label="More conversation actions"
+                              />
+                            }
+                          >
+                            <MoreHorizontal />
+                            More
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            side="bottom"
+                            className="w-44"
+                          >
+                            {canLeave && (
+                              <DropdownMenuItem
+                                variant="destructive"
+                                className="cursor-pointer"
+                                onClick={requestLeave}
+                              >
+                                <LogOut />
+                                Leave group
+                              </DropdownMenuItem>
+                            )}
+                            {canLeave && canDelete && <DropdownMenuSeparator />}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                variant="destructive"
+                                className="cursor-pointer"
+                                onClick={requestDelete}
+                              >
+                                <Trash2 />
+                                Delete group
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </div>
+                    </div>
+                  ) : null
+                }
+              />
             ) : null}
           </SubSidebarGroupContent>
         </SubSidebarGroup>
-
-        {conversation?.state === "ready" &&
-          (conversation.description.trim().length > 0 || canUpdate) && (
-            <SubSidebarGroup className="px-4 pt-0 pb-4">
-              <SubSidebarGroupContent>
-                <ConversationDetailsDescription conversation={conversation} />
-              </SubSidebarGroupContent>
-            </SubSidebarGroup>
-          )}
 
         <SubSidebarGroup className="border-t px-4 pt-0 pb-3">
           <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 bg-sidebar px-4 py-2">
