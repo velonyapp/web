@@ -12,6 +12,7 @@ import {
   ConversationAvatar,
   ConversationAvatarSkeleton,
 } from "@/features/conversations/components/conversation-avatar"
+import { isCoarsePointer } from "@/lib/device"
 import type { Conversation } from "@/types/conversation"
 
 type ConversationDetailsProfileProps = React.ComponentProps<"div"> & {
@@ -23,24 +24,17 @@ export function ConversationDetailsProfile({
   className,
   ...props
 }: ConversationDetailsProfileProps) {
-  const {
-    canUpdate,
-    isEditingTitle,
-    startEditingTitle,
-    isEditingDescription,
-    startEditingDescription,
-  } = useConversationActions()
-
-  const hasDescription = conversation.description.trim().length > 0
+  const { canUpdate, isEditingTitle, startEditingTitle } =
+    useConversationActions()
 
   return (
     <div
-      className={cn("flex flex-col items-center gap-4", className)}
+      className={cn("flex flex-col items-center gap-3", className)}
       {...props}
     >
       <ConversationAvatar conversation={conversation} size="3xl" />
 
-      <div className="w-full space-y-2">
+      <div className="w-full">
         {isEditingTitle ? (
           <ConversationTitleEditor initialTitle={conversation.title} />
         ) : (
@@ -62,43 +56,70 @@ export function ConversationDetailsProfile({
             )}
           </div>
         )}
-
-        {isEditingDescription ? (
-          <ConversationDescriptionEditor
-            initialDescription={conversation.description}
-          />
-        ) : hasDescription ? (
-          <div className="relative w-full py-0.5 pr-8 text-left">
-            <p className="leading-relaxed wrap-anywhere whitespace-pre-wrap text-muted-foreground">
-              {conversation.description}
-            </p>
-            {canUpdate && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Edit conversation description"
-                onClick={startEditingDescription}
-                className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
-              >
-                <Pencil />
-              </Button>
-            )}
-          </div>
-        ) : canUpdate ? (
-          <div className="w-full text-left">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={startEditingDescription}
-              className="cursor-pointer px-0 text-muted-foreground/60 hover:bg-transparent hover:text-foreground"
-            >
-              Add description
-            </Button>
-          </div>
-        ) : null}
       </div>
+    </div>
+  )
+}
+
+type ConversationDetailsDescriptionProps = React.ComponentProps<"div"> & {
+  conversation: Conversation
+}
+
+export function ConversationDetailsDescription({
+  conversation,
+  className,
+  ...props
+}: ConversationDetailsDescriptionProps) {
+  const { canUpdate, isEditingDescription, startEditingDescription } =
+    useConversationActions()
+
+  const hasDescription = conversation.description.trim().length > 0
+
+  if (isEditingDescription) {
+    return (
+      <div className={cn("w-full text-left", className)} {...props}>
+        <ConversationDescriptionEditor
+          initialDescription={conversation.description}
+        />
+      </div>
+    )
+  }
+
+  if (!hasDescription) {
+    if (!canUpdate) return null
+
+    return (
+      <div className={cn("w-full text-left", className)} {...props}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={startEditingDescription}
+          className="h-auto cursor-pointer px-0 py-0.5 text-muted-foreground hover:bg-transparent hover:text-foreground"
+        >
+          Add description
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className={cn("relative w-full py-0.5 pr-8 text-left", className)} {...props}>
+      <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-foreground">
+        {conversation.description}
+      </p>
+      {canUpdate && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Edit conversation description"
+          onClick={startEditingDescription}
+          className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
+        >
+          <Pencil />
+        </Button>
+      )}
     </div>
   )
 }
@@ -155,7 +176,7 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
             commit()
           }
         }}
-        className="block w-full resize-none scrollbar-none bg-transparent text-center text-lg leading-snug font-semibold outline-none"
+        className="block w-full resize-none scrollbar-none bg-transparent text-center text-lg leading-snug font-semibold text-foreground outline-none"
       />
       <Button
         type="button"
@@ -208,6 +229,7 @@ function ConversationDescriptionEditor({
         ref={textareaRef}
         aria-label="Conversation description"
         placeholder="Add description"
+        enterKeyHint="enter"
         value={description}
         maxLength={1000}
         rows={1}
@@ -225,13 +247,14 @@ function ConversationDescriptionEditor({
           if (
             event.key === "Enter" &&
             !event.shiftKey &&
-            !event.nativeEvent.isComposing
+            !event.nativeEvent.isComposing &&
+            !isCoarsePointer()
           ) {
             event.preventDefault()
             commit()
           }
         }}
-        className="block w-full resize-none scrollbar-none bg-transparent text-left leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground/60"
+        className="block w-full resize-none scrollbar-none bg-transparent text-left text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
       />
       <Button
         type="button"
@@ -254,24 +277,13 @@ export function ConversationDetailsProfileSkeleton({
 }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex flex-col items-center gap-4", className)}
+      className={cn("flex flex-col items-center gap-3", className)}
       {...props}
     >
       <ConversationAvatarSkeleton size="3xl" />
 
-      <div className="w-full space-y-2">
-        <div className="flex h-[1lh] items-center justify-center text-lg">
-          <Skeleton className="h-6 w-3/5" />
-        </div>
-
-        <div className="leading-relaxed">
-          <div className="flex h-[1lh] items-center">
-            <Skeleton className="h-4 w-full" />
-          </div>
-          <div className="flex h-[1lh] items-center justify-center">
-            <Skeleton className="h-4 w-3/4" />
-          </div>
-        </div>
+      <div className="flex h-[1lh] w-full items-center justify-center text-lg">
+        <Skeleton className="h-6 w-3/5" />
       </div>
     </div>
   )

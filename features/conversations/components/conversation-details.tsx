@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sub-sidebar"
 import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
 import {
+  ConversationDetailsDescription,
   ConversationDetailsProfile,
   ConversationDetailsProfileSkeleton,
 } from "@/features/conversations/components/conversation-details-profile"
@@ -37,7 +38,7 @@ export function ConversationDetails({
   ...props
 }: ConversationDetailsProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
-  const { conversation, canManageInvites, openInvites } =
+  const { conversation, canUpdate, canManageInvites, openInvites } =
     useConversationActions()
 
   useSyncConversation(conversationId)
@@ -74,6 +75,15 @@ export function ConversationDetails({
             ) : null}
           </SubSidebarGroupContent>
         </SubSidebarGroup>
+
+        {conversation?.state === "ready" &&
+          (conversation.description.trim().length > 0 || canUpdate) && (
+            <SubSidebarGroup className="px-4 pt-0 pb-4">
+              <SubSidebarGroupContent>
+                <ConversationDetailsDescription conversation={conversation} />
+              </SubSidebarGroupContent>
+            </SubSidebarGroup>
+          )}
 
         <SubSidebarGroup className="border-t px-4 py-3">
           <div className="flex items-center justify-between gap-2">
