@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { useSubSidebar } from "@/components/ui/sub-sidebar"
+import { useRedirect } from "@/hooks/use-redirect"
 import { ConversationActionsProvider } from "@/features/conversations/components/conversation-actions-provider"
 import { ConversationContent } from "@/features/conversations/components/conversation-content"
 import {
@@ -26,6 +27,12 @@ export default function ConversationPage({ params }: ConversationPageProps) {
 
   useSyncConversation(id)
   useSyncConversationMe(id)
+
+  useRedirect(conversation?.state === "missing", "/")
+
+  if (conversation?.state === "missing") {
+    return null
+  }
 
   return (
     <ConversationActionsProvider key={id} conversationId={id}>
