@@ -7,7 +7,8 @@ type OnboardingShellProps = {
   title: string
   description: string
   children: ReactNode
-  footer: ReactNode
+  footer?: ReactNode
+  showSocial?: boolean
 }
 
 export function OnboardingShell({
@@ -15,6 +16,7 @@ export function OnboardingShell({
   description,
   children,
   footer,
+  showSocial = true,
 }: OnboardingShellProps) {
   return (
     <FieldGroup className="gap-5">
@@ -23,8 +25,10 @@ export function OnboardingShell({
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {children}
-      <OnboardingSocial />
-      <FieldDescription className="text-center">{footer}</FieldDescription>
+      {showSocial && <OnboardingSocial />}
+      {footer && (
+        <FieldDescription className="text-center">{footer}</FieldDescription>
+      )}
     </FieldGroup>
   )
 }

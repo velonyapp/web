@@ -134,7 +134,11 @@ export function OnboardingSignupForm({
 
     try {
       await registerUser(values.username, values.password)
-      router.replace(nextPath)
+      const emailHref =
+        nextPath !== "/"
+          ? `/onboarding/email?next=${encodeURIComponent(nextPath)}`
+          : "/onboarding/email"
+      router.replace(emailHref)
     } catch (error) {
       if (
         error instanceof KratosError &&
