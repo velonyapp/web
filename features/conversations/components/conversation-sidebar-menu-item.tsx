@@ -8,11 +8,6 @@ import {
 } from "./conversation-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type { Conversation } from "@/types/conversation"
 import { useConversationLatestMessage } from "@/features/conversations/hooks/use-conversation-latest-message"
 import { useUser } from "@/features/conversations/hooks/use-user"
@@ -48,52 +43,43 @@ export function ConversationSidebarMenuItem({
       className={cn("border-b last:border-b-0", className)}
       {...props}
     >
-      <Tooltip disabled={!lastMessage || isPreviewPending}>
-        <TooltipTrigger
-          render={
-            <Link
-              href={`/c/${conversation.id}`}
-              onClick={() => {
-                if (isMobile) {
-                  setOpenMobile(false)
-                }
-              }}
-              className="flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            />
+      <Link
+        href={`/c/${conversation.id}`}
+        title={
+          lastMessage && lastMessage.state !== "missing" && !isPreviewPending
+            ? preview
+            : undefined
+        }
+        onClick={() => {
+          if (isMobile) {
+            setOpenMobile(false)
           }
-        >
-          <ConversationAvatar conversation={conversation} />
+        }}
+        className="flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+      >
+        <ConversationAvatar conversation={conversation} />
 
-          <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch">
-            <div className="flex w-full min-w-0 items-start gap-2">
-              <p className="min-w-0 flex-1 truncate">{conversation.title}</p>
+        <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch">
+          <div className="flex w-full min-w-0 items-start gap-2">
+            <p className="min-w-0 flex-1 truncate">{conversation.title}</p>
 
-              {lastMessage && !isPreviewPending && (
-                <time
-                  dateTime={lastMessage.createTime.toISOString()}
-                  className="shrink-0 text-[10px] text-muted-foreground"
-                >
-                  {formatLastMessageTime(lastMessage.createTime)}
-                </time>
-              )}
-            </div>
-
-            <div className="flex w-full min-w-0 items-end">
-              <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                {preview}
-              </p>
-            </div>
+            {lastMessage && !isPreviewPending && (
+              <time
+                dateTime={lastMessage.createTime.toISOString()}
+                className="shrink-0 text-[10px] text-muted-foreground"
+              >
+                {formatLastMessageTime(lastMessage.createTime)}
+              </time>
+            )}
           </div>
-        </TooltipTrigger>
 
-        <TooltipContent
-          side="right"
-          align="center"
-          className="bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 [&>div]:bg-popover"
-        >
-          <p className="wrap-anywhere whitespace-pre-wrap">{preview}</p>
-        </TooltipContent>
-      </Tooltip>
+          <div className="flex w-full min-w-0 items-end">
+            <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              {preview}
+            </p>
+          </div>
+        </div>
+      </Link>
     </SidebarMenuItem>
   )
 }
