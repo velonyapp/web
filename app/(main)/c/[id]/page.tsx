@@ -29,10 +29,10 @@ export default function ConversationPage({ params }: ConversationPageProps) {
 
   return (
     <ConversationActionsProvider key={id} conversationId={id}>
-      <div className="@container flex min-w-0">
+      <div className="@container flex h-full min-h-0 min-w-0">
         <main
           className={cn(
-            "flex h-dvh min-h-0 min-w-0 flex-1 flex-col",
+            "flex h-full min-h-0 min-w-0 flex-1 flex-col",
             detailsOpen && "@max-2xl:hidden"
           )}
         >

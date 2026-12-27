@@ -1,3 +1,4 @@
+import type { Viewport } from "next"
 import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
@@ -5,6 +6,7 @@ import { ThemeProvider } from "@/components/provider/theme-provider"
 import { cn } from "@/lib/utils"
 import { DatabaseProvider } from "@/components/provider/database-provider"
 import { QueryProvider } from "@/components/provider/query-provider"
+import { ViewportProvider } from "@/components/provider/viewport-provider"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -12,6 +14,12 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+}
 
 export const metadata = {
   title: "VelonY",
@@ -43,13 +51,14 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={cn(
-        "antialiased",
+        "h-(--app-height,100dvh) overflow-hidden antialiased",
         fontMono.variable,
         "font-sans",
         inter.variable
       )}
     >
-      <body className="overflow-hidden overscroll-none">
+      <body className="h-(--app-height,100dvh) overflow-hidden overscroll-none">
+        <ViewportProvider />
         <ThemeProvider>
           <QueryProvider>
             <DatabaseProvider>{children}</DatabaseProvider>

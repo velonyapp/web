@@ -62,7 +62,7 @@ export function ConversationMessageInput({
           minRows={1}
           maxRows={6}
           placeholder="Type a message"
-          className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-3 pl-1 text-sm leading-5 outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-3 pl-1 text-base leading-5 outline-none placeholder:text-muted-foreground md:text-sm"
         />
 
         <InputGroupAddon align="inline-start" className="self-end">

@@ -36,6 +36,7 @@ function MainLayoutContent({
 
   return (
     <SidebarProvider
+      className="h-(--app-height,100dvh) min-h-0 overflow-hidden"
       style={
         {
           "--sidebar-width": "350px",
@@ -53,7 +54,7 @@ function MainLayoutContent({
         {showModelSidebar && <ModelSidebar />}
         {showSettingsSidebar && <SettingsSidebar />}
       </Sidebar>
-      <SidebarInset className="relative min-w-0">
+      <SidebarInset className="relative h-full min-h-0 min-w-0 overflow-hidden">
         <SidebarTrigger className="absolute top-2 left-2 z-50 bg-background/80 backdrop-blur-sm" />
 
         {children}

@@ -25,7 +25,7 @@ export function ConversationNew() {
   }
 
   return (
-    <div className="flex h-svh flex-col items-center justify-center px-4">
+    <div className="flex h-full flex-col items-center justify-center px-4">
       <div className="flex w-full max-w-2xl flex-col gap-6">
         <div className="text-center">
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -60,7 +60,7 @@ export function ConversationNew() {
               minRows={1}
               maxRows={6}
               placeholder="Type a message"
-              className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-3 pl-1 text-sm leading-5 outline-none placeholder:text-muted-foreground disabled:opacity-50"
+              className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-3 pl-1 text-base leading-5 outline-none placeholder:text-muted-foreground disabled:opacity-50 md:text-sm"
             />
 
             <InputGroupAddon align="inline-start" className="self-end">
