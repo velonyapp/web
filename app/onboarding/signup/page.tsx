@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { OnboardingCard } from "@/features/onboarding/components/onboarding-card"
+import { OnboardingShell } from "@/features/onboarding/components/onboarding-shell"
 import { OnboardingSignupForm } from "@/features/onboarding/components/onboarding-signup-form"
 import { getSafeRedirectPath } from "@/lib/invites"
 
@@ -18,8 +18,9 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
       : "/onboarding/signin"
 
   return (
-    <OnboardingCard
+    <OnboardingShell
       title="Create your account"
+      description="Get started building, sharing, and chatting with AI agents."
       footer={
         <>
           Already have an account? <Link href={signinHref}>Sign in</Link>
@@ -27,6 +28,6 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
       }
     >
       <OnboardingSignupForm nextPath={nextPath} />
-    </OnboardingCard>
+    </OnboardingShell>
   )
 }

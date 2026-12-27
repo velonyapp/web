@@ -4,9 +4,7 @@ import { Field, FieldSeparator } from "@/components/ui/field"
 export function OnboardingSocial() {
   return (
     <>
-      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-        Or continue with
-      </FieldSeparator>
+      <FieldSeparator>Or continue with</FieldSeparator>
       <Field className="grid grid-cols-3 gap-4">
         <Button
           variant="outline"

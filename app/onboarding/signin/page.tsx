@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { OnboardingCard } from "@/features/onboarding/components/onboarding-card"
+import { OnboardingShell } from "@/features/onboarding/components/onboarding-shell"
 import { OnboardingSigninForm } from "@/features/onboarding/components/onboarding-signin-form"
 import { getSafeRedirectPath } from "@/lib/invites"
 
@@ -18,8 +18,9 @@ export default async function SigninPage({ searchParams }: SigninPageProps) {
       : "/onboarding/signup"
 
   return (
-    <OnboardingCard
+    <OnboardingShell
       title="Sign in to your account"
+      description="Welcome back. Enter your details to continue."
       footer={
         <>
           Don&apos;t have an account? <Link href={signupHref}>Sign up</Link>
@@ -27,6 +28,6 @@ export default async function SigninPage({ searchParams }: SigninPageProps) {
       }
     >
       <OnboardingSigninForm nextPath={nextPath} />
-    </OnboardingCard>
+    </OnboardingShell>
   )
 }
