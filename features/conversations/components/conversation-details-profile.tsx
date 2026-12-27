@@ -38,7 +38,7 @@ export function ConversationDetailsProfile({
         {isEditingTitle ? (
           <ConversationTitleEditor initialTitle={conversation.title} />
         ) : (
-          <div className="relative w-full px-8 py-0.5">
+          <div className="group/title relative w-full px-8 py-0.5">
             <h3 className="text-center text-lg leading-snug font-semibold wrap-anywhere">
               {conversation.title}
             </h3>
@@ -49,7 +49,7 @@ export function ConversationDetailsProfile({
                 size="icon"
                 aria-label="Edit conversation title"
                 onClick={startEditingTitle}
-                className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
+                className="pointer-events-none absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-has-[:focus-visible]/title:pointer-events-auto group-has-[:focus-visible]/title:opacity-100 group-hover/title:pointer-events-auto group-hover/title:opacity-100 hover:text-foreground [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
               >
                 <Pencil />
               </Button>
@@ -104,7 +104,13 @@ export function ConversationDetailsDescription({
   }
 
   return (
-    <div className={cn("relative w-full py-0.5 pr-8 text-left", className)} {...props}>
+    <div
+      className={cn(
+        "group/description relative w-full py-0.5 pr-8 text-left",
+        className
+      )}
+      {...props}
+    >
       <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-foreground">
         {conversation.description}
       </p>
@@ -115,7 +121,7 @@ export function ConversationDetailsDescription({
           size="icon"
           aria-label="Edit conversation description"
           onClick={startEditingDescription}
-          className="absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 hover:text-foreground"
+          className="pointer-events-none absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-has-[:focus-visible]/description:pointer-events-auto group-has-[:focus-visible]/description:opacity-100 group-hover/description:pointer-events-auto group-hover/description:opacity-100 hover:text-foreground [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
         >
           <Pencil />
         </Button>
