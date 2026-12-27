@@ -1,9 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { Link2, XIcon } from "lucide-react"
+import { Link2, LogOut, MoreHorizontal, Trash2, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   SubSidebar,
   SubSidebarHeader,
@@ -38,8 +46,25 @@ export function ConversationDetails({
   ...props
 }: ConversationDetailsProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
-  const { conversation, canUpdate, canManageInvites, openInvites } =
-    useConversationActions()
+  const {
+    conversation,
+    conversationMe,
+    canUpdate,
+    canManageInvites,
+    canLeave,
+    canDelete,
+    openInvites,
+    requestLeave,
+    requestDelete,
+  } = useConversationActions()
+
+  const isPendingActions =
+    conversation === undefined ||
+    conversation.state === "pending" ||
+    conversationMe === undefined ||
+    conversationMe.state === "pending"
+  const canShowMore = canLeave || canDelete
+  const canShowActions = canManageInvites || canShowMore
 
   useSyncConversation(conversationId)
 
@@ -73,6 +98,73 @@ export function ConversationDetails({
             ) : conversation.state === "ready" ? (
               <ConversationDetailsProfile conversation={conversation} />
             ) : null}
+
+            {isPendingActions ? (
+              <div className="mt-4 flex items-center justify-center gap-2">
+                <Skeleton className="h-8 w-20 rounded-md" />
+                <Skeleton className="h-8 w-20 rounded-md" />
+              </div>
+            ) : canShowActions ? (
+              <div className="mt-4 flex items-center justify-center gap-2">
+                {canManageInvites && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="cursor-pointer gap-1.5 px-3"
+                    onClick={openInvites}
+                  >
+                    <Link2 />
+                    Invite
+                  </Button>
+                )}
+                {canShowMore && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="lg"
+                          className="cursor-pointer gap-1.5 px-3"
+                          aria-label="More conversation actions"
+                        />
+                      }
+                    >
+                      <MoreHorizontal />
+                      More
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      side="bottom"
+                      className="w-44"
+                    >
+                      {canLeave && (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          className="cursor-pointer"
+                          onClick={requestLeave}
+                        >
+                          <LogOut />
+                          Leave group
+                        </DropdownMenuItem>
+                      )}
+                      {canLeave && canDelete && <DropdownMenuSeparator />}
+                      {canDelete && (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          className="cursor-pointer"
+                          onClick={requestDelete}
+                        >
+                          <Trash2 />
+                          Delete group
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            ) : null}
           </SubSidebarGroupContent>
         </SubSidebarGroup>
 
@@ -85,21 +177,9 @@ export function ConversationDetails({
             </SubSidebarGroup>
           )}
 
-        <SubSidebarGroup className="border-t px-4 py-3">
-          <div className="flex items-center justify-between gap-2">
+        <SubSidebarGroup className="border-t px-4 pt-0 pb-3">
+          <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 bg-sidebar px-4 py-2">
             <SubSidebarGroupLabel render={<h3 />}>Members</SubSidebarGroupLabel>
-            {canManageInvites && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="cursor-pointer text-muted-foreground hover:text-foreground"
-                onClick={openInvites}
-              >
-                <Link2 />
-                Invite
-              </Button>
-            )}
           </div>
           <SubSidebarGroupContent>
             <ConversationDetailsMemberMenu

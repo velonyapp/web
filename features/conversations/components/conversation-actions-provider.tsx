@@ -15,8 +15,10 @@ import {
 import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
+import { useDeleteConversation } from "@/features/conversations/hooks/use-delete-conversation"
 import { useDemoteConversationUser } from "@/features/conversations/hooks/use-demote-conversation-user"
 import { useKickConversationUser } from "@/features/conversations/hooks/use-kick-conversation-user"
+import { useLeaveConversation } from "@/features/conversations/hooks/use-leave-conversation"
 import { usePromoteConversationUser } from "@/features/conversations/hooks/use-promote-conversation-user"
 import { useUpdateConversation } from "@/features/conversations/hooks/use-update-conversation"
 import type { Conversation } from "@/types/conversation"
@@ -35,6 +37,10 @@ type ConversationActionsContextValue = {
   canAct: boolean
   canUpdate: boolean
   canManageInvites: boolean
+  canLeave: boolean
+  canDelete: boolean
+  requestLeave: () => void
+  requestDelete: () => void
   isEditingTitle: boolean
   startEditingTitle: () => void
   cancelEditingTitle: () => void
@@ -75,22 +81,31 @@ export function ConversationActionsProvider({
   const [kickTarget, setKickTarget] = React.useState<MemberActionTarget | null>(
     null
   )
+  const [leaveDialogOpen, setLeaveDialogOpen] = React.useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false)
 
   const { data: conversation } = useConversation(conversationId)
   const { data: conversationMe } = useConversationMe(conversationId)
 
   const { mutate: updateConversation } = useUpdateConversation()
+  const { mutate: leaveConversation } = useLeaveConversation()
+  const { mutate: deleteConversation } = useDeleteConversation()
   const { mutate: promoteConversationUser } = usePromoteConversationUser()
   const { mutate: demoteConversationUser } = useDemoteConversationUser()
   const { mutate: kickConversationUser } = useKickConversationUser()
 
   const canAct = conversation?.state === "ready"
+  const isOwner =
+    conversationMe?.state === "ready" && conversationMe.role === "owner"
   const isAdminOrOwner =
     conversationMe?.state === "ready" &&
     (conversationMe.role === "owner" || conversationMe.role === "admin")
 
   const canUpdate = canAct && isAdminOrOwner
   const canManageInvites = canAct && isAdminOrOwner
+  const canLeave =
+    canAct && conversationMe?.state === "ready" && conversationMe.role !== "owner"
+  const canDelete = canAct && isOwner
 
   const canManageMember = React.useCallback(
     (member: ConversationUser) =>
@@ -111,6 +126,14 @@ export function ConversationActionsProvider({
       canAct,
       canUpdate,
       canManageInvites,
+      canLeave,
+      canDelete,
+      requestLeave: () => {
+        if (canLeave) setLeaveDialogOpen(true)
+      },
+      requestDelete: () => {
+        if (canDelete) setDeleteDialogOpen(true)
+      },
       isEditingTitle: canUpdate && isEditingTitle,
       startEditingTitle: () => {
         if (canUpdate) setIsEditingTitle(true)
@@ -183,6 +206,8 @@ export function ConversationActionsProvider({
       canAct,
       canUpdate,
       canManageInvites,
+      canLeave,
+      canDelete,
       isEditingTitle,
       isEditingDescription,
       invitesOpen,
@@ -206,6 +231,18 @@ export function ConversationActionsProvider({
     setKickDialogOpen(false)
     if (!canManageMember(target)) return
     kickConversationUser(target)
+  }
+
+  function handleConfirmLeave() {
+    setLeaveDialogOpen(false)
+    if (!canLeave) return
+    leaveConversation(conversationId)
+  }
+
+  function handleConfirmDelete() {
+    setDeleteDialogOpen(false)
+    if (!canDelete) return
+    deleteConversation(conversationId)
   }
 
   return (
@@ -269,6 +306,58 @@ export function ConversationActionsProvider({
               onClick={handleConfirmKick}
             >
               Kick
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={leaveDialogOpen} onOpenChange={setLeaveDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Leave {conversation?.title}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              You will lose access to this conversation and its messages. You
+              can still rejoin with an invite link.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              className="cursor-pointer"
+              onClick={handleConfirmLeave}
+            >
+              Leave
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Delete {conversation?.title}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this conversation and all of its
+              messages for everyone. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              className="cursor-pointer"
+              onClick={handleConfirmDelete}
+            >
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
