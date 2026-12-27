@@ -26,7 +26,7 @@ const COLORS = [
 ]
 
 const SIZES = {
-  xs: { avatar: "size-6", fallback: "text-[10px]", icon: "size-3" },
+  xs: { avatar: "size-6", fallback: "text-[0.625rem]", icon: "size-3" },
   sm: { avatar: "size-8", fallback: "text-xs", icon: "size-4" },
   md: { avatar: "size-10", fallback: "text-sm", icon: "size-5" },
   lg: { avatar: "size-12", fallback: "text-lg", icon: "size-6" },

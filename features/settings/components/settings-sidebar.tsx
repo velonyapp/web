@@ -3,7 +3,12 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LogOutIcon, ShieldIcon, UserRoundIcon } from "lucide-react"
+import {
+  LogOutIcon,
+  PaletteIcon,
+  ShieldIcon,
+  UserRoundIcon,
+} from "lucide-react"
 
 import {
   AlertDialog,
@@ -100,6 +105,16 @@ export function SettingsSidebar({
                   >
                     <ShieldIcon />
                     <span>Security</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    render={<Link href="/settings/appearance" />}
+                    onClick={handleNavigate}
+                    isActive={pathname === "/settings/appearance"}
+                  >
+                    <PaletteIcon />
+                    <span>Appearance</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

@@ -126,6 +126,13 @@
     }
   html {
     @apply font-sans;
+    font-size: 106.25%;
+    }
+  html[data-interface-size="compact"] {
+    font-size: 100%;
+    }
+  html[data-interface-size="large"] {
+    font-size: 118.75%;
     }
 }
 

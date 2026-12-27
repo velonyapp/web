@@ -66,7 +66,7 @@ export function ConversationSidebarMenuItem({
             {lastMessage && !isPreviewPending && (
               <time
                 dateTime={lastMessage.createTime.toISOString()}
-                className="shrink-0 text-[10px] text-muted-foreground"
+                className="shrink-0 text-[0.625rem] text-muted-foreground"
               >
                 {formatLastMessageTime(lastMessage.createTime)}
               </time>

@@ -433,7 +433,7 @@ export function ConversationInvitesDialog({
                         ? "No active invite links"
                         : "No inactive invite links"}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[0.6875rem] text-muted-foreground">
                       {status === "active"
                         ? "Create a link above to invite others to this conversation."
                         : "Expired or fully used invite links will appear here."}
@@ -631,7 +631,7 @@ function CreateInviteCard({
             <p className="text-xs font-medium text-foreground">
               New invite link
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[0.6875rem] text-muted-foreground">
               {newInviteSummary}
             </p>
           </div>
@@ -672,7 +672,7 @@ function CreateInviteCard({
           <Separator />
 
           <Field className="gap-1.5">
-            <FieldTitle className="text-[11px] text-muted-foreground">
+            <FieldTitle className="text-[0.6875rem] text-muted-foreground">
               Expires after
             </FieldTitle>
             <div className="flex flex-wrap gap-1">
@@ -742,7 +742,7 @@ function CreateInviteCard({
                 {errors.customExpiryAmount ? (
                   <FieldError errors={[errors.customExpiryAmount]} />
                 ) : customPreviewDate ? (
-                  <FieldDescription className="text-[11px]">
+                  <FieldDescription className="text-[0.6875rem]">
                     Expires {fullDateTimeFormatter.format(customPreviewDate)}
                   </FieldDescription>
                 ) : null}
@@ -751,7 +751,7 @@ function CreateInviteCard({
           </Field>
 
           <Field className="gap-1.5">
-            <FieldTitle className="text-[11px] text-muted-foreground">
+            <FieldTitle className="text-[0.6875rem] text-muted-foreground">
               Max uses
             </FieldTitle>
             <div className="flex flex-wrap gap-1">
@@ -787,7 +787,7 @@ function CreateInviteCard({
                     {...register("customMaxUses")}
                   />
                   <InputGroupAddon align="inline-end">
-                    <InputGroupText className="text-[11px]">uses</InputGroupText>
+                    <InputGroupText className="text-[0.6875rem]">uses</InputGroupText>
                   </InputGroupAddon>
                 </InputGroup>
                 {errors.customMaxUses && (
@@ -885,7 +885,7 @@ const InviteRow = React.memo(function InviteRow({
         </div>
       </div>
 
-      <div className="flex min-w-0 items-center justify-between gap-3 text-[11px] leading-snug text-muted-foreground">
+      <div className="flex min-w-0 items-center justify-between gap-3 text-[0.6875rem] leading-snug text-muted-foreground">
         <p className="shrink-0">
           {expiryText ? `${usesText} · ${expiryText}` : usesText}
         </p>

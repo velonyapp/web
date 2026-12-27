@@ -86,7 +86,7 @@ export function ConversationSidebarMenu({
           <p className="text-xs font-medium text-foreground">
             Couldn&apos;t load conversations
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[0.6875rem] text-muted-foreground">
             {error instanceof Error
               ? error.message
               : "Something went wrong. Please try again."}
@@ -117,7 +117,7 @@ export function ConversationSidebarMenu({
           <p className="text-xs font-medium text-foreground">
             No conversations yet
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[0.6875rem] text-muted-foreground">
             Start a conversation and it will show up here.
           </p>
         </div>

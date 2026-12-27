@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/provider/theme-provider"
+import { InterfaceSizeProvider } from "@/components/provider/interface-size-provider"
 import { cn } from "@/lib/utils"
 import { DatabaseProvider } from "@/components/provider/database-provider"
 import { QueryProvider } from "@/components/provider/query-provider"
@@ -59,11 +60,13 @@ export default function RootLayout({
     >
       <body className="h-(--app-height,100dvh) overflow-hidden overscroll-none">
         <ViewportProvider />
-        <ThemeProvider>
-          <QueryProvider>
-            <DatabaseProvider>{children}</DatabaseProvider>
-          </QueryProvider>
-        </ThemeProvider>
+        <InterfaceSizeProvider>
+          <ThemeProvider>
+            <QueryProvider>
+              <DatabaseProvider>{children}</DatabaseProvider>
+            </QueryProvider>
+          </ThemeProvider>
+        </InterfaceSizeProvider>
       </body>
     </html>
   )

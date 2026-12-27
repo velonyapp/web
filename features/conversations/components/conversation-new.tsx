@@ -75,7 +75,7 @@ export function ConversationNew() {
         <form onSubmit={handleSubmit} className="w-full">
           <InputGroup
             className="h-auto min-h-0 gap-1 overflow-hidden has-[[data-slot=input-group-control]:focus-visible]:border-input has-[[data-slot=input-group-control]:focus-visible]:ring-0"
-            style={{ borderRadius: "20px" }}
+            style={{ borderRadius: "1.375rem" }}
           >
             <TextareaAutosize
               ref={textareaRef}
@@ -130,7 +130,7 @@ export function ConversationNew() {
                   className="w-fit gap-0 p-0"
                 >
                   <EmojiPicker
-                    className="h-[342px]"
+                    className="h-[21.375rem]"
                     onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
                   >
                     <EmojiPickerSearch />

@@ -236,7 +236,7 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
             className="w-fit gap-0 p-0"
           >
             <EmojiPicker
-              className="h-[342px]"
+              className="h-[21.375rem]"
               onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
             >
               <EmojiPickerSearch />
@@ -385,7 +385,7 @@ function ConversationDescriptionEditor({
             className="w-fit gap-0 p-0"
           >
             <EmojiPicker
-              className="h-[342px]"
+              className="h-[21.375rem]"
               onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
             >
               <EmojiPickerSearch />
