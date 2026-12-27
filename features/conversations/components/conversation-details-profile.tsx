@@ -1,11 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { Check, Pencil } from "lucide-react"
+import { Check, Pencil, Smile } from "lucide-react"
 import TextareaAutosize from "react-textarea-autosize"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import {
+  EmojiPicker,
+  EmojiPickerContent,
+  EmojiPickerFooter,
+  EmojiPickerSearch,
+} from "@/components/ui/emoji-picker"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
 import {
@@ -114,6 +125,8 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
   const { cancelEditingTitle, saveTitle } = useConversationActions()
   const [title, setTitle] = React.useState(initialTitle)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
+  const selectionRef = React.useRef<{ start: number; end: number } | null>(null)
+  const emojiOpenRef = React.useRef(false)
   const settledRef = React.useRef(false)
 
   React.useEffect(() => {
@@ -136,8 +149,42 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
     cancelEditingTitle()
   }
 
+  function handleEmojiOpenChange(open: boolean) {
+    emojiOpenRef.current = open
+    if (open && textareaRef.current) {
+      selectionRef.current = {
+        start: textareaRef.current.selectionStart ?? title.length,
+        end: textareaRef.current.selectionEnd ?? title.length,
+      }
+      return
+    }
+
+    if (!open && !settledRef.current) {
+      const cursor = selectionRef.current?.end
+      requestAnimationFrame(() => {
+        if (settledRef.current) return
+        const textarea = textareaRef.current
+        if (!textarea) return
+        textarea.focus()
+        if (cursor !== undefined) {
+          textarea.setSelectionRange(cursor, cursor)
+        }
+      })
+    }
+  }
+
+  function handleEmojiSelect(emoji: string) {
+    const start = selectionRef.current?.start ?? title.length
+    const end = selectionRef.current?.end ?? title.length
+    const next = title.slice(0, start) + emoji + title.slice(end)
+    if (next.length > 100) return
+    const nextCursor = start + emoji.length
+    selectionRef.current = { start: nextCursor, end: nextCursor }
+    setTitle(next)
+  }
+
   return (
-    <div className="relative w-full px-8 py-0.5">
+    <div className="relative w-full px-14 py-0.5">
       <TextareaAutosize
         ref={textareaRef}
         aria-label="Conversation title"
@@ -149,7 +196,10 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
         onChange={(event) =>
           setTitle(event.target.value.replace(/\r?\n/g, " "))
         }
-        onBlur={commit}
+        onBlur={() => {
+          if (emojiOpenRef.current) return
+          commit()
+        }}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.preventDefault()
@@ -164,17 +214,49 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
         }}
         className="block w-full resize-none scrollbar-none bg-transparent text-center text-lg leading-snug font-semibold text-foreground outline-none"
       />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label="Save conversation title"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={commit}
-        className="absolute top-0 -right-1 cursor-pointer text-muted-foreground hover:text-foreground"
-      >
-        <Check />
-      </Button>
+      <div className="absolute top-0 -right-1 flex items-center gap-0">
+        <Popover onOpenChange={handleEmojiOpenChange}>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Insert emoji"
+                onMouseDown={(event) => event.preventDefault()}
+                className="cursor-pointer text-muted-foreground hover:text-foreground"
+              />
+            }
+          >
+            <Smile />
+          </PopoverTrigger>
+          <PopoverContent
+            side="bottom"
+            align="end"
+            className="w-fit gap-0 p-0"
+          >
+            <EmojiPicker
+              className="h-[342px]"
+              onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
+            >
+              <EmojiPickerSearch />
+              <EmojiPickerContent />
+              <EmojiPickerFooter />
+            </EmojiPicker>
+          </PopoverContent>
+        </Popover>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Save conversation title"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={commit}
+          className="cursor-pointer text-muted-foreground hover:text-foreground"
+        >
+          <Check />
+        </Button>
+      </div>
     </div>
   )
 }
@@ -187,6 +269,8 @@ function ConversationDescriptionEditor({
   const { cancelEditingDescription, saveDescription } = useConversationActions()
   const [description, setDescription] = React.useState(initialDescription)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
+  const selectionRef = React.useRef<{ start: number; end: number } | null>(null)
+  const emojiOpenRef = React.useRef(false)
   const settledRef = React.useRef(false)
 
   React.useEffect(() => {
@@ -209,8 +293,42 @@ function ConversationDescriptionEditor({
     cancelEditingDescription()
   }
 
+  function handleEmojiOpenChange(open: boolean) {
+    emojiOpenRef.current = open
+    if (open && textareaRef.current) {
+      selectionRef.current = {
+        start: textareaRef.current.selectionStart ?? description.length,
+        end: textareaRef.current.selectionEnd ?? description.length,
+      }
+      return
+    }
+
+    if (!open && !settledRef.current) {
+      const cursor = selectionRef.current?.end
+      requestAnimationFrame(() => {
+        if (settledRef.current) return
+        const textarea = textareaRef.current
+        if (!textarea) return
+        textarea.focus()
+        if (cursor !== undefined) {
+          textarea.setSelectionRange(cursor, cursor)
+        }
+      })
+    }
+  }
+
+  function handleEmojiSelect(emoji: string) {
+    const start = selectionRef.current?.start ?? description.length
+    const end = selectionRef.current?.end ?? description.length
+    const next = description.slice(0, start) + emoji + description.slice(end)
+    if (next.length > 1000) return
+    const nextCursor = start + emoji.length
+    selectionRef.current = { start: nextCursor, end: nextCursor }
+    setDescription(next)
+  }
+
   return (
-    <div className="relative w-full py-0.5 pr-8">
+    <div className="relative w-full py-0.5 pr-14">
       <TextareaAutosize
         ref={textareaRef}
         aria-label="Conversation description"
@@ -222,7 +340,10 @@ function ConversationDescriptionEditor({
         minRows={1}
         maxRows={6}
         onChange={(event) => setDescription(event.target.value)}
-        onBlur={commit}
+        onBlur={() => {
+          if (emojiOpenRef.current) return
+          commit()
+        }}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.preventDefault()
@@ -242,17 +363,49 @@ function ConversationDescriptionEditor({
         }}
         className="block w-full resize-none scrollbar-none bg-transparent text-left text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
       />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label="Save conversation description"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={commit}
-        className="absolute top-0 -right-1 cursor-pointer text-muted-foreground hover:text-foreground"
-      >
-        <Check />
-      </Button>
+      <div className="absolute top-0 -right-1 flex items-center gap-0">
+        <Popover onOpenChange={handleEmojiOpenChange}>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Insert emoji"
+                onMouseDown={(event) => event.preventDefault()}
+                className="cursor-pointer text-muted-foreground hover:text-foreground"
+              />
+            }
+          >
+            <Smile />
+          </PopoverTrigger>
+          <PopoverContent
+            side="bottom"
+            align="end"
+            className="w-fit gap-0 p-0"
+          >
+            <EmojiPicker
+              className="h-[342px]"
+              onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
+            >
+              <EmojiPickerSearch />
+              <EmojiPickerContent />
+              <EmojiPickerFooter />
+            </EmojiPicker>
+          </PopoverContent>
+        </Popover>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Save conversation description"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={commit}
+          className="cursor-pointer text-muted-foreground hover:text-foreground"
+        >
+          <Check />
+        </Button>
+      </div>
     </div>
   )
 }

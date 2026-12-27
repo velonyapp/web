@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowUp, Paperclip } from "lucide-react"
+import { ArrowUp, Paperclip, Smile } from "lucide-react"
 import {
   useEffect,
   useRef,
@@ -10,10 +10,21 @@ import {
 } from "react"
 import TextareaAutosize from "react-textarea-autosize"
 import {
+  EmojiPicker,
+  EmojiPickerContent,
+  EmojiPickerFooter,
+  EmojiPickerSearch,
+} from "@/components/ui/emoji-picker"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
 } from "@/components/ui/input-group"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { useCreateMessage } from "@/features/conversations/hooks/use-create-message"
 import { isCoarsePointer } from "@/lib/device"
 
@@ -28,6 +39,7 @@ export function ConversationMessageInput({
 }: ConversationMessageInputProps) {
   const [content, setContent] = useState("")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const selectionRef = useRef<{ start: number; end: number } | null>(null)
   const { mutate } = useCreateMessage(conversationId)
 
   useEffect(() => {
@@ -35,6 +47,24 @@ export function ConversationMessageInput({
       textareaRef.current?.focus()
     }
   }, [])
+
+  function handleEmojiOpenChange(open: boolean) {
+    if (open && textareaRef.current) {
+      selectionRef.current = {
+        start: textareaRef.current.selectionStart ?? content.length,
+        end: textareaRef.current.selectionEnd ?? content.length,
+      }
+    }
+  }
+
+  function handleEmojiSelect(emoji: string) {
+    const start = selectionRef.current?.start ?? content.length
+    const end = selectionRef.current?.end ?? content.length
+    const nextCursor = start + emoji.length
+
+    setContent((prev) => prev.slice(0, start) + emoji + prev.slice(end))
+    selectionRef.current = { start: nextCursor, end: nextCursor }
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     onSubmit?.(event)
@@ -79,10 +109,37 @@ export function ConversationMessageInput({
           className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-3 pl-1 text-base leading-5 outline-none placeholder:text-muted-foreground md:text-sm"
         />
 
-        <InputGroupAddon align="inline-start" className="self-end">
+        <InputGroupAddon align="inline-start" className="gap-0 self-end">
           <InputGroupButton size="icon-sm" aria-label="Attach file">
             <Paperclip />
           </InputGroupButton>
+          <Popover onOpenChange={handleEmojiOpenChange}>
+            <PopoverTrigger
+              render={
+                <InputGroupButton
+                  size="icon-sm"
+                  aria-label="Insert emoji"
+                  className="cursor-pointer"
+                />
+              }
+            >
+              <Smile />
+            </PopoverTrigger>
+            <PopoverContent
+              side="top"
+              align="start"
+              className="w-fit gap-0 p-0"
+            >
+              <EmojiPicker
+                className="h-[342px]"
+                onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
+              >
+                <EmojiPickerSearch />
+                <EmojiPickerContent />
+                <EmojiPickerFooter />
+              </EmojiPicker>
+            </PopoverContent>
+          </Popover>
         </InputGroupAddon>
 
         <InputGroupAddon align="inline-end" className="self-end">
