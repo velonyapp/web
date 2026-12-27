@@ -70,7 +70,7 @@ export function ConversationMemberActions() {
               onClick={requestElect}
             >
               <Crown />
-              Transfer ownership
+              Elect
             </DropdownMenuItem>
           )}
           {canPromote && (
@@ -79,7 +79,7 @@ export function ConversationMemberActions() {
               onClick={requestPromote}
             >
               <ChevronsUp />
-              Promote to admin
+              Promote
             </DropdownMenuItem>
           )}
           {canDemote && (
@@ -88,7 +88,7 @@ export function ConversationMemberActions() {
               onClick={demote}
             >
               <ChevronsDown />
-              Demote to member
+              Demote
             </DropdownMenuItem>
           )}
           {(canElect || canPromote || canDemote) && canKick && (
@@ -101,7 +101,7 @@ export function ConversationMemberActions() {
               onClick={requestKick}
             >
               <UserX />
-              Kick member
+              Kick
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>

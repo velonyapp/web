@@ -42,19 +42,19 @@ export function ConversationMemberContextMenu({
         {canElect && (
           <ContextMenuItem onClick={requestElect}>
             <Crown />
-            Transfer ownership
+            Elect
           </ContextMenuItem>
         )}
         {canPromote && (
           <ContextMenuItem onClick={requestPromote}>
             <ChevronsUp />
-            Promote to admin
+            Promote
           </ContextMenuItem>
         )}
         {canDemote && (
           <ContextMenuItem onClick={demote}>
             <ChevronsDown />
-            Demote to member
+            Demote
           </ContextMenuItem>
         )}
         {(canElect || canPromote || canDemote) && canKick && (
@@ -63,7 +63,7 @@ export function ConversationMemberContextMenu({
         {canKick && (
           <ContextMenuItem variant="destructive" onClick={requestKick}>
             <UserX />
-            Kick member
+            Kick
           </ContextMenuItem>
         )}
       </ContextMenuContent>
