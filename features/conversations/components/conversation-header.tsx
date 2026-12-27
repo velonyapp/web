@@ -86,12 +86,12 @@ export function ConversationHeader({
           <DropdownMenuContent
             align="end"
             side="bottom"
-            className="w-44"
+            className="w-auto"
             onClick={(event) => event.stopPropagation()}
           >
             {canManageInvites && (
               <DropdownMenuItem
-                className="cursor-pointer"
+                className="cursor-pointer whitespace-nowrap"
                 onClick={openInvites}
               >
                 <Link2 />
@@ -104,22 +104,22 @@ export function ConversationHeader({
             {canLeave && (
               <DropdownMenuItem
                 variant="destructive"
-                className="cursor-pointer"
+                className="cursor-pointer whitespace-nowrap"
                 onClick={requestLeave}
               >
                 <LogOut />
-                Leave group
+                Leave
               </DropdownMenuItem>
             )}
             {canLeave && canDelete && <DropdownMenuSeparator />}
             {canDelete && (
               <DropdownMenuItem
                 variant="destructive"
-                className="cursor-pointer"
+                className="cursor-pointer whitespace-nowrap"
                 onClick={requestDelete}
               >
                 <Trash2 />
-                Delete group
+                Delete
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
