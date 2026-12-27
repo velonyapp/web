@@ -2,10 +2,10 @@
 
 import * as React from "react"
 import {
+  ChevronsDown,
+  ChevronsUp,
   MoreHorizontal,
-  ShieldMinus,
-  ShieldPlus,
-  UserMinus,
+  UserX,
 } from "lucide-react"
 import { cn } from "cn"
 
@@ -66,8 +66,8 @@ export function ConversationMemberActions() {
               className="cursor-pointer whitespace-nowrap"
               onClick={promote}
             >
-              <ShieldPlus />
-              Make admin
+              <ChevronsUp />
+              Promote
             </DropdownMenuItem>
           )}
           {canDemote && (
@@ -75,8 +75,8 @@ export function ConversationMemberActions() {
               className="cursor-pointer whitespace-nowrap"
               onClick={demote}
             >
-              <ShieldMinus />
-              Dismiss admin
+              <ChevronsDown />
+              Demote
             </DropdownMenuItem>
           )}
           {(canPromote || canDemote) && canKick && <DropdownMenuSeparator />}
@@ -86,8 +86,8 @@ export function ConversationMemberActions() {
               className="cursor-pointer whitespace-nowrap"
               onClick={requestKick}
             >
-              <UserMinus />
-              Remove
+              <UserX />
+              Kick
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>

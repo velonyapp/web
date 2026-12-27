@@ -15,8 +15,8 @@ import {
 import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
-import { useDeleteConversationUser } from "@/features/conversations/hooks/use-delete-conversation-user"
 import { useDemoteConversationUser } from "@/features/conversations/hooks/use-demote-conversation-user"
+import { useKickConversationUser } from "@/features/conversations/hooks/use-kick-conversation-user"
 import { usePromoteConversationUser } from "@/features/conversations/hooks/use-promote-conversation-user"
 import { useUpdateConversation } from "@/features/conversations/hooks/use-update-conversation"
 import type { Conversation } from "@/types/conversation"
@@ -68,6 +68,7 @@ export function ConversationActionsProvider({
   const [isEditingTitle, setIsEditingTitle] = React.useState(false)
   const [isEditingDescription, setIsEditingDescription] = React.useState(false)
   const [invitesOpen, setInvitesOpen] = React.useState(false)
+  const [kickDialogOpen, setKickDialogOpen] = React.useState(false)
   const [kickTarget, setKickTarget] = React.useState<KickTarget | null>(null)
 
   const { data: conversation } = useConversation(conversationId)
@@ -76,7 +77,7 @@ export function ConversationActionsProvider({
   const { mutate: updateConversation } = useUpdateConversation()
   const { mutate: promoteConversationUser } = usePromoteConversationUser()
   const { mutate: demoteConversationUser } = useDemoteConversationUser()
-  const { mutate: deleteConversationUser } = useDeleteConversationUser()
+  const { mutate: kickConversationUser } = useKickConversationUser()
 
   const canAct = conversation?.state === "ready"
   const isAdminOrOwner =
@@ -165,6 +166,7 @@ export function ConversationActionsProvider({
       requestKickMember: (member: ConversationUser, user: User) => {
         if (canManageMember(member)) {
           setKickTarget({ conversationUser: member, user })
+          setKickDialogOpen(true)
         }
       },
     }),
@@ -188,9 +190,9 @@ export function ConversationActionsProvider({
   function handleConfirmKick() {
     if (!kickTarget) return
     const target = kickTarget.conversationUser
-    setKickTarget(null)
+    setKickDialogOpen(false)
     if (!canManageMember(target)) return
-    deleteConversationUser(target)
+    kickConversationUser(target)
   }
 
   return (
@@ -205,19 +207,15 @@ export function ConversationActionsProvider({
         />
       )}
 
-      <AlertDialog
-        open={kickTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setKickTarget(null)
-        }}
-      >
+      <AlertDialog open={kickDialogOpen} onOpenChange={setKickDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Remove {kickTarget?.user.username}?
+              Kick {kickTarget?.user.username}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              They will lose access to this conversation.
+              They will lose access to this conversation and its messages. They
+              can still rejoin with an invite link.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -229,7 +227,7 @@ export function ConversationActionsProvider({
               className="cursor-pointer"
               onClick={handleConfirmKick}
             >
-              Remove
+              Kick
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

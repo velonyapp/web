@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ShieldMinus, ShieldPlus, UserMinus } from "lucide-react"
+import { ChevronsDown, ChevronsUp, UserX } from "lucide-react"
 
 import {
   ContextMenu,
@@ -39,21 +39,21 @@ export function ConversationMemberContextMenu({
       <ContextMenuContent>
         {canPromote && (
           <ContextMenuItem onClick={promote}>
-            <ShieldPlus />
-            Make admin
+            <ChevronsUp />
+            Promote
           </ContextMenuItem>
         )}
         {canDemote && (
           <ContextMenuItem onClick={demote}>
-            <ShieldMinus />
-            Dismiss admin
+            <ChevronsDown />
+            Demote
           </ContextMenuItem>
         )}
         {(canPromote || canDemote) && canKick && <ContextMenuSeparator />}
         {canKick && (
           <ContextMenuItem variant="destructive" onClick={requestKick}>
-            <UserMinus />
-            Remove
+            <UserX />
+            Kick
           </ContextMenuItem>
         )}
       </ContextMenuContent>

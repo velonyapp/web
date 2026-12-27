@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api/client"
 import { KratosError } from "@/lib/api/errors"
 
-export async function deleteConversationUser(
+export async function kickConversationUser(
   conversationId: string,
   id: string
 ): Promise<void> {
