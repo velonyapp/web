@@ -99,7 +99,7 @@ function ConversationDetailsMemberRow() {
                   <Badge
                     variant="secondary"
                     className={cn(
-                      "w-16 justify-center text-center capitalize",
+                      "w-16 justify-center rounded-sm text-center capitalize",
                       ROLE_BADGE_CLASSES[conversationUser.role]
                     )}
                   >
