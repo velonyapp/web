@@ -12,11 +12,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Input } from "@/components/ui/input"
 import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
 import { useDeleteConversation } from "@/features/conversations/hooks/use-delete-conversation"
 import { useDemoteConversationUser } from "@/features/conversations/hooks/use-demote-conversation-user"
+import { useElectConversationUser } from "@/features/conversations/hooks/use-elect-conversation-user"
 import { useKickConversationUser } from "@/features/conversations/hooks/use-kick-conversation-user"
 import { useLeaveConversation } from "@/features/conversations/hooks/use-leave-conversation"
 import { usePromoteConversationUser } from "@/features/conversations/hooks/use-promote-conversation-user"
@@ -54,6 +56,8 @@ type ConversationActionsContextValue = {
   closeInvites: () => void
   setInvitesOpen: (open: boolean) => void
   canManageMember: (member: ConversationUser) => boolean
+  canElectMember: (member: ConversationUser) => boolean
+  requestElectMember: (member: ConversationUser, user: User) => void
   requestPromoteMember: (member: ConversationUser, user: User) => void
   demoteMember: (member: ConversationUser) => void
   requestKickMember: (member: ConversationUser, user: User) => void
@@ -77,12 +81,17 @@ export function ConversationActionsProvider({
   const [promoteDialogOpen, setPromoteDialogOpen] = React.useState(false)
   const [promoteTarget, setPromoteTarget] =
     React.useState<MemberActionTarget | null>(null)
+  const [electDialogOpen, setElectDialogOpen] = React.useState(false)
+  const [electTarget, setElectTarget] =
+    React.useState<MemberActionTarget | null>(null)
+  const [electConfirmation, setElectConfirmation] = React.useState("")
   const [kickDialogOpen, setKickDialogOpen] = React.useState(false)
   const [kickTarget, setKickTarget] = React.useState<MemberActionTarget | null>(
     null
   )
   const [leaveDialogOpen, setLeaveDialogOpen] = React.useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false)
+  const [deleteConfirmation, setDeleteConfirmation] = React.useState("")
 
   const { data: conversation } = useConversation(conversationId)
   const { data: conversationMe } = useConversationMe(conversationId)
@@ -90,6 +99,7 @@ export function ConversationActionsProvider({
   const { mutate: updateConversation } = useUpdateConversation()
   const { mutate: leaveConversation } = useLeaveConversation()
   const { mutate: deleteConversation } = useDeleteConversation()
+  const { mutate: electConversationUser } = useElectConversationUser()
   const { mutate: promoteConversationUser } = usePromoteConversationUser()
   const { mutate: demoteConversationUser } = useDemoteConversationUser()
   const { mutate: kickConversationUser } = useKickConversationUser()
@@ -118,6 +128,16 @@ export function ConversationActionsProvider({
     [conversationMe]
   )
 
+  const canElectMember = React.useCallback(
+    (member: ConversationUser) =>
+      conversationMe?.state === "ready" &&
+      member.state === "ready" &&
+      conversationMe.role === "owner" &&
+      conversationMe.id !== member.id &&
+      conversationMe.userId !== member.userId,
+    [conversationMe]
+  )
+
   const value = React.useMemo<ConversationActionsContextValue>(
     () => ({
       conversationId,
@@ -132,7 +152,10 @@ export function ConversationActionsProvider({
         if (canLeave) setLeaveDialogOpen(true)
       },
       requestDelete: () => {
-        if (canDelete) setDeleteDialogOpen(true)
+        if (canDelete) {
+          setDeleteConfirmation("")
+          setDeleteDialogOpen(true)
+        }
       },
       isEditingTitle: canUpdate && isEditingTitle,
       startEditingTitle: () => {
@@ -181,6 +204,14 @@ export function ConversationActionsProvider({
         }
       },
       canManageMember,
+      canElectMember,
+      requestElectMember: (member: ConversationUser, user: User) => {
+        if (canElectMember(member)) {
+          setElectTarget({ conversationUser: member, user })
+          setElectConfirmation("")
+          setElectDialogOpen(true)
+        }
+      },
       requestPromoteMember: (member: ConversationUser, user: User) => {
         if (canManageMember(member) && member.role === "member") {
           setPromoteTarget({ conversationUser: member, user })
@@ -212,6 +243,7 @@ export function ConversationActionsProvider({
       isEditingDescription,
       invitesOpen,
       canManageMember,
+      canElectMember,
       updateConversation,
       demoteConversationUser,
     ]
@@ -223,6 +255,24 @@ export function ConversationActionsProvider({
     setPromoteDialogOpen(false)
     if (!canManageMember(target) || target.role !== "member") return
     promoteConversationUser(target)
+  }
+
+  const canConfirmElect = Boolean(
+    electTarget?.user.username &&
+      electConfirmation === electTarget.user.username
+  )
+
+  const canConfirmDelete = Boolean(
+    conversation?.title && deleteConfirmation === conversation.title
+  )
+
+  function handleConfirmElect() {
+    if (!electTarget || !conversationMe || !canConfirmElect) return
+    const target = electTarget.conversationUser
+    setElectDialogOpen(false)
+    setElectConfirmation("")
+    if (!canElectMember(target)) return
+    electConversationUser({ actor: conversationMe, target })
   }
 
   function handleConfirmKick() {
@@ -240,7 +290,9 @@ export function ConversationActionsProvider({
   }
 
   function handleConfirmDelete() {
+    if (!canConfirmDelete) return
     setDeleteDialogOpen(false)
+    setDeleteConfirmation("")
     if (!canDelete) return
     deleteConversation(conversationId)
   }
@@ -280,6 +332,65 @@ export function ConversationActionsProvider({
               onClick={handleConfirmPromote}
             >
               Promote
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={electDialogOpen}
+        onOpenChange={(open) => {
+          setElectDialogOpen(open)
+          if (!open) setElectConfirmation("")
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Transfer ownership to {electTarget?.user.username}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              They will gain full control of this conversation, and your role
+              will change to admin. You won&apos;t be able to undo this unless
+              they transfer it back.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="elect-confirmation-input"
+              className="block text-xs text-muted-foreground"
+            >
+              Type{" "}
+              <span className="font-medium text-foreground select-all">
+                {electTarget?.user.username}
+              </span>{" "}
+              to confirm
+            </label>
+            <Input
+              id="elect-confirmation-input"
+              value={electConfirmation}
+              onChange={(event) => setElectConfirmation(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && canConfirmElect) {
+                  event.preventDefault()
+                  handleConfirmElect()
+                }
+              }}
+              placeholder={electTarget?.user.username}
+              autoComplete="off"
+              autoFocus
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!canConfirmElect}
+              className="cursor-pointer"
+              onClick={handleConfirmElect}
+            >
+              Transfer
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -337,23 +448,56 @@ export function ConversationActionsProvider({
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open)
+          if (!open) setDeleteConfirmation("")
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               Delete {conversation?.title}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this conversation and all of its
-              messages for everyone. This action cannot be undone.
+              All messages, members, and invite links will be permanently
+              removed for everyone. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="delete-confirmation-input"
+              className="block text-xs text-muted-foreground"
+            >
+              Type{" "}
+              <span className="font-medium text-foreground select-all">
+                {conversation?.title}
+              </span>{" "}
+              to confirm
+            </label>
+            <Input
+              id="delete-confirmation-input"
+              value={deleteConfirmation}
+              onChange={(event) => setDeleteConfirmation(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && canConfirmDelete) {
+                  event.preventDefault()
+                  handleConfirmDelete()
+                }
+              }}
+              placeholder={conversation?.title}
+              autoComplete="off"
+              autoFocus
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel className="cursor-pointer">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              disabled={!canConfirmDelete}
               className="cursor-pointer"
               onClick={handleConfirmDelete}
             >

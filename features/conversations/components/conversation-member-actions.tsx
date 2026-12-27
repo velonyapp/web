@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   ChevronsDown,
   ChevronsUp,
+  Crown,
   MoreHorizontal,
   UserX,
 } from "lucide-react"
@@ -24,9 +25,11 @@ export function ConversationMemberActions() {
   const {
     user,
     canManage,
+    canElect,
     canPromote,
     canDemote,
     canKick,
+    requestElect,
     requestPromote,
     demote,
     requestKick,
@@ -61,6 +64,15 @@ export function ConversationMemberActions() {
           <MoreHorizontal className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" side="bottom" className="w-auto">
+          {canElect && (
+            <DropdownMenuItem
+              className="cursor-pointer whitespace-nowrap"
+              onClick={requestElect}
+            >
+              <Crown />
+              Transfer ownership
+            </DropdownMenuItem>
+          )}
           {canPromote && (
             <DropdownMenuItem
               className="cursor-pointer whitespace-nowrap"
@@ -79,7 +91,9 @@ export function ConversationMemberActions() {
               Demote
             </DropdownMenuItem>
           )}
-          {(canPromote || canDemote) && canKick && <DropdownMenuSeparator />}
+          {(canElect || canPromote || canDemote) && canKick && (
+            <DropdownMenuSeparator />
+          )}
           {canKick && (
             <DropdownMenuItem
               variant="destructive"

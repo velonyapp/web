@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronsDown, ChevronsUp, UserX } from "lucide-react"
+import { ChevronsDown, ChevronsUp, Crown, UserX } from "lucide-react"
 
 import {
   ContextMenu,
@@ -21,9 +21,11 @@ export function ConversationMemberContextMenu({
 }: ConversationMemberContextMenuProps) {
   const {
     canManage,
+    canElect,
     canPromote,
     canDemote,
     canKick,
+    requestElect,
     requestPromote,
     demote,
     requestKick,
@@ -37,6 +39,12 @@ export function ConversationMemberContextMenu({
     <ContextMenu>
       <ContextMenuTrigger render={children} />
       <ContextMenuContent>
+        {canElect && (
+          <ContextMenuItem onClick={requestElect}>
+            <Crown />
+            Transfer ownership
+          </ContextMenuItem>
+        )}
         {canPromote && (
           <ContextMenuItem onClick={requestPromote}>
             <ChevronsUp />
@@ -49,7 +57,9 @@ export function ConversationMemberContextMenu({
             Demote
           </ContextMenuItem>
         )}
-        {(canPromote || canDemote) && canKick && <ContextMenuSeparator />}
+        {(canElect || canPromote || canDemote) && canKick && (
+          <ContextMenuSeparator />
+        )}
         {canKick && (
           <ContextMenuItem variant="destructive" onClick={requestKick}>
             <UserX />

@@ -12,9 +12,11 @@ type ConversationMemberActionsContextValue = {
   user: User
   isMe: boolean
   canManage: boolean
+  canElect: boolean
   canPromote: boolean
   canDemote: boolean
   canKick: boolean
+  requestElect: () => void
   requestPromote: () => void
   demote: () => void
   requestKick: () => void
@@ -37,6 +39,8 @@ export function ConversationMemberActionsProvider({
   const { data: me } = useMe()
   const {
     canManageMember,
+    canElectMember,
+    requestElectMember,
     requestPromoteMember,
     demoteMember,
     requestKickMember,
@@ -44,6 +48,7 @@ export function ConversationMemberActionsProvider({
 
   const isMe = conversationUser.userId === me.id
   const canManage = !isMe && canManageMember(conversationUser)
+  const canElect = !isMe && canElectMember(conversationUser)
   const canPromote = canManage && conversationUser.role === "member"
   const canDemote = canManage && conversationUser.role === "admin"
   const canKick = canManage
@@ -54,9 +59,13 @@ export function ConversationMemberActionsProvider({
       user,
       isMe,
       canManage,
+      canElect,
       canPromote,
       canDemote,
       canKick,
+      requestElect: () => {
+        if (canElect) requestElectMember(conversationUser, user)
+      },
       requestPromote: () => {
         if (canPromote) requestPromoteMember(conversationUser, user)
       },
@@ -72,9 +81,11 @@ export function ConversationMemberActionsProvider({
       user,
       isMe,
       canManage,
+      canElect,
       canPromote,
       canDemote,
       canKick,
+      requestElectMember,
       requestPromoteMember,
       demoteMember,
       requestKickMember,
