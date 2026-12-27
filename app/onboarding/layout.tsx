@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 
-import { VelonYIcon } from "@/components/brand/velony-logo"
+import { VelonYIcon, VelonYWordmark } from "@/components/brand/velony-logo"
 import { FieldDescription } from "@/components/ui/field"
 import { OnboardingArtwork } from "@/features/onboarding/components/onboarding-artwork"
 
@@ -17,12 +17,11 @@ export default function OnboardingLayout({
           <header className="flex items-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-85"
+              aria-label="VelonY"
+              className="inline-flex items-center gap-2 text-foreground transition-opacity hover:opacity-85"
             >
               <VelonYIcon aria-hidden="true" className="size-7 shrink-0" />
-              <span className="text-base font-semibold tracking-tight">
-                VelonY
-              </span>
+              <VelonYWordmark aria-hidden="true" className="h-5 w-auto" />
             </Link>
           </header>
 

@@ -52,6 +52,9 @@ const PATHS = {
 
 const ROTATING_WORDS = ["your team", "your agents", "any model", "everyone"]
 
+const BUBBLE_SURFACE =
+  "rounded-[0.9em] border border-white/10 bg-[#241a35]/95 text-white/88 shadow-[0_8px_24px_rgba(6,3,14,0.55)] backdrop-blur-md"
+
 function loop(times: number[]) {
   return {
     duration: LOOP,
@@ -633,11 +636,14 @@ export function OnboardingArtwork({
               }}
             >
               <motion.div
-                className="rounded-[0.9em] rounded-bl-[0.3em] bg-linear-to-b from-[#c83758] via-[#7d2f96] to-[#3649b8] px-[0.85em] py-[0.5em] whitespace-nowrap text-white shadow-[0_8px_24px_rgba(125,47,150,0.35)]"
+                className={cn(
+                  BUBBLE_SURFACE,
+                  "rounded-bl-[0.3em] px-[0.85em] py-[0.5em] whitespace-nowrap"
+                )}
                 {...bubbleMotion(reduced, STORY.you.bubbleIn, STORY.bubbleOut)}
               >
-                <span className="font-semibold">@Virgo</span> draft our launch
-                plan
+                <span className="font-semibold text-white">@Virgo</span> draft
+                our launch plan
               </motion.div>
             </div>
 
@@ -652,7 +658,10 @@ export function OnboardingArtwork({
             >
               <div className="relative">
                 <motion.div
-                  className="flex items-center gap-[0.45em] rounded-[0.9em] rounded-br-[0.3em] border border-white/10 bg-[#241a35]/95 px-[0.85em] py-[0.5em] whitespace-nowrap text-white/88 shadow-[0_8px_24px_rgba(6,3,14,0.55)] backdrop-blur-md"
+                  className={cn(
+                    BUBBLE_SURFACE,
+                    "flex items-center gap-[0.45em] rounded-br-[0.3em] px-[0.85em] py-[0.5em] whitespace-nowrap"
+                  )}
                   {...bubbleMotion(
                     reduced,
                     STORY.virgo.bubbleIn,
@@ -665,7 +674,10 @@ export function OnboardingArtwork({
 
                 {!reduced && (
                   <motion.div
-                    className="absolute right-0 bottom-0 flex items-center rounded-[0.9em] rounded-br-[0.3em] border border-white/10 bg-[#241a35]/95 px-[0.85em] py-[0.72em] shadow-[0_8px_24px_rgba(6,3,14,0.55)]"
+                    className={cn(
+                      BUBBLE_SURFACE,
+                      "absolute right-0 bottom-0 flex items-center rounded-br-[0.3em] px-[0.85em] py-[0.72em]"
+                    )}
                     {...bubbleMotion(
                       reduced,
                       STORY.virgo.typingIn,
@@ -688,7 +700,10 @@ export function OnboardingArtwork({
               }}
             >
               <motion.div
-                className="rounded-[0.9em] rounded-bl-[0.3em] border border-[#8fa6e8]/20 bg-[#1d2140]/95 px-[0.85em] py-[0.5em] whitespace-nowrap text-white/88 shadow-[0_8px_24px_rgba(6,3,14,0.55)] backdrop-blur-md"
+                className={cn(
+                  BUBBLE_SURFACE,
+                  "rounded-bl-[0.3em] px-[0.85em] py-[0.5em] whitespace-nowrap"
+                )}
                 {...bubbleMotion(reduced, STORY.rachelyn.bubbleIn, STORY.bubbleOut)}
               >
                 Perfect — sharing with the team 🚀
@@ -700,7 +715,7 @@ export function OnboardingArtwork({
 
       {/* Editorial footer */}
       <div className="pointer-events-none relative z-10 flex flex-col gap-2.5 px-7 pb-7 xl:px-9 xl:pb-9">
-        <VelonYWordmark className="h-4 w-auto self-start opacity-90" />
+        <VelonYWordmark className="h-4 w-auto self-start text-[#EAEBEE] opacity-90" />
         <h2 className="text-2xl leading-tight font-semibold tracking-tight text-white xl:text-[1.75rem]">
           Talk with <RotatingWord reduced={reduced} />
         </h2>

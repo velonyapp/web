@@ -97,7 +97,7 @@ export function VelonYWordmark({
           <stop offset="100%" stopColor="#4964C2" />
         </linearGradient>
       </defs>
-      <g fill="#EAEBEE">
+      <g fill="currentColor">
         <path d="M589.0 964.9 L382.7 964.8 L50.9 74.4 L249.7 74.4 L489.1 765.1 L728.6 74.4 L923.7 74.4 Z" />
         <path
           fillRule="evenodd"
