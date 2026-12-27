@@ -24,7 +24,7 @@ export function ConversationMemberContextMenu({
     canPromote,
     canDemote,
     canKick,
-    promote,
+    requestPromote,
     demote,
     requestKick,
   } = useConversationMemberActions()
@@ -38,7 +38,7 @@ export function ConversationMemberContextMenu({
       <ContextMenuTrigger render={children} />
       <ContextMenuContent>
         {canPromote && (
-          <ContextMenuItem onClick={promote}>
+          <ContextMenuItem onClick={requestPromote}>
             <ChevronsUp />
             Promote
           </ContextMenuItem>

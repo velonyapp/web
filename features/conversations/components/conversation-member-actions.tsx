@@ -27,7 +27,7 @@ export function ConversationMemberActions() {
     canPromote,
     canDemote,
     canKick,
-    promote,
+    requestPromote,
     demote,
     requestKick,
   } = useConversationMemberActions()
@@ -64,7 +64,7 @@ export function ConversationMemberActions() {
           {canPromote && (
             <DropdownMenuItem
               className="cursor-pointer whitespace-nowrap"
-              onClick={promote}
+              onClick={requestPromote}
             >
               <ChevronsUp />
               Promote

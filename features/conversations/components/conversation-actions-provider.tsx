@@ -23,7 +23,7 @@ import type { Conversation } from "@/types/conversation"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { User } from "@/types/user"
 
-type KickTarget = {
+type MemberActionTarget = {
   conversationUser: ConversationUser
   user: User
 }
@@ -48,7 +48,7 @@ type ConversationActionsContextValue = {
   closeInvites: () => void
   setInvitesOpen: (open: boolean) => void
   canManageMember: (member: ConversationUser) => boolean
-  promoteMember: (member: ConversationUser) => void
+  requestPromoteMember: (member: ConversationUser, user: User) => void
   demoteMember: (member: ConversationUser) => void
   requestKickMember: (member: ConversationUser, user: User) => void
 }
@@ -68,8 +68,13 @@ export function ConversationActionsProvider({
   const [isEditingTitle, setIsEditingTitle] = React.useState(false)
   const [isEditingDescription, setIsEditingDescription] = React.useState(false)
   const [invitesOpen, setInvitesOpen] = React.useState(false)
+  const [promoteDialogOpen, setPromoteDialogOpen] = React.useState(false)
+  const [promoteTarget, setPromoteTarget] =
+    React.useState<MemberActionTarget | null>(null)
   const [kickDialogOpen, setKickDialogOpen] = React.useState(false)
-  const [kickTarget, setKickTarget] = React.useState<KickTarget | null>(null)
+  const [kickTarget, setKickTarget] = React.useState<MemberActionTarget | null>(
+    null
+  )
 
   const { data: conversation } = useConversation(conversationId)
   const { data: conversationMe } = useConversationMe(conversationId)
@@ -153,9 +158,10 @@ export function ConversationActionsProvider({
         }
       },
       canManageMember,
-      promoteMember: (member: ConversationUser) => {
+      requestPromoteMember: (member: ConversationUser, user: User) => {
         if (canManageMember(member) && member.role === "member") {
-          promoteConversationUser(member)
+          setPromoteTarget({ conversationUser: member, user })
+          setPromoteDialogOpen(true)
         }
       },
       demoteMember: (member: ConversationUser) => {
@@ -182,10 +188,17 @@ export function ConversationActionsProvider({
       invitesOpen,
       canManageMember,
       updateConversation,
-      promoteConversationUser,
       demoteConversationUser,
     ]
   )
+
+  function handleConfirmPromote() {
+    if (!promoteTarget) return
+    const target = promoteTarget.conversationUser
+    setPromoteDialogOpen(false)
+    if (!canManageMember(target) || target.role !== "member") return
+    promoteConversationUser(target)
+  }
 
   function handleConfirmKick() {
     if (!kickTarget) return
@@ -206,6 +219,34 @@ export function ConversationActionsProvider({
           onOpenChange={setInvitesOpen}
         />
       )}
+
+      <AlertDialog
+        open={promoteDialogOpen}
+        onOpenChange={setPromoteDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Promote {promoteTarget?.user.username}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              They will become an admin and can edit conversation details,
+              manage invite links, delete messages, and manage other members.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="cursor-pointer"
+              onClick={handleConfirmPromote}
+            >
+              Promote
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={kickDialogOpen} onOpenChange={setKickDialogOpen}>
         <AlertDialogContent>

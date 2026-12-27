@@ -15,7 +15,7 @@ type ConversationMemberActionsContextValue = {
   canPromote: boolean
   canDemote: boolean
   canKick: boolean
-  promote: () => void
+  requestPromote: () => void
   demote: () => void
   requestKick: () => void
 }
@@ -37,7 +37,7 @@ export function ConversationMemberActionsProvider({
   const { data: me } = useMe()
   const {
     canManageMember,
-    promoteMember,
+    requestPromoteMember,
     demoteMember,
     requestKickMember,
   } = useConversationActions()
@@ -57,8 +57,8 @@ export function ConversationMemberActionsProvider({
       canPromote,
       canDemote,
       canKick,
-      promote: () => {
-        if (canPromote) promoteMember(conversationUser)
+      requestPromote: () => {
+        if (canPromote) requestPromoteMember(conversationUser, user)
       },
       demote: () => {
         if (canDemote) demoteMember(conversationUser)
@@ -75,7 +75,7 @@ export function ConversationMemberActionsProvider({
       canPromote,
       canDemote,
       canKick,
-      promoteMember,
+      requestPromoteMember,
       demoteMember,
       requestKickMember,
     ]
