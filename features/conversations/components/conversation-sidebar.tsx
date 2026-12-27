@@ -3,7 +3,12 @@
 import * as React from "react"
 import { VelonYWordmark } from "@/components/brand/velony-logo"
 
-import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 import { ConversationSidebarMenu } from "@/features/conversations/components/conversation-sidebar-menu"
 
 export function ConversationSidebar({
@@ -20,6 +25,7 @@ export function ConversationSidebar({
             aria-label="VelonY"
             className="h-6 w-auto"
           />
+          <SidebarTrigger className="cursor-pointer" />
         </div>
       </SidebarHeader>
       <SidebarContent ref={viewportRef}>

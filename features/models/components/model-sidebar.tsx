@@ -8,6 +8,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
+  SidebarTrigger,
 } from "@/components/ui/sidebar"
 
 export function ModelSidebar({
@@ -18,6 +19,7 @@ export function ModelSidebar({
       <SidebarHeader className="gap-3.5 border-b p-4">
         <div className="flex w-full items-center justify-between">
           <div className="text-base font-medium text-foreground">Model</div>
+          <SidebarTrigger className="cursor-pointer" />
         </div>
       </SidebarHeader>
       <SidebarContent>

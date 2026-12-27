@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { SidebarOpenTrigger } from "@/features/app/sidebar-open-trigger"
 import {
   ConversationAvatar,
   ConversationAvatarSkeleton,
@@ -24,11 +25,12 @@ export function ConversationHeader({
   return (
     <div
       className={cn(
-        "flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden border-b px-8 py-4 text-sm leading-tight last:border-b-0",
+        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-3.5 text-sm leading-tight last:border-b-0",
         className
       )}
       {...props}
     >
+      <SidebarOpenTrigger />
       <ConversationAvatar conversation={conversation} />
 
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
@@ -53,11 +55,12 @@ export function ConversationHeaderSkeleton({
   return (
     <div
       className={cn(
-        "flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden border-b px-8 py-4 text-sm leading-tight last:border-b-0",
+        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-3.5 text-sm leading-tight last:border-b-0",
         className
       )}
       {...props}
     >
+      <SidebarOpenTrigger />
       <ConversationAvatarSkeleton />
 
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">

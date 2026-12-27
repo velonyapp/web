@@ -26,6 +26,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useLogout } from "@/features/settings/hooks/use-logout"
@@ -74,6 +75,7 @@ export function SettingsSidebar({
             <div className="text-base font-medium text-foreground">
               Settings
             </div>
+            <SidebarTrigger className="cursor-pointer" />
           </div>
         </SidebarHeader>
         <SidebarContent>

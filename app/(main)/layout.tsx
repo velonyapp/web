@@ -9,7 +9,6 @@ import {
   Sidebar,
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { ConversationSidebar } from "@/features/conversations/components/conversation-sidebar"
 import { ModelSidebar } from "@/features/models/components/model-sidebar"
@@ -55,8 +54,6 @@ function MainLayoutContent({
         {showSettingsSidebar && <SettingsSidebar />}
       </Sidebar>
       <SidebarInset className="relative h-full min-h-0 min-w-0 overflow-hidden">
-        <SidebarTrigger className="absolute top-2 left-2 z-50 bg-background/80 backdrop-blur-sm" />
-
         {children}
       </SidebarInset>
     </SidebarProvider>

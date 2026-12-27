@@ -10,6 +10,7 @@ import {
   InputGroupButton,
 } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
+import { SidebarOpenTrigger } from "@/features/app/sidebar-open-trigger"
 import { useStartConversation } from "@/features/conversations/hooks/use-start-conversation"
 import { isCoarsePointer } from "@/lib/device"
 
@@ -32,7 +33,8 @@ export function ConversationNew() {
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center px-4">
+    <div className="relative flex h-full flex-col items-center justify-center px-4">
+      <SidebarOpenTrigger className="absolute top-3 left-3" />
       <div className="flex w-full max-w-2xl flex-col gap-6">
         <div className="text-center">
           <h1 className="text-2xl font-semibold tracking-tight">
