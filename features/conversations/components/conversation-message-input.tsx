@@ -109,17 +109,21 @@ export function ConversationMessageInput({
           className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-3 pl-1 text-base leading-5 outline-none placeholder:text-muted-foreground md:text-sm"
         />
 
-        <InputGroupAddon align="inline-start" className="gap-0 self-end">
-          <InputGroupButton size="icon-sm" aria-label="Attach file">
+        <InputGroupAddon align="inline-start" className="gap-0 self-end py-1.5">
+          <InputGroupButton
+            size="icon-lg"
+            aria-label="Attach file"
+            className="text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent"
+          >
             <Paperclip />
           </InputGroupButton>
           <Popover onOpenChange={handleEmojiOpenChange}>
             <PopoverTrigger
               render={
                 <InputGroupButton
-                  size="icon-sm"
+                  size="icon-lg"
                   aria-label="Insert emoji"
-                  className="cursor-pointer"
+                  className="cursor-pointer text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-foreground dark:hover:bg-transparent"
                 />
               }
             >
@@ -142,10 +146,10 @@ export function ConversationMessageInput({
           </Popover>
         </InputGroupAddon>
 
-        <InputGroupAddon align="inline-end" className="self-end">
+        <InputGroupAddon align="inline-end" className="self-end py-1.5">
           <InputGroupButton
             type="submit"
-            size="icon-sm"
+            size="icon-lg"
             variant="default"
             className="rounded-full"
             aria-label="Send message"

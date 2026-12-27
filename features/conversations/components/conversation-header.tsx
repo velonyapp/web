@@ -74,7 +74,7 @@ export function ConversationHeader({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-sm"
+                size="icon-lg"
                 aria-label="Conversation options"
                 onClick={(event) => event.stopPropagation()}
                 className="shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"

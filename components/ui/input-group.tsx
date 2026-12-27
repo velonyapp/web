@@ -74,6 +74,8 @@ const inputGroupButtonVariants = cva(
         sm: "gap-1",
         "icon-xs": "size-6 p-0 has-[>svg]:p-0",
         "icon-sm": "size-7 p-0 has-[>svg]:p-0",
+        "icon-lg":
+          "size-8 p-0 has-[>svg]:p-0 [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {

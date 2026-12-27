@@ -79,7 +79,7 @@ export function ConversationDetails({
       <SubSidebarHeader className="shrink-0 flex-row items-center gap-2 border-b p-4">
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-lg"
           className="cursor-pointer"
           onClick={onClose}
         >

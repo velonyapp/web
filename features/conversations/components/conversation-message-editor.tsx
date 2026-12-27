@@ -74,10 +74,10 @@ export function ConversationMessageEditor() {
           className="min-w-0 flex-1 resize-none scrollbar-none rounded-none border-0 bg-transparent py-3 pr-1 pl-3 text-base leading-5 outline-none placeholder:text-muted-foreground md:text-sm"
         />
 
-        <InputGroupAddon align="inline-end" className="gap-1 self-end">
+        <InputGroupAddon align="inline-end" className="gap-1 self-end py-1.5">
           <InputGroupButton
             type="button"
-            size="icon-sm"
+            size="icon-lg"
             variant="ghost"
             className="cursor-pointer rounded-full"
             aria-label="Cancel edit"
@@ -87,7 +87,7 @@ export function ConversationMessageEditor() {
           </InputGroupButton>
           <InputGroupButton
             type="submit"
-            size="icon-sm"
+            size="icon-lg"
             variant="ghost"
             className="cursor-pointer rounded-full"
             aria-label="Save edit"
