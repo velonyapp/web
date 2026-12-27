@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowUp, Paperclip } from "lucide-react"
-import { useRef, useState, type SubmitEvent } from "react"
+import { useEffect, useRef, useState, type SubmitEvent } from "react"
 import TextareaAutosize from "react-textarea-autosize"
 
 import {
@@ -11,11 +11,18 @@ import {
 } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
 import { useStartConversation } from "@/features/conversations/hooks/use-start-conversation"
+import { isCoarsePointer } from "@/lib/device"
 
 export function ConversationNew() {
   const [content, setContent] = useState("")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { mutate, isPending, error } = useStartConversation()
+
+  useEffect(() => {
+    if (!isCoarsePointer()) {
+      textareaRef.current?.focus()
+    }
+  }, [])
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,7 +49,7 @@ export function ConversationNew() {
               ref={textareaRef}
               data-slot="input-group-control"
               aria-label="Message"
-              autoFocus
+              enterKeyHint="enter"
               disabled={isPending}
               value={content}
               onChange={(event) => setContent(event.target.value)}
@@ -50,7 +57,8 @@ export function ConversationNew() {
                 if (
                   event.key === "Enter" &&
                   !event.shiftKey &&
-                  !event.nativeEvent.isComposing
+                  !event.nativeEvent.isComposing &&
+                  !isCoarsePointer()
                 ) {
                   event.preventDefault()
                   event.currentTarget.form?.requestSubmit()

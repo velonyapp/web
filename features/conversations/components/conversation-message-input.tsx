@@ -1,7 +1,13 @@
 "use client"
 
 import { ArrowUp, Paperclip } from "lucide-react"
-import { useRef, useState, type ComponentProps, type SubmitEvent } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type SubmitEvent,
+} from "react"
 import TextareaAutosize from "react-textarea-autosize"
 import {
   InputGroup,
@@ -9,6 +15,7 @@ import {
   InputGroupButton,
 } from "@/components/ui/input-group"
 import { useCreateMessage } from "@/features/conversations/hooks/use-create-message"
+import { isCoarsePointer } from "@/lib/device"
 
 type ConversationMessageInputProps = ComponentProps<"form"> & {
   conversationId: string
@@ -22,6 +29,12 @@ export function ConversationMessageInput({
   const [content, setContent] = useState("")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { mutate } = useCreateMessage(conversationId)
+
+  useEffect(() => {
+    if (!isCoarsePointer()) {
+      textareaRef.current?.focus()
+    }
+  }, [])
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     onSubmit?.(event)
@@ -45,14 +58,15 @@ export function ConversationMessageInput({
           ref={textareaRef}
           data-slot="input-group-control"
           aria-label="Message"
-          autoFocus
+          enterKeyHint="enter"
           value={content}
           onChange={(event) => setContent(event.target.value)}
           onKeyDown={(event) => {
             if (
               event.key === "Enter" &&
               !event.shiftKey &&
-              !event.nativeEvent.isComposing
+              !event.nativeEvent.isComposing &&
+              !isCoarsePointer()
             ) {
               event.preventDefault()
               event.currentTarget.form?.requestSubmit()
