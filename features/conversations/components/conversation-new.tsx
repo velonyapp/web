@@ -80,6 +80,7 @@ export function ConversationNew() {
             <TextareaAutosize
               ref={textareaRef}
               data-slot="input-group-control"
+              data-new-conversation-input=""
               aria-label="Message"
               enterKeyHint="enter"
               disabled={isPending}

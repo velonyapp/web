@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { AlertCircle, MessagesSquare, RotateCw } from "lucide-react"
+import { AlertCircle, MessagesSquare, RotateCw, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -13,19 +13,33 @@ import {
   ConversationSidebarMenuItem,
   ConversationSidebarMenuItemSkeleton,
 } from "@/features/conversations/components/conversation-sidebar-menu-item"
+import { NewConversationButton } from "@/features/conversations/components/new-conversation-button"
 import { useConversationLatestMessages } from "@/features/conversations/hooks/use-conversation-latest-messages"
 import { useSyncConversationLatestMessages } from "@/features/conversations/hooks/use-sync-conversation-latest-messages"
 import { useSyncUsers } from "@/features/conversations/hooks/use-sync-users"
 
 type ConversationSidebarMenuProps = React.ComponentProps<typeof SidebarMenu> & {
   viewportRef: React.RefObject<HTMLDivElement | null>
+  search?: string
+  onClearSearch?: () => void
 }
 
 export function ConversationSidebarMenu({
   viewportRef,
+  search = "",
+  onClearSearch,
   ...props
 }: ConversationSidebarMenuProps) {
   const { data: conversations } = useConversationList()
+
+  const normalizedSearch = search.trim().toLowerCase()
+  const filteredConversations = normalizedSearch
+    ? conversations.filter(
+        (conversation) =>
+          conversation.title.toLowerCase().includes(normalizedSearch) ||
+          conversation.description.toLowerCase().includes(normalizedSearch)
+      )
+    : conversations
 
   const conversationIds = conversations.map(({ id }) => id)
 
@@ -121,20 +135,54 @@ export function ConversationSidebarMenu({
             Start a conversation and it will show up here.
           </p>
         </div>
+        <NewConversationButton variant="empty" />
+      </div>
+    )
+  }
+
+  if (normalizedSearch && filteredConversations.length === 0) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
+        <div className="flex size-9 items-center justify-center rounded-full border bg-muted/40 text-muted-foreground">
+          <Search className="size-4" />
+        </div>
+        <div className="max-w-52 space-y-0.5">
+          <p className="text-xs font-medium text-foreground">
+            No conversations found
+          </p>
+          <p className="text-[0.6875rem] text-muted-foreground">
+            No conversations match &ldquo;{search.trim()}&rdquo;.
+          </p>
+        </div>
+        {onClearSearch && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-1 cursor-pointer"
+            onClick={onClearSearch}
+          >
+            Clear search
+          </Button>
+        )}
       </div>
     )
   }
 
   return (
     <SidebarMenu {...props}>
-      {conversations.map((conversation, index, conversations) => (
+      {filteredConversations.map((conversation, index, items) => (
         <ConversationSidebarMenuItem
           key={conversation.id}
-          ref={index === conversations.length - 1 ? observerRef : undefined}
+          ref={
+            !normalizedSearch && index === items.length - 1
+              ? observerRef
+              : undefined
+          }
           conversation={conversation}
         />
       ))}
-      {isFetchingNextPage && (
+      {!normalizedSearch && isFetchingNextPage && (
         <SidebarMenuItem className="flex justify-center p-4">
           <Spinner className="size-3 text-muted-foreground" />
         </SidebarMenuItem>
