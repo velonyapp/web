@@ -3,10 +3,12 @@
 import * as React from "react"
 import { AlertCircle, MessagesSquare, RotateCw, Search } from "lucide-react"
 
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar"
 import { useIntersection } from "@/hooks/use-intersection"
+import { useListReorderAnimation } from "@/hooks/use-list-reorder-animation"
 import { useConversationList } from "@/features/conversations/hooks/use-conversation-list"
 import { useSyncConversationList } from "@/features/conversations/hooks/use-sync-conversation-list"
 import {
@@ -28,6 +30,8 @@ export function ConversationSidebarMenu({
   viewportRef,
   search = "",
   onClearSearch,
+  className,
+  ref,
   ...props
 }: ConversationSidebarMenuProps) {
   const { data: conversations } = useConversationList()
@@ -63,6 +67,25 @@ export function ConversationSidebarMenu({
   useSyncUsers(userIds)
 
   const lastConversationId = conversations.at(-1)?.id
+  const filteredConversationIds = filteredConversations.map(({ id }) => id)
+
+  const listRef = useListReorderAnimation<HTMLUListElement>({
+    itemIds: filteredConversationIds,
+    viewportRef,
+    resetKey: normalizedSearch,
+  })
+
+  const setMenuRef = React.useCallback(
+    (node: HTMLUListElement | null) => {
+      listRef.current = node
+      if (typeof ref === "function") {
+        ref(node)
+      } else if (ref) {
+        ref.current = node
+      }
+    },
+    [listRef, ref]
+  )
 
   const observerRef = useIntersection<HTMLLIElement>({
     viewportRef,
@@ -170,7 +193,11 @@ export function ConversationSidebarMenu({
   }
 
   return (
-    <SidebarMenu {...props}>
+    <SidebarMenu
+      ref={setMenuRef}
+      className={cn("relative", className)}
+      {...props}
+    >
       {filteredConversations.map((conversation, index, items) => (
         <ConversationSidebarMenuItem
           key={conversation.id}

@@ -43,7 +43,8 @@ export function ConversationSidebarMenuItem({
 
   return (
     <SidebarMenuItem
-      className={cn("border-b last:border-b-0", className)}
+      data-flip-id={conversation.id}
+      className={cn("border-b bg-sidebar last:border-b-0", className)}
       {...props}
     >
       <Link

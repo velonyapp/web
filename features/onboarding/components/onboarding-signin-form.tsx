@@ -91,7 +91,6 @@ export function OnboardingSigninForm({
           <Input
             id="identifier"
             type="text"
-            placeholder="johndoe or john@example.com"
             autoComplete="username"
             aria-invalid={!!errors.identifier}
             aria-describedby={

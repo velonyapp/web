@@ -260,7 +260,6 @@ export function OnboardingEmailForm({
               <Input
                 id="onboarding-email"
                 type="email"
-                placeholder="you@example.com"
                 autoComplete="email"
                 autoFocus
                 disabled={isBusy}
