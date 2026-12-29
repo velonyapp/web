@@ -14,7 +14,7 @@ export function useSyncConversationLatestMessages(ids: string[]) {
 
   const conversationIds = [...new Set(ids)].sort()
 
-  const { data, ...query } = useQuery({
+  return useQuery({
     queryKey: ["conversations", "latest-messages", conversationIds],
     queryFn: async () => {
       const existingIds = new Set(
@@ -87,6 +87,4 @@ export function useSyncConversationLatestMessages(ids: string[]) {
       return null
     },
   })
-
-  return query
 }

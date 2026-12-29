@@ -10,7 +10,7 @@ export function useSyncModel(id: string) {
   const client = useDbClient()
   const collection = client.collection(modelsCollection)
 
-  const { data, ...query } = useQuery({
+  return useQuery({
     queryKey: ["models", id],
     queryFn: async () => {
       const existing = collection.get(id)
@@ -62,6 +62,4 @@ export function useSyncModel(id: string) {
       return null
     },
   })
-
-  return query
 }

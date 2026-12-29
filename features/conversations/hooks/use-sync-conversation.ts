@@ -10,7 +10,7 @@ export function useSyncConversation(id: string) {
   const client = useDbClient()
   const collection = client.collection(conversationsCollection)
 
-  const { data, ...query } = useQuery({
+  return useQuery({
     queryKey: ["conversations", id],
     queryFn: async () => {
       if (!collection.has(id)) {
@@ -53,6 +53,4 @@ export function useSyncConversation(id: string) {
       return null
     },
   })
-
-  return query
 }

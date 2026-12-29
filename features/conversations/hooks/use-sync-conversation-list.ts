@@ -10,7 +10,7 @@ export function useSyncConversationList() {
   const client = useDbClient()
   const collection = client.collection(conversationsCollection)
 
-  const { data, ...query } = useInfiniteQuery({
+  return useInfiniteQuery({
     queryKey: ["conversations", "list"],
     initialPageParam: "",
     queryFn: async ({ pageParam }) => {
@@ -29,6 +29,4 @@ export function useSyncConversationList() {
     },
     getNextPageParam: (lastPage) => lastPage.nextPageToken || undefined,
   })
-
-  return query
 }
