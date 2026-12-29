@@ -168,7 +168,13 @@ function ConversationMessageBody({
   const { message, isEditing } = useConversationMessageActions()
 
   if (isEditing) {
-    return <ConversationMessageEditor />
+    return (
+      <ConversationMessageEditor
+        isMe={isMe}
+        mergeWithPrevious={mergeWithPrevious}
+        mergeWithNext={mergeWithNext}
+      />
+    )
   }
 
   return (
