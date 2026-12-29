@@ -147,7 +147,7 @@ export function ConversationMessage({
         </div>
 
         {!mergeWithNext && (
-          <MessageFooter className="px-1">
+          <MessageFooter className="px-1 select-none">
             <time dateTime={message.createTime.toISOString()}>{timestamp}</time>
           </MessageFooter>
         )}
