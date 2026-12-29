@@ -47,7 +47,7 @@ export function ConversationHeader({
   return (
     <div
       className={cn(
-        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-2 text-sm leading-tight last:border-b-0",
+        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-2.5 text-sm leading-tight last:border-b-0",
         className
       )}
       {...props}
@@ -55,7 +55,7 @@ export function ConversationHeader({
       <SidebarOpenTrigger />
       <ConversationAvatar conversation={conversation} />
 
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <div className="flex w-full min-w-0 items-start gap-2">
           <p className="min-w-0 flex-1 truncate">{conversation.title}</p>
         </div>
@@ -136,7 +136,7 @@ export function ConversationHeaderSkeleton({
   return (
     <div
       className={cn(
-        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-2 text-sm leading-tight last:border-b-0",
+        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-2.5 text-sm leading-tight last:border-b-0",
         className
       )}
       {...props}
@@ -144,7 +144,7 @@ export function ConversationHeaderSkeleton({
       <SidebarOpenTrigger />
       <ConversationAvatarSkeleton />
 
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <div className="flex w-full min-w-0 items-start gap-2">
           <Skeleton className="h-4 w-3/5" />
         </div>
