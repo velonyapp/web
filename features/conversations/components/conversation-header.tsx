@@ -47,7 +47,7 @@ export function ConversationHeader({
   return (
     <div
       className={cn(
-        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-3.5 text-sm leading-tight last:border-b-0",
+        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-2 text-sm leading-tight last:border-b-0",
         className
       )}
       {...props}
@@ -136,7 +136,7 @@ export function ConversationHeaderSkeleton({
   return (
     <div
       className={cn(
-        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-3.5 text-sm leading-tight last:border-b-0",
+        "flex w-full max-w-full min-w-0 items-center gap-3 overflow-hidden border-b px-4 py-2 text-sm leading-tight last:border-b-0",
         className
       )}
       {...props}
