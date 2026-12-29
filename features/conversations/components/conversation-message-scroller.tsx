@@ -53,8 +53,13 @@ export function ConversationMessageScroller({
     .map(({ userId }) => userId)
     .filter((userId) => userId != null)
 
-  const { isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useSyncMessageList(conversationId)
+  const {
+    isFetched,
+    isFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSyncMessageList(conversationId)
   useSyncUsers(userIds)
 
   const firstMessageId = messages.at(0)?.id
@@ -85,10 +90,10 @@ export function ConversationMessageScroller({
 
           <MessageScrollerViewport
             ref={viewportRef}
-            preserveScrollOnPrepend
+            preserveScrollOnPrepend={isFetched}
             className="contain-none chat-scrollbar"
           >
-            <MessageScrollerContent className="gap-0.5 px-4 pt-3 pb-4">
+            <MessageScrollerContent className="justify-end gap-0.5 px-4 pt-3 pb-4">
               {messages.map((message, index, messages) => {
                 const mergeWithPrevious = shouldMerge(
                   message,
