@@ -12,6 +12,7 @@ import {
   MessageHeader,
 } from "@/components/ui/message"
 import { PopoverTrigger } from "@/components/ui/popover"
+import { TouchRipple } from "@/components/ui/touch-ripple"
 import { ConversationMessageActions } from "@/features/conversations/components/conversation-message-actions"
 import {
   ConversationMessageActionsProvider,
@@ -194,6 +195,7 @@ function ConversationMessageBody({
             )}
           >
             {message.content}
+            <TouchRipple />
           </BubbleContent>
         </Bubble>
       </ConversationMessageContextMenu>

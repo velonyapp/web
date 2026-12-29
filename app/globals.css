@@ -188,6 +188,15 @@
   }
 }
 
+@keyframes touch-ripple-expand {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 .chat-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklch, var(--foreground) 16%, transparent)
