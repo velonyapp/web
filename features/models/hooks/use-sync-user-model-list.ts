@@ -10,7 +10,7 @@ export function useSyncUserModelList() {
   const client = useDbClient()
   const collection = client.collection(userModelsCollection)
 
-  return useInfiniteQuery({
+  const { data, ...query } = useInfiniteQuery({
     queryKey: ["user-models", "list"],
     initialPageParam: "",
     queryFn: async ({ pageParam }) => {
@@ -29,4 +29,6 @@ export function useSyncUserModelList() {
     },
     getNextPageParam: (lastPage) => lastPage.nextPageToken || undefined,
   })
+
+  return query
 }

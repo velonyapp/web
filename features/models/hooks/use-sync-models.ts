@@ -12,7 +12,7 @@ export function useSyncModels(ids: string[]) {
 
   const modelIds = [...new Set(ids)].sort()
 
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: ["models", "sync", modelIds],
     queryFn: async () => {
       const missingIds = modelIds.filter((id) => !collection.has(id))
@@ -62,4 +62,6 @@ export function useSyncModels(ids: string[]) {
       return null
     },
   })
+
+  return query
 }

@@ -10,7 +10,7 @@ export function useSyncAgent(id: string) {
   const client = useDbClient()
   const collection = client.collection(agentsCollection)
 
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: ["agents", id],
     queryFn: async () => {
       const existing = collection.get(id)
@@ -62,4 +62,6 @@ export function useSyncAgent(id: string) {
       return null
     },
   })
+
+  return query
 }

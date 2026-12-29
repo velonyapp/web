@@ -10,7 +10,7 @@ export function useSyncUserAgentList() {
   const client = useDbClient()
   const collection = client.collection(userAgentsCollection)
 
-  return useInfiniteQuery({
+  const { data, ...query } = useInfiniteQuery({
     queryKey: ["user-agents", "list"],
     initialPageParam: "",
     queryFn: async ({ pageParam }) => {
@@ -29,4 +29,6 @@ export function useSyncUserAgentList() {
     },
     getNextPageParam: (lastPage) => lastPage.nextPageToken || undefined,
   })
+
+  return query
 }
