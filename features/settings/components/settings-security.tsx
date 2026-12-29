@@ -620,7 +620,7 @@ export function SettingsSecurity() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-6 cursor-pointer px-2 text-xs text-destructive hover:text-destructive"
+                    className="h-6 cursor-pointer px-2 text-xs hover:text-destructive"
                     onClick={() => setRevokeAllOpen(true)}
                   >
                     Revoke all

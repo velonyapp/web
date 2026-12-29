@@ -126,7 +126,7 @@ export function SettingsSidebar({
             <SidebarMenuItem>
               <SidebarMenuButton
                 type="button"
-                className="cursor-pointer text-destructive hover:text-destructive"
+                className="cursor-pointer hover:text-destructive focus-visible:text-destructive"
                 onClick={() => setSignOutOpen(true)}
               >
                 <LogOutIcon />
