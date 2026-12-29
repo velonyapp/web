@@ -11,6 +11,9 @@ export async function GET(req: NextRequest) {
   const pageToken = req.nextUrl.searchParams.get("pageToken")
   if (pageToken) params.set("page_token", pageToken)
 
+  const filter = req.nextUrl.searchParams.get("filter")
+  if (filter) params.set("filter", filter)
+
   const query = params.toString()
   const url = `${env.API_URL}/v1/users/me/models${query ? `?${query}` : ""}`
 

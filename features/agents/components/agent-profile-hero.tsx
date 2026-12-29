@@ -1,16 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check, Copy, Link2, MoreVertical, Trash2 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   AgentAvatar,
@@ -21,80 +12,13 @@ import type { Agent } from "@/types/agent"
 type AgentProfileHeroProps = {
   agent: Agent
   subtitle: string | null
-  isOwner: boolean
-  copied: boolean
-  isDuplicating: boolean
-  onCopyLink: () => void
-  onDuplicate: () => void
-  onRequestDelete: () => void
 }
 
-export function AgentProfileHero({
-  agent,
-  subtitle,
-  isOwner,
-  copied,
-  isDuplicating,
-  onCopyLink,
-  onDuplicate,
-  onRequestDelete,
-}: AgentProfileHeroProps) {
+export function AgentProfileHero({ agent, subtitle }: AgentProfileHeroProps) {
   const trimmedDescription = agent.description.trim()
 
   return (
-    <div className="relative flex flex-col items-center gap-3 text-center">
-      <div className="absolute top-0 right-0">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-lg"
-                aria-label="Agent options"
-                className="cursor-pointer text-muted-foreground hover:text-foreground"
-              />
-            }
-          >
-            <MoreVertical />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="bottom" className="w-auto">
-            <DropdownMenuItem
-              className="cursor-pointer whitespace-nowrap"
-              onClick={onCopyLink}
-            >
-              {copied ? <Check /> : <Link2 />}
-              {copied ? "Link copied" : "Copy link"}
-            </DropdownMenuItem>
-
-            {!isOwner && (
-              <DropdownMenuItem
-                className="cursor-pointer whitespace-nowrap"
-                disabled={isDuplicating}
-                onClick={onDuplicate}
-              >
-                <Copy />
-                Duplicate
-              </DropdownMenuItem>
-            )}
-
-            {isOwner && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  className="cursor-pointer whitespace-nowrap"
-                  onClick={onRequestDelete}
-                >
-                  <Trash2 />
-                  Delete
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
+    <div className="flex flex-col items-center gap-3 text-center">
       <AgentAvatar agent={agent} size="3xl" />
 
       <div className="w-full max-w-md space-y-1">

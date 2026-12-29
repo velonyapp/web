@@ -2,12 +2,14 @@ import * as z from "zod"
 
 import { apiFetch } from "@/lib/api/client"
 import { KratosError } from "@/lib/api/errors"
+import { agentName } from "@/lib/api/resource-names"
 import { UserAgentSchema, toUserAgent } from "@/services/schemas"
 import type { UserAgent } from "@/types/user-agent"
 
 type Options = {
   pageSize?: number
   pageToken?: string
+  agentId?: string
 }
 
 const ListUserAgentsResponseSchema = z.object({
@@ -25,6 +27,12 @@ export async function listUserAgents(options: Options = {}): Promise<{
   }
   if (options.pageToken) {
     params.set("pageToken", options.pageToken)
+  }
+  if (options.agentId) {
+    params.set(
+      "filter",
+      `agent = "${agentName.render({ agent: options.agentId })}"`
+    )
   }
 
   const query = params.toString()

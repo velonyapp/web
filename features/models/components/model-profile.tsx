@@ -3,11 +3,27 @@
 import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Eye, EyeOff, RotateCw } from "lucide-react"
+import {
+  Bookmark,
+  Check,
+  Eye,
+  EyeOff,
+  Link2,
+  MoreVertical,
+  RotateCw,
+  Trash2,
+} from "lucide-react"
+import { cn } from "cn"
 import { useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Field,
   FieldDescription,
@@ -30,8 +46,14 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import { useSidebar } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { SidebarOpenTrigger } from "@/features/app/sidebar-open-trigger"
 import { useSyncUsers } from "@/features/conversations/hooks/use-sync-users"
 import { useUser } from "@/features/conversations/hooks/use-user"
@@ -40,16 +62,20 @@ import {
   ModelProfileHero,
   ModelProfileHeroSkeleton,
 } from "@/features/models/components/model-profile-hero"
-import { useCreateModel } from "@/features/models/hooks/use-create-model"
+import { useCreateUserModel } from "@/features/models/hooks/use-create-user-model"
 import { useDeleteModel } from "@/features/models/hooks/use-delete-model"
+import { useDeleteUserModel } from "@/features/models/hooks/use-delete-user-model"
 import { useModel } from "@/features/models/hooks/use-model"
 import { useSyncModel } from "@/features/models/hooks/use-sync-model"
+import { useSyncUserModel } from "@/features/models/hooks/use-sync-user-model"
 import { useUpdateModel } from "@/features/models/hooks/use-update-model"
+import { useUserModel } from "@/features/models/hooks/use-user-model"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useMe } from "@/hooks/use-me"
 import { useRedirect } from "@/hooks/use-redirect"
 import { KratosError } from "@/lib/api/errors"
 import type { Model, ModelProvider } from "@/types/model"
+import type { UserModel } from "@/types/user-model"
 
 const MODEL_PROVIDER_OPTIONS: {
   value: ModelProvider
@@ -235,12 +261,15 @@ export function ModelProfile({ modelId }: ModelProfileProps) {
   const { data: model } = useModel(modelId)
   const syncQuery = useSyncModel(modelId)
 
+  const isNonOwnerReady =
+    model?.state === "ready" && Boolean(model.userId) && model.userId !== me.id
+
+  useSyncUserModel(modelId, isNonOwnerReady)
+  const { data: userModel } = useUserModel(modelId)
+
   const ownerIds = React.useMemo(
-    () =>
-      model?.state === "ready" && model.userId && model.userId !== me.id
-        ? [model.userId]
-        : [],
-    [model, me.id]
+    () => (isNonOwnerReady ? [model.userId] : []),
+    [isNonOwnerReady, model]
   )
   useSyncUsers(ownerIds)
   const { data: ownerUser } = useUser(ownerIds[0] ?? "")
@@ -253,10 +282,8 @@ export function ModelProfile({ modelId }: ModelProfileProps) {
 
   if (syncQuery.isError && (!model || model.state === "pending")) {
     return (
-      <div className="flex h-full flex-col">
-        <div className="sticky top-0 z-10 flex items-center bg-background/80 px-4 py-3 backdrop-blur-sm empty:hidden">
-          <SidebarOpenTrigger />
-        </div>
+      <div className="relative flex h-full flex-col">
+        <SidebarOpenTrigger className="absolute top-3 left-3 z-10" />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <p className="text-sm font-medium">Couldn&apos;t load model</p>
           <p className="max-w-sm text-xs text-muted-foreground">
@@ -296,6 +323,7 @@ export function ModelProfile({ modelId }: ModelProfileProps) {
     <ModelProfileReady
       key={`${model.id}:${model.updateTime.getTime()}`}
       model={model}
+      userModel={userModel}
       isOwner={isOwner}
       subtitle={subtitle}
     />
@@ -304,18 +332,22 @@ export function ModelProfile({ modelId }: ModelProfileProps) {
 
 function ModelProfileReady({
   model,
+  userModel,
   isOwner,
   subtitle,
 }: {
   model: Model
+  userModel: UserModel | undefined
   isOwner: boolean
   subtitle: string | null
 }) {
   const queryClient = useQueryClient()
+  const { isMobile } = useSidebar()
   const { copy, copied } = useCopyToClipboard()
   const updateModelMutation = useUpdateModel()
   const deleteModelMutation = useDeleteModel()
-  const createModelMutation = useCreateModel()
+  const createUserModelMutation = useCreateUserModel()
+  const deleteUserModelMutation = useDeleteUserModel()
 
   const [showApiKey, setShowApiKey] = React.useState(false)
   const [deleteOpen, setDeleteOpen] = React.useState(false)
@@ -442,22 +474,35 @@ function ModelProfileReady({
     void copy(`${window.location.origin}/m/${model.id}`)
   }
 
-  async function handleDuplicate() {
+  const saveState: "pending" | "saved" | "unsaved" =
+    !userModel || userModel.state === "pending"
+      ? "pending"
+      : userModel.state === "ready"
+        ? "saved"
+        : "unsaved"
+
+  const isSaved = saveState === "saved"
+  const isSaving =
+    createUserModelMutation.isPending || deleteUserModelMutation.isPending
+
+  async function handleToggleSave() {
+    if (isOwner || isSaving || saveState === "pending") return
+
     clearErrors("root")
     try {
-      const baseName = `${model.displayName} (Copy)`
-      const truncatedName = Array.from(baseName).slice(0, 100).join("")
-      await createModelMutation.mutateAsync({
-        displayName: truncatedName,
-        description: model.description,
-        provider: model.provider,
-        baseUrl: model.baseUrl,
-        baseModel: model.baseModel,
-      })
+      if (saveState === "saved" && userModel?.state === "ready") {
+        await deleteUserModelMutation.mutateAsync(userModel.id)
+      } else if (saveState === "unsaved") {
+        await createUserModelMutation.mutateAsync(model.id)
+      }
     } catch (error) {
       setError("root", {
         message:
-          error instanceof Error ? error.message : "Failed to duplicate model.",
+          error instanceof Error
+            ? error.message
+            : saveState === "saved"
+              ? "Failed to unsave model."
+              : "Failed to save model.",
       })
     }
   }
@@ -466,27 +511,103 @@ function ModelProfileReady({
     <form
       onSubmit={handleSubmit((values) => void onSubmit(values))}
       noValidate
-      className="flex h-full flex-col overflow-hidden"
+      className="relative flex h-full flex-col overflow-hidden"
     >
-      <div className="sticky top-0 z-10 flex items-center bg-background/80 px-4 py-3 backdrop-blur-sm empty:hidden">
-        <SidebarOpenTrigger />
-      </div>
+      <SidebarOpenTrigger className="absolute top-3 left-3 z-10" />
 
       <div className="flex-1 overflow-y-auto chat-scrollbar">
-        <div className="mx-auto w-full max-w-2xl space-y-6 px-6 pt-8 pb-10">
-          <ModelProfileHero
-            model={model}
-            subtitle={subtitle}
-            isOwner={isOwner}
-            copied={copied}
-            isDuplicating={createModelMutation.isPending}
-            onCopyLink={handleCopyLink}
-            onDuplicate={() => void handleDuplicate()}
-            onRequestDelete={() => {
-              deleteModelMutation.reset()
-              setDeleteOpen(true)
-            }}
-          />
+        <div className="mx-auto w-full max-w-2xl space-y-6 px-6 pt-6 pb-10">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-end gap-0.5">
+              {!isOwner &&
+                (saveState === "pending" ? (
+                  <Skeleton className="size-8 rounded-md" />
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-lg"
+                          aria-label={isSaved ? "Unsave model" : "Save model"}
+                          aria-pressed={isSaved}
+                          onClick={() => void handleToggleSave()}
+                          className={cn(
+                            "cursor-pointer",
+                            isSaved
+                              ? "text-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        />
+                      }
+                    >
+                      <Bookmark className={cn(isSaved && "fill-current")} />
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" align="end" hidden={isMobile}>
+                      {isSaved ? "Unsave" : "Save"}
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-lg"
+                      aria-label={copied ? "Link copied" : "Copy link"}
+                      onClick={handleCopyLink}
+                      className="cursor-pointer text-muted-foreground hover:text-foreground"
+                    />
+                  }
+                >
+                  {copied ? <Check /> : <Link2 />}
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="end" hidden={isMobile}>
+                  {copied ? "Link copied" : "Copy link"}
+                </TooltipContent>
+              </Tooltip>
+
+              {isOwner && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-lg"
+                        aria-label="Model options"
+                        className="cursor-pointer text-muted-foreground hover:text-foreground"
+                      />
+                    }
+                  >
+                    <MoreVertical />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    side="bottom"
+                    className="w-auto"
+                  >
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className="cursor-pointer whitespace-nowrap"
+                      onClick={() => {
+                        deleteModelMutation.reset()
+                        setDeleteOpen(true)
+                      }}
+                    >
+                      <Trash2 />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
+
+            <ModelProfileHero model={model} subtitle={subtitle} />
+          </div>
 
           <Separator />
 
@@ -834,13 +955,18 @@ function ModelProfileReady({
 
 function ModelProfileSkeleton() {
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="sticky top-0 z-10 flex items-center bg-background/80 px-4 py-3 backdrop-blur-sm empty:hidden">
-        <SidebarOpenTrigger />
-      </div>
+    <div className="relative flex h-full flex-col overflow-hidden">
+      <SidebarOpenTrigger className="absolute top-3 left-3 z-10" />
       <div className="flex-1 overflow-y-auto chat-scrollbar">
-        <div className="mx-auto w-full max-w-2xl space-y-6 px-6 pt-8 pb-10">
-          <ModelProfileHeroSkeleton />
+        <div className="mx-auto w-full max-w-2xl space-y-6 px-6 pt-6 pb-10">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-end gap-0.5">
+              <Skeleton className="size-8 rounded-md" />
+              <Skeleton className="size-8 rounded-md" />
+            </div>
+
+            <ModelProfileHeroSkeleton />
+          </div>
 
           <Separator />
 
