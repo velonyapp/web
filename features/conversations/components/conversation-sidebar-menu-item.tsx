@@ -8,6 +8,7 @@ import {
 } from "./conversation-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { TouchRipple } from "@/components/ui/touch-ripple"
 import type { Conversation } from "@/types/conversation"
 import { useConversationLatestMessage } from "@/features/conversations/hooks/use-conversation-latest-message"
 import { useUser } from "@/features/conversations/hooks/use-user"
@@ -61,7 +62,7 @@ export function ConversationSidebarMenuItem({
           }
         }}
         className={cn(
-          "flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+          "relative flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight transition-colors select-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground pointer-coarse:[-webkit-tap-highlight-color:transparent] pointer-coarse:[-webkit-touch-callout:none]",
           isActive && "bg-sidebar-accent text-sidebar-accent-foreground"
         )}
       >
@@ -94,6 +95,7 @@ export function ConversationSidebarMenuItem({
             </p>
           </div>
         </div>
+        <TouchRipple />
       </Link>
     </SidebarMenuItem>
   )

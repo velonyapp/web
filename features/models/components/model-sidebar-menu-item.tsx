@@ -7,6 +7,7 @@ import { cn } from "cn"
 
 import { SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
+import { TouchRipple } from "@/components/ui/touch-ripple"
 import {
   ModelAvatar,
   ModelAvatarSkeleton,
@@ -44,7 +45,7 @@ export function ModelSidebarMenuItem({
           }
         }}
         className={cn(
-          "flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+          "relative flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden p-4 text-sm leading-tight transition-colors select-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground pointer-coarse:[-webkit-tap-highlight-color:transparent] pointer-coarse:[-webkit-touch-callout:none]",
           isActive && "bg-sidebar-accent text-sidebar-accent-foreground"
         )}
       >
@@ -71,6 +72,7 @@ export function ModelSidebarMenuItem({
             </p>
           )}
         </div>
+        <TouchRipple />
       </Link>
     </SidebarMenuItem>
   )
