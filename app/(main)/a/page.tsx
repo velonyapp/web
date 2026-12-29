@@ -1,9 +1,5 @@
-import { SidebarOpenTrigger } from "@/features/app/sidebar-open-trigger"
+import { AgentEmpty } from "@/features/agents/components/agent-empty"
 
 export default function AgentsPage() {
-  return (
-    <div className="p-3 empty:hidden">
-      <SidebarOpenTrigger />
-    </div>
-  )
+  return <AgentEmpty />
 }

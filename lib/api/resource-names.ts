@@ -15,3 +15,11 @@ export const authenticationName = new PathTemplate(
   "users/{user}/authentication"
 )
 export const sessionName = new PathTemplate("users/{user}/sessions/{session}")
+export const modelName = new PathTemplate("models/{model}")
+export const agentName = new PathTemplate("agents/{agent}")
+export const userModelName = new PathTemplate(
+  "users/{user}/models/{user_model}"
+)
+export const userAgentName = new PathTemplate(
+  "users/{user}/agents/{user_agent}"
+)

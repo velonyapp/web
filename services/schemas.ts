@@ -1,5 +1,6 @@
 import * as z from "zod"
 
+import type { Agent } from "@/types/agent"
 import type { Authentication, OAuthProvider } from "@/types/authentication"
 import type { Conversation } from "@/types/conversation"
 import type {
@@ -8,15 +9,22 @@ import type {
 } from "@/types/conversation-invite"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { Message } from "@/types/message"
+import type { Model } from "@/types/model"
 import type { Session } from "@/types/session"
 import type { User } from "@/types/user"
+import type { UserAgent } from "@/types/user-agent"
+import type { UserModel } from "@/types/user-model"
 import {
+  agentName,
   authenticationName,
   conversationInviteName,
   conversationName,
   conversationUserName,
   messageName,
+  modelName,
   sessionName,
+  userAgentName,
+  userModelName,
   userName,
 } from "@/lib/api/resource-names"
 
@@ -209,5 +217,122 @@ export function toAuthentication(
     oauthProviders: authentication.oauthProviders
       .map((provider) => OAUTH_PROVIDER_MAP[provider])
       .filter((provider): provider is OAuthProvider => provider !== undefined),
+  }
+}
+
+export const ModelProviderSchema = z.enum([
+  "OPENAI_COMPATIBLE",
+  "OPENAI_RESPONSES",
+  "ANTHROPIC",
+  "GEMINI",
+])
+
+export const ModelSchema = z.object({
+  name: z.string(),
+  user: z.string(),
+  displayName: z.string(),
+  description: z.string().default(""),
+  provider: ModelProviderSchema,
+  baseUrl: z.string(),
+  baseModel: z.string(),
+  apiKeySet: z.boolean().default(false),
+  avatarUrl: z.string().optional(),
+  createTime: z.coerce.date(),
+  updateTime: z.coerce.date(),
+})
+
+export function toModel(model: z.output<typeof ModelSchema>): Model {
+  return {
+    id: modelName.match(model.name).model.toString(),
+    userId: userName.match(model.user).user.toString(),
+    state: "ready",
+    displayName: model.displayName,
+    description: model.description,
+    provider: model.provider,
+    baseUrl: model.baseUrl,
+    baseModel: model.baseModel,
+    apiKeySet: model.apiKeySet,
+    avatarUrl: model.avatarUrl ?? null,
+    createTime: model.createTime,
+    updateTime: model.updateTime,
+  }
+}
+
+export const UserModelSchema = z.object({
+  name: z.string(),
+  model: z.string(),
+  createTime: z.coerce.date(),
+  updateTime: z.coerce.date(),
+})
+
+export function toUserModel(
+  userModel: z.output<typeof UserModelSchema>
+): UserModel {
+  const matched = userModelName.match(userModel.name)
+
+  return {
+    id: matched.user_model.toString(),
+    userId: matched.user.toString(),
+    modelId: modelName.match(userModel.model).model.toString(),
+    state: "ready",
+    createTime: userModel.createTime,
+    updateTime: userModel.updateTime,
+  }
+}
+
+export const AgentPromptVisibilitySchema = z.enum(["PRIVATE", "PUBLIC"])
+
+export const AgentSchema = z.object({
+  name: z.string(),
+  user: z.string(),
+  alias: z.string(),
+  description: z.string().default(""),
+  internalSystemPrompt: z.string().optional(),
+  internalSystemPromptVisibility:
+    AgentPromptVisibilitySchema.default("PRIVATE"),
+  externalSystemPrompt: z.string().optional(),
+  externalSystemPromptVisibility:
+    AgentPromptVisibilitySchema.default("PRIVATE"),
+  avatarUrl: z.string().optional(),
+  createTime: z.coerce.date(),
+  updateTime: z.coerce.date(),
+})
+
+export function toAgent(agent: z.output<typeof AgentSchema>): Agent {
+  return {
+    id: agentName.match(agent.name).agent.toString(),
+    userId: userName.match(agent.user).user.toString(),
+    state: "ready",
+    alias: agent.alias,
+    description: agent.description,
+    internalSystemPrompt: agent.internalSystemPrompt ?? null,
+    internalSystemPromptVisibility: agent.internalSystemPromptVisibility,
+    externalSystemPrompt: agent.externalSystemPrompt ?? null,
+    externalSystemPromptVisibility: agent.externalSystemPromptVisibility,
+    avatarUrl: agent.avatarUrl ?? null,
+    createTime: agent.createTime,
+    updateTime: agent.updateTime,
+  }
+}
+
+export const UserAgentSchema = z.object({
+  name: z.string(),
+  agent: z.string(),
+  createTime: z.coerce.date(),
+  updateTime: z.coerce.date(),
+})
+
+export function toUserAgent(
+  userAgent: z.output<typeof UserAgentSchema>
+): UserAgent {
+  const matched = userAgentName.match(userAgent.name)
+
+  return {
+    id: matched.user_agent.toString(),
+    userId: matched.user.toString(),
+    agentId: agentName.match(userAgent.agent).agent.toString(),
+    state: "ready",
+    createTime: userAgent.createTime,
+    updateTime: userAgent.updateTime,
   }
 }

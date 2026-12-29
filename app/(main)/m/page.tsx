@@ -1,9 +1,5 @@
-import { SidebarOpenTrigger } from "@/features/app/sidebar-open-trigger"
+import { ModelEmpty } from "@/features/models/components/model-empty"
 
 export default function ModelsPage() {
-  return (
-    <div className="p-3 empty:hidden">
-      <SidebarOpenTrigger />
-    </div>
-  )
+  return <ModelEmpty />
 }
