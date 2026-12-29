@@ -131,7 +131,7 @@ export function SettingsAppearance() {
     isHydrated &&
     (theme === "light" || theme === "dark" || theme === "system")
       ? theme
-      : "system"
+      : "dark"
 
   return (
     <div className="space-y-6">
