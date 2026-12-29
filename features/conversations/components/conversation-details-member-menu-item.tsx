@@ -10,6 +10,7 @@ import {
   SubSidebarMenuButton,
   SubSidebarMenuItem,
 } from "@/components/ui/sub-sidebar"
+import { TouchRipple } from "@/components/ui/touch-ripple"
 import { ConversationMemberActions } from "@/features/conversations/components/conversation-member-actions"
 import {
   ConversationMemberActionsProvider,
@@ -79,7 +80,7 @@ function ConversationDetailsMemberRow() {
         <ConversationUserPopover>
           <PopoverTrigger
             render={
-              <SubSidebarMenuButton className="h-auto cursor-pointer gap-3 py-3 group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:bg-sidebar-accent group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:text-sidebar-accent-foreground group-hover/sub-sidebar-menu-item:bg-sidebar-accent group-hover/sub-sidebar-menu-item:text-sidebar-accent-foreground" />
+              <SubSidebarMenuButton className="relative h-auto cursor-pointer gap-3 py-3 select-none pointer-coarse:[-webkit-tap-highlight-color:transparent] pointer-coarse:[-webkit-touch-callout:none] group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:bg-sidebar-accent group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:text-sidebar-accent-foreground group-hover/sub-sidebar-menu-item:bg-sidebar-accent group-hover/sub-sidebar-menu-item:text-sidebar-accent-foreground" />
             }
           >
             <ConversationUserAvatar user={user} size="md" />
@@ -112,6 +113,8 @@ function ConversationDetailsMemberRow() {
                 {user.email ?? "No email"}
               </span>
             </span>
+
+            <TouchRipple />
           </PopoverTrigger>
           <ConversationUserPopoverContent
             user={user}

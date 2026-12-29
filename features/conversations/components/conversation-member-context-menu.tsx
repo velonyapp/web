@@ -11,6 +11,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
 import { useConversationMemberActions } from "@/features/conversations/components/conversation-member-actions-provider"
+import { isCoarsePointer } from "@/lib/device"
 
 type ConversationMemberContextMenuProps = {
   children: React.ReactElement
@@ -36,8 +37,17 @@ export function ConversationMemberContextMenu({
   }
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger render={children} />
+    <ContextMenu
+      onOpenChange={(open) => {
+        if (open && isCoarsePointer()) {
+          navigator.vibrate?.(10)
+        }
+      }}
+    >
+      <ContextMenuTrigger
+        render={children}
+        className="pointer-coarse:[-webkit-tap-highlight-color:transparent] pointer-coarse:[-webkit-touch-callout:none]"
+      />
       <ContextMenuContent>
         {canElect && (
           <ContextMenuItem onClick={requestElect}>
