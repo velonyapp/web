@@ -2,14 +2,12 @@ import * as z from "zod"
 
 import { apiFetch } from "@/lib/api/client"
 import { KratosError } from "@/lib/api/errors"
-import { modelName } from "@/lib/api/resource-names"
 import { UserModelSchema, toUserModel } from "@/services/schemas"
 import type { UserModel } from "@/types/user-model"
 
 type Options = {
   pageSize?: number
   pageToken?: string
-  modelId?: string
 }
 
 const ListUserModelsResponseSchema = z.object({
@@ -27,12 +25,6 @@ export async function listUserModels(options: Options = {}): Promise<{
   }
   if (options.pageToken) {
     params.set("pageToken", options.pageToken)
-  }
-  if (options.modelId) {
-    params.set(
-      "filter",
-      `model = "${modelName.render({ model: options.modelId })}"`
-    )
   }
 
   const query = params.toString()

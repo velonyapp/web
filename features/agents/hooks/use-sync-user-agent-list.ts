@@ -19,10 +19,15 @@ export function useSyncUserAgentList() {
       })
 
       collection.utils.applyPatches(
-        page.userAgents.map((value) => ({
-          type: "update",
-          value,
-        }))
+        page.userAgents.flatMap((value) => {
+          const placeholderKey = `agent-${value.agentId}`
+          return [
+            ...(collection.has(placeholderKey)
+              ? [{ type: "delete" as const, key: placeholderKey }]
+              : []),
+            { type: "update" as const, value },
+          ]
+        })
       )
 
       return { nextPageToken: page.nextPageToken }

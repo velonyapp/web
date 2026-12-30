@@ -7,6 +7,7 @@ import type {
   ConversationInvite,
   ConversationPreview,
 } from "@/types/conversation-invite"
+import type { ConversationAgent } from "@/types/conversation-agent"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { Message } from "@/types/message"
 import type { Model } from "@/types/model"
@@ -17,6 +18,7 @@ import type { UserModel } from "@/types/user-model"
 import {
   agentName,
   authenticationName,
+  conversationAgentName,
   conversationInviteName,
   conversationName,
   conversationUserName,
@@ -43,6 +45,12 @@ export const ConversationUserSchema = z.object({
   role: z.enum(["OWNER", "ADMIN", "MEMBER"]),
   createTime: z.coerce.date(),
   updateTime: z.coerce.date(),
+})
+
+export const ConversationAgentSchema = z.object({
+  name: z.string(),
+  agent: z.string(),
+  createTime: z.coerce.date(),
 })
 
 export const ConversationInviteSchema = z.object({
@@ -103,6 +111,20 @@ export function toConversationUser(
     state: "ready",
     createTime: conversationUser.createTime,
     updateTime: conversationUser.updateTime,
+  }
+}
+
+export function toConversationAgent(
+  conversationAgent: z.output<typeof ConversationAgentSchema>
+): ConversationAgent {
+  const name = conversationAgentName.match(conversationAgent.name)
+
+  return {
+    id: name.conversation_agent.toString(),
+    conversationId: name.conversation.toString(),
+    agentId: agentName.match(conversationAgent.agent).agent.toString(),
+    state: "ready",
+    createTime: conversationAgent.createTime,
   }
 }
 

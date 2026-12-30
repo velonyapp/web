@@ -5,19 +5,19 @@ import { useQuery } from "@tanstack/react-query"
 
 import { userModelsCollection } from "@/collections/user-models"
 import { useMe } from "@/hooks/use-me"
-import { listUserModels } from "@/services/list-user-models"
+import { lookupUserModels } from "@/services/lookup-user-models"
 
 export function useSyncUserModel(modelId: string, enabled = true) {
   const { data: me } = useMe()
   const client = useDbClient()
   const collection = client.collection(userModelsCollection)
 
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: ["user-models", "model", modelId],
     enabled: enabled && Boolean(modelId),
     queryFn: async () => {
       const exists = Array.from(collection.values()).some(
-        (um) => um.modelId === modelId && um.state === "ready"
+        (um) => um.modelId === modelId
       )
 
       if (!exists) {
@@ -38,24 +38,20 @@ export function useSyncUserModel(modelId: string, enabled = true) {
         ])
 
         try {
-          const { userModels } = await listUserModels({
-            modelId,
-            pageSize: 1,
-          })
+          const userModels = await lookupUserModels([modelId])
+          const userModel = userModels.get(modelId)
 
-          const userModel = userModels[0]
           if (userModel) {
             collection.utils.applyPatches([
-              {
-                type: "delete",
-                key: placeholderKey,
-              },
+              ...(collection.has(placeholderKey)
+                ? [{ type: "delete" as const, key: placeholderKey }]
+                : []),
               {
                 type: "update",
                 value: userModel,
               },
             ])
-          } else {
+          } else if (collection.has(placeholderKey)) {
             collection.utils.applyPatches([
               {
                 type: "update",
@@ -71,12 +67,14 @@ export function useSyncUserModel(modelId: string, enabled = true) {
             ])
           }
         } catch (error) {
-          collection.utils.applyPatches([
-            {
-              type: "delete",
-              key: placeholderKey,
-            },
-          ])
+          if (collection.has(placeholderKey)) {
+            collection.utils.applyPatches([
+              {
+                type: "delete",
+                key: placeholderKey,
+              },
+            ])
+          }
 
           throw error
         }
@@ -85,4 +83,6 @@ export function useSyncUserModel(modelId: string, enabled = true) {
       return null
     },
   })
+
+  return query
 }

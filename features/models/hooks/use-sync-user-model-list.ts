@@ -19,10 +19,15 @@ export function useSyncUserModelList() {
       })
 
       collection.utils.applyPatches(
-        page.userModels.map((value) => ({
-          type: "update",
-          value,
-        }))
+        page.userModels.flatMap((value) => {
+          const placeholderKey = `model-${value.modelId}`
+          return [
+            ...(collection.has(placeholderKey)
+              ? [{ type: "delete" as const, key: placeholderKey }]
+              : []),
+            { type: "update" as const, value },
+          ]
+        })
       )
 
       return { nextPageToken: page.nextPageToken }

@@ -7,6 +7,9 @@ export const conversationInviteName = new PathTemplate(
 export const conversationUserName = new PathTemplate(
   "conversations/{conversation}/users/{conversation_user}"
 )
+export const conversationAgentName = new PathTemplate(
+  "conversations/{conversation}/agents/{conversation_agent}"
+)
 export const messageName = new PathTemplate(
   "conversations/{conversation}/messages/{message}"
 )

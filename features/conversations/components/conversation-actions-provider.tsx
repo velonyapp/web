@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
+import { ConversationAddAgentDialog } from "@/features/conversations/components/conversation-add-agent-dialog"
 import { ConversationInvitesDialog } from "@/features/conversations/components/conversation-invites-dialog"
 import { useConversation } from "@/features/conversations/hooks/use-conversation"
 import { useConversationMe } from "@/features/conversations/hooks/use-conversation-me"
@@ -22,14 +23,22 @@ import { useElectConversationUser } from "@/features/conversations/hooks/use-ele
 import { useKickConversationUser } from "@/features/conversations/hooks/use-kick-conversation-user"
 import { useLeaveConversation } from "@/features/conversations/hooks/use-leave-conversation"
 import { usePromoteConversationUser } from "@/features/conversations/hooks/use-promote-conversation-user"
+import { useRemoveConversationAgent } from "@/features/conversations/hooks/use-remove-conversation-agent"
 import { useUpdateConversation } from "@/features/conversations/hooks/use-update-conversation"
+import type { Agent } from "@/types/agent"
 import type { Conversation } from "@/types/conversation"
+import type { ConversationAgent } from "@/types/conversation-agent"
 import type { ConversationUser } from "@/types/conversation-user"
 import type { User } from "@/types/user"
 
 type MemberActionTarget = {
   conversationUser: ConversationUser
   user: User
+}
+
+type AgentActionTarget = {
+  conversationAgent: ConversationAgent
+  agent: Agent
 }
 
 type ConversationActionsContextValue = {
@@ -39,6 +48,7 @@ type ConversationActionsContextValue = {
   canAct: boolean
   canUpdate: boolean
   canManageInvites: boolean
+  canManageAgents: boolean
   canLeave: boolean
   canDelete: boolean
   requestLeave: () => void
@@ -55,6 +65,14 @@ type ConversationActionsContextValue = {
   openInvites: () => void
   closeInvites: () => void
   setInvitesOpen: (open: boolean) => void
+  addAgentOpen: boolean
+  openAddAgent: () => void
+  closeAddAgent: () => void
+  setAddAgentOpen: (open: boolean) => void
+  requestRemoveAgent: (
+    conversationAgent: ConversationAgent,
+    agent: Agent
+  ) => void
   canManageMember: (member: ConversationUser) => boolean
   canElectMember: (member: ConversationUser) => boolean
   requestElectMember: (member: ConversationUser, user: User) => void
@@ -78,6 +96,11 @@ export function ConversationActionsProvider({
   const [isEditingTitle, setIsEditingTitle] = React.useState(false)
   const [isEditingDescription, setIsEditingDescription] = React.useState(false)
   const [invitesOpen, setInvitesOpen] = React.useState(false)
+  const [addAgentOpen, setAddAgentOpen] = React.useState(false)
+  const [removeAgentDialogOpen, setRemoveAgentDialogOpen] =
+    React.useState(false)
+  const [removeAgentTarget, setRemoveAgentTarget] =
+    React.useState<AgentActionTarget | null>(null)
   const [promoteDialogOpen, setPromoteDialogOpen] = React.useState(false)
   const [promoteTarget, setPromoteTarget] =
     React.useState<MemberActionTarget | null>(null)
@@ -103,6 +126,7 @@ export function ConversationActionsProvider({
   const { mutate: promoteConversationUser } = usePromoteConversationUser()
   const { mutate: demoteConversationUser } = useDemoteConversationUser()
   const { mutate: kickConversationUser } = useKickConversationUser()
+  const { mutate: removeConversationAgent } = useRemoveConversationAgent()
 
   const canAct = conversation?.state === "ready"
   const isOwner =
@@ -113,6 +137,7 @@ export function ConversationActionsProvider({
 
   const canUpdate = canAct && isAdminOrOwner
   const canManageInvites = canAct && isAdminOrOwner
+  const canManageAgents = canAct && isAdminOrOwner
   const canLeave =
     canAct && conversationMe?.state === "ready" && conversationMe.role !== "owner"
   const canDelete = canAct && isOwner
@@ -146,6 +171,7 @@ export function ConversationActionsProvider({
       canAct,
       canUpdate,
       canManageInvites,
+      canManageAgents,
       canLeave,
       canDelete,
       requestLeave: () => {
@@ -203,6 +229,29 @@ export function ConversationActionsProvider({
           setInvitesOpen(true)
         }
       },
+      addAgentOpen: canManageAgents && addAgentOpen,
+      openAddAgent: () => {
+        if (canManageAgents) setAddAgentOpen(true)
+      },
+      closeAddAgent: () => {
+        setAddAgentOpen(false)
+      },
+      setAddAgentOpen: (open: boolean) => {
+        if (!open) {
+          setAddAgentOpen(false)
+        } else if (canManageAgents) {
+          setAddAgentOpen(true)
+        }
+      },
+      requestRemoveAgent: (
+        conversationAgent: ConversationAgent,
+        agent: Agent
+      ) => {
+        if (canManageAgents) {
+          setRemoveAgentTarget({ conversationAgent, agent })
+          setRemoveAgentDialogOpen(true)
+        }
+      },
       canManageMember,
       canElectMember,
       requestElectMember: (member: ConversationUser, user: User) => {
@@ -237,11 +286,13 @@ export function ConversationActionsProvider({
       canAct,
       canUpdate,
       canManageInvites,
+      canManageAgents,
       canLeave,
       canDelete,
       isEditingTitle,
       isEditingDescription,
       invitesOpen,
+      addAgentOpen,
       canManageMember,
       canElectMember,
       updateConversation,
@@ -283,6 +334,14 @@ export function ConversationActionsProvider({
     kickConversationUser(target)
   }
 
+  function handleConfirmRemoveAgent() {
+    if (!removeAgentTarget) return
+    const target = removeAgentTarget.conversationAgent
+    setRemoveAgentDialogOpen(false)
+    if (!canManageAgents) return
+    removeConversationAgent(target)
+  }
+
   function handleConfirmLeave() {
     setLeaveDialogOpen(false)
     if (!canLeave) return
@@ -308,6 +367,43 @@ export function ConversationActionsProvider({
           onOpenChange={setInvitesOpen}
         />
       )}
+
+      {canManageAgents && (
+        <ConversationAddAgentDialog
+          conversationId={conversationId}
+          open={addAgentOpen}
+          onOpenChange={setAddAgentOpen}
+        />
+      )}
+
+      <AlertDialog
+        open={removeAgentDialogOpen}
+        onOpenChange={setRemoveAgentDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Remove {removeAgentTarget?.agent.alias}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This agent will be removed from the conversation. You can add it
+              again at any time.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              className="cursor-pointer"
+              onClick={handleConfirmRemoveAgent}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog
         open={promoteDialogOpen}

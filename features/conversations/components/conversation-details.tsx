@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { Link2, LogOut, MoreHorizontal, Trash2, XIcon } from "lucide-react"
+import { Link2, LogOut, MoreHorizontal, Plus, Trash2, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,9 +19,9 @@ import {
   SubSidebarContent,
   SubSidebarGroup,
   SubSidebarGroupContent,
-  SubSidebarGroupLabel,
 } from "@/components/ui/sub-sidebar"
 import { useConversationActions } from "@/features/conversations/components/conversation-actions-provider"
+import { ConversationDetailsAgentMenu } from "@/features/conversations/components/conversation-details-agent-menu"
 import {
   ConversationDetailsProfile,
   ConversationDetailsProfileSkeleton,
@@ -28,6 +29,8 @@ import {
 import { ConversationDetailsMemberMenu } from "@/features/conversations/components/conversation-details-member-menu"
 import { useSyncConversation } from "@/features/conversations/hooks/use-sync-conversation"
 import { cn } from "cn"
+
+type MembersTab = "users" | "agents"
 
 type ConversationDetailsProps = Omit<
   React.ComponentProps<typeof SubSidebar>,
@@ -45,13 +48,16 @@ export function ConversationDetails({
   ...props
 }: ConversationDetailsProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
+  const [membersTab, setMembersTab] = React.useState<MembersTab>("users")
   const {
     conversation,
     conversationMe,
     canManageInvites,
+    canManageAgents,
     canLeave,
     canDelete,
     openInvites,
+    openAddAgent,
     requestLeave,
     requestDelete,
   } = useConversationActions()
@@ -170,16 +176,57 @@ export function ConversationDetails({
         </SubSidebarGroup>
 
         <SubSidebarGroup className="border-t px-4 pt-0 pb-3">
-          <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 bg-sidebar px-4 py-2">
-            <SubSidebarGroupLabel render={<h3 />}>Members</SubSidebarGroupLabel>
-          </div>
-          <SubSidebarGroupContent>
-            <ConversationDetailsMemberMenu
-              key={conversationId}
-              conversationId={conversationId}
-              viewportRef={viewportRef}
-            />
-          </SubSidebarGroupContent>
+          <Tabs
+            value={membersTab}
+            onValueChange={(nextValue) =>
+              setMembersTab(nextValue as MembersTab)
+            }
+            className="gap-0"
+          >
+            <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 bg-sidebar px-4 py-2.5">
+              <TabsList className="inline-flex h-auto! w-fit rounded-md border border-border bg-background p-0.5 text-xs">
+                <TabsTrigger
+                  value="users"
+                  className="h-auto cursor-pointer rounded border-0 bg-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground data-active:bg-secondary! data-active:text-foreground dark:data-active:border-transparent! dark:data-active:bg-secondary!"
+                >
+                  Users
+                </TabsTrigger>
+                <TabsTrigger
+                  value="agents"
+                  className="h-auto cursor-pointer rounded border-0 bg-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground data-active:bg-secondary! data-active:text-foreground dark:data-active:border-transparent! dark:data-active:bg-secondary!"
+                >
+                  Agents
+                </TabsTrigger>
+              </TabsList>
+
+              {membersTab === "agents" && canManageAgents && (
+                <button
+                  type="button"
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                  onClick={openAddAgent}
+                >
+                  <Plus className="size-3" />
+                  Add
+                </button>
+              )}
+            </div>
+
+            <SubSidebarGroupContent>
+              {membersTab === "users" ? (
+                <ConversationDetailsMemberMenu
+                  key={`${conversationId}:users`}
+                  conversationId={conversationId}
+                  viewportRef={viewportRef}
+                />
+              ) : (
+                <ConversationDetailsAgentMenu
+                  key={`${conversationId}:agents`}
+                  conversationId={conversationId}
+                  viewportRef={viewportRef}
+                />
+              )}
+            </SubSidebarGroupContent>
+          </Tabs>
         </SubSidebarGroup>
       </SubSidebarContent>
     </SubSidebar>
