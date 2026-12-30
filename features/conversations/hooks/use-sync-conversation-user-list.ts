@@ -4,6 +4,7 @@ import { useDbClient } from "@tanstack/react-db"
 import { useInfiniteQuery } from "@tanstack/react-query"
 
 import { conversationUsersCollection } from "@/collections/conversation-users"
+import { conversationUserPlaceholderKey } from "@/features/conversations/hooks/use-sync-conversation-users"
 import { listConversationUsers } from "@/services/list-conversation-users"
 
 export function useSyncConversationUserList(conversationId: string) {
@@ -19,10 +20,18 @@ export function useSyncConversationUserList(conversationId: string) {
       })
 
       collection.utils.applyPatches(
-        page.conversationUsers.map((value) => ({
-          type: "update",
-          value,
-        }))
+        page.conversationUsers.flatMap((value) => {
+          const placeholderKey = conversationUserPlaceholderKey(
+            value.conversationId,
+            value.userId
+          )
+          return [
+            ...(collection.has(placeholderKey)
+              ? [{ type: "delete" as const, key: placeholderKey }]
+              : []),
+            { type: "update" as const, value },
+          ]
+        })
       )
 
       return { nextPageToken: page.nextPageToken }

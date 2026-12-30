@@ -3,7 +3,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { Badge } from "@/components/ui/badge"
 import { PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -17,6 +16,7 @@ import {
   useConversationMemberActions,
 } from "@/features/conversations/components/conversation-member-actions-provider"
 import { ConversationMemberContextMenu } from "@/features/conversations/components/conversation-member-context-menu"
+import { ConversationMemberRoleBadge } from "@/features/conversations/components/conversation-member-role-badge"
 import {
   ConversationUserAvatar,
   ConversationUserAvatarPending,
@@ -27,13 +27,6 @@ import {
 } from "@/features/conversations/components/conversation-user-popover"
 import { useUser } from "@/features/conversations/hooks/use-user"
 import type { ConversationUser } from "@/types/conversation-user"
-
-const ROLE_BADGE_CLASSES = {
-  owner:
-    "border-sky-500/25 bg-sky-500/10 text-sky-800 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300",
-  admin:
-    "border-slate-500/20 bg-slate-500/10 text-slate-600 dark:border-slate-400/20 dark:bg-slate-500/15 dark:text-slate-300",
-} satisfies Record<Exclude<ConversationUser["role"], "member">, string>
 
 type ConversationDetailsMemberMenuItemProps = React.ComponentProps<
   typeof SubSidebarMenuItem
@@ -96,17 +89,7 @@ function ConversationDetailsMemberRow() {
                   )}
                 </span>
 
-                {conversationUser.role !== "member" && (
-                  <Badge
-                    variant="secondary"
-                    className={cn(
-                      "w-16 justify-center rounded-sm text-center capitalize",
-                      ROLE_BADGE_CLASSES[conversationUser.role]
-                    )}
-                  >
-                    {conversationUser.role}
-                  </Badge>
-                )}
+                <ConversationMemberRoleBadge role={conversationUser.role} />
               </span>
 
               <span className="block truncate text-xs text-muted-foreground">

@@ -20,7 +20,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useConversationMemberActions } from "@/features/conversations/components/conversation-member-actions-provider"
 
-export function ConversationMemberActions() {
+export function ConversationMemberActions({
+  inline = false,
+}: {
+  inline?: boolean
+}) {
   const [menuOpen, setMenuOpen] = React.useState(false)
   const {
     user,
@@ -41,14 +45,18 @@ export function ConversationMemberActions() {
 
   return (
     <div
-      className={cn(
-        "absolute right-2 bottom-2.5 flex items-center bg-linear-to-r from-transparent via-sidebar-accent via-35% to-sidebar-accent pl-5 transition-opacity duration-150",
-        menuOpen
-          ? "opacity-100"
-          : "pointer-events-none opacity-0 group-has-[:focus-visible]/sub-sidebar-menu-item:pointer-events-auto group-has-[:focus-visible]/sub-sidebar-menu-item:opacity-100 group-hover/sub-sidebar-menu-item:pointer-events-auto group-hover/sub-sidebar-menu-item:opacity-100"
-      )}
+      className={
+        inline
+          ? "shrink-0"
+          : cn(
+              "absolute right-2 bottom-2.5 flex items-center bg-linear-to-r from-transparent via-sidebar-accent via-35% to-sidebar-accent pl-5 transition-opacity duration-150",
+              menuOpen
+                ? "opacity-100"
+                : "pointer-events-none opacity-0 group-hover/sub-sidebar-menu-item:pointer-events-auto group-hover/sub-sidebar-menu-item:opacity-100 group-has-[:focus-visible]/sub-sidebar-menu-item:pointer-events-auto group-has-[:focus-visible]/sub-sidebar-menu-item:opacity-100"
+            )
+      }
     >
-      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={!inline}>
         <DropdownMenuTrigger
           render={
             <Button

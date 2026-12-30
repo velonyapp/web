@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/message-scroller"
 import { useIntersection } from "@/hooks/use-intersection"
 import { useMessageList } from "@/features/conversations/hooks/use-message-list"
+import { useSyncConversationUsers } from "@/features/conversations/hooks/use-sync-conversation-users"
 import { useSyncMessageList } from "@/features/conversations/hooks/use-sync-message-list"
 import { useSyncUsers } from "@/features/conversations/hooks/use-sync-users"
 import { ConversationMessage } from "@/features/conversations/components/conversation-message"
@@ -61,6 +62,7 @@ export function ConversationMessageScroller({
     isFetchingNextPage,
   } = useSyncMessageList(conversationId)
   useSyncUsers(userIds)
+  useSyncConversationUsers(conversationId, userIds)
 
   const firstMessageId = messages.at(0)?.id
 
