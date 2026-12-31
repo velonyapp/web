@@ -134,7 +134,7 @@ export function ConversationNew() {
                   className="w-fit gap-0 p-0"
                 >
                   <EmojiPicker
-                    className="h-80"
+                    className="h-70"
                     onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
                   >
                     <EmojiPickerSearch />

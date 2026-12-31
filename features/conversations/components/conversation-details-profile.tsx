@@ -231,7 +231,7 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
           </PopoverTrigger>
           <PopoverContent side="bottom" align="end" className="w-fit gap-0 p-0">
             <EmojiPicker
-              className="h-80"
+              className="h-70"
               onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
             >
               <EmojiPickerSearch />
@@ -375,7 +375,7 @@ function ConversationDescriptionEditor({
           </PopoverTrigger>
           <PopoverContent side="bottom" align="end" className="w-fit gap-0 p-0">
             <EmojiPicker
-              className="h-80"
+              className="h-70"
               onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
             >
               <EmojiPickerSearch />
