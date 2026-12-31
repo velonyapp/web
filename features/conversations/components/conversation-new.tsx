@@ -7,7 +7,6 @@ import TextareaAutosize from "react-textarea-autosize"
 import {
   EmojiPicker,
   EmojiPickerContent,
-  EmojiPickerFooter,
   EmojiPickerSearch,
 } from "@/components/ui/emoji-picker"
 import {
@@ -140,7 +139,6 @@ export function ConversationNew() {
                   >
                     <EmojiPickerSearch />
                     <EmojiPickerContent />
-                    <EmojiPickerFooter />
                   </EmojiPicker>
                 </PopoverContent>
               </Popover>

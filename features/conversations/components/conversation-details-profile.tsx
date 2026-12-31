@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button"
 import {
   EmojiPicker,
   EmojiPickerContent,
-  EmojiPickerFooter,
   EmojiPickerSearch,
 } from "@/components/ui/emoji-picker"
 import {
@@ -69,7 +68,7 @@ export function ConversationDetailsProfile({
                 size="icon"
                 aria-label="Edit conversation title"
                 onClick={startEditingTitle}
-                className="pointer-events-none absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-has-[:focus-visible]/title:pointer-events-auto group-has-[:focus-visible]/title:opacity-100 group-hover/title:pointer-events-auto group-hover/title:opacity-100 hover:text-foreground [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+                className="pointer-events-none absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-hover/title:pointer-events-auto group-hover/title:opacity-100 group-has-[:focus-visible]/title:pointer-events-auto group-has-[:focus-visible]/title:opacity-100 hover:text-foreground [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
               >
                 <Pencil />
               </Button>
@@ -97,7 +96,7 @@ export function ConversationDetailsProfile({
                 size="icon"
                 aria-label="Edit conversation description"
                 onClick={startEditingDescription}
-                className="pointer-events-none absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-has-[:focus-visible]/description:pointer-events-auto group-has-[:focus-visible]/description:opacity-100 group-hover/description:pointer-events-auto group-hover/description:opacity-100 hover:text-foreground [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+                className="pointer-events-none absolute top-0 -right-1 cursor-pointer text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-hover/description:pointer-events-auto group-hover/description:opacity-100 group-has-[:focus-visible]/description:pointer-events-auto group-has-[:focus-visible]/description:opacity-100 hover:text-foreground [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
               >
                 <Pencil />
               </Button>
@@ -230,18 +229,13 @@ function ConversationTitleEditor({ initialTitle }: { initialTitle: string }) {
           >
             <Smile />
           </PopoverTrigger>
-          <PopoverContent
-            side="bottom"
-            align="end"
-            className="w-fit gap-0 p-0"
-          >
+          <PopoverContent side="bottom" align="end" className="w-fit gap-0 p-0">
             <EmojiPicker
               className="h-[21.375rem]"
               onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
             >
               <EmojiPickerSearch />
               <EmojiPickerContent />
-              <EmojiPickerFooter />
             </EmojiPicker>
           </PopoverContent>
         </Popover>
@@ -379,18 +373,13 @@ function ConversationDescriptionEditor({
           >
             <Smile />
           </PopoverTrigger>
-          <PopoverContent
-            side="bottom"
-            align="end"
-            className="w-fit gap-0 p-0"
-          >
+          <PopoverContent side="bottom" align="end" className="w-fit gap-0 p-0">
             <EmojiPicker
               className="h-[21.375rem]"
               onEmojiSelect={({ emoji }) => handleEmojiSelect(emoji)}
             >
               <EmojiPickerSearch />
               <EmojiPickerContent />
-              <EmojiPickerFooter />
             </EmojiPicker>
           </PopoverContent>
         </Popover>
