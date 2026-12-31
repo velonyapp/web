@@ -4,7 +4,7 @@ import {
   type SyncConfig,
 } from "@tanstack/react-db"
 
-import type { Message } from "@/types/message"
+import type { Message, MessageState } from "@/types/message"
 
 type Context = Parameters<SyncConfig<Message, string>["sync"]>[0]
 
@@ -52,3 +52,8 @@ export const messagesCollection = collectionOptions("messages", () => {
     },
   }
 })
+
+export function messageState(message?: Message): MessageState | "unknown" {
+  if (!message) return "unknown"
+  return message.state
+}

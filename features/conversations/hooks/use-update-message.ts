@@ -26,7 +26,7 @@ export function useUpdateMessage() {
           value: {
             ...message,
             content,
-            state: "editing",
+            state: "updating",
           },
         },
       ])

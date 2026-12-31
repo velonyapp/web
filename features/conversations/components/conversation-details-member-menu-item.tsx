@@ -25,25 +25,23 @@ import {
   ConversationUserPopover,
   ConversationUserPopoverContent,
 } from "@/features/conversations/components/conversation-user-popover"
-import { useUser } from "@/features/conversations/hooks/use-user"
 import type { ConversationUser } from "@/types/conversation-user"
+import type { User } from "@/types/user"
 
 type ConversationDetailsMemberMenuItemProps = React.ComponentProps<
   typeof SubSidebarMenuItem
 > & {
+  user: User
   conversationUser: ConversationUser
 }
 
 export function ConversationDetailsMemberMenuItem({
+  user,
   conversationUser,
   className,
   ...props
 }: ConversationDetailsMemberMenuItemProps) {
-  const { data: user } = useUser(conversationUser.userId)
-
-  if (user?.state === "missing") return null
-
-  if (!user || user.state === "pending") {
+  if (user.state === "pending") {
     return (
       <ConversationDetailsMemberMenuItemSkeleton
         className={className}
@@ -73,7 +71,7 @@ function ConversationDetailsMemberRow() {
         <ConversationUserPopover>
           <PopoverTrigger
             render={
-              <SubSidebarMenuButton className="relative h-auto cursor-pointer gap-3 py-3 select-none pointer-coarse:[-webkit-tap-highlight-color:transparent] pointer-coarse:[-webkit-touch-callout:none] group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:bg-sidebar-accent group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:text-sidebar-accent-foreground group-hover/sub-sidebar-menu-item:bg-sidebar-accent group-hover/sub-sidebar-menu-item:text-sidebar-accent-foreground" />
+              <SubSidebarMenuButton className="relative h-auto cursor-pointer gap-3 py-3 select-none group-hover/sub-sidebar-menu-item:bg-sidebar-accent group-hover/sub-sidebar-menu-item:text-sidebar-accent-foreground group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:bg-sidebar-accent group-has-[[data-slot=member-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:text-sidebar-accent-foreground pointer-coarse:[-webkit-tap-highlight-color:transparent] pointer-coarse:[-webkit-touch-callout:none]" />
             }
           >
             <ConversationUserAvatar user={user} size="md" />

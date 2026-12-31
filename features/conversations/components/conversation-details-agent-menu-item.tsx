@@ -37,7 +37,6 @@ import {
   AgentAvatar,
   AgentAvatarSkeleton,
 } from "@/features/agents/components/agent-avatar"
-import { useAgent } from "@/features/agents/hooks/use-agent"
 import { useCreateUserAgent } from "@/features/agents/hooks/use-create-user-agent"
 import { useDeleteUserAgent } from "@/features/agents/hooks/use-delete-user-agent"
 import { useSyncUserAgent } from "@/features/agents/hooks/use-sync-user-agent"
@@ -57,19 +56,17 @@ import type { ConversationAgent } from "@/types/conversation-agent"
 type ConversationDetailsAgentMenuItemProps = React.ComponentProps<
   typeof SubSidebarMenuItem
 > & {
+  agent: Agent
   conversationAgent: ConversationAgent
 }
 
 export function ConversationDetailsAgentMenuItem({
+  agent,
   conversationAgent,
   className,
   ...props
 }: ConversationDetailsAgentMenuItemProps) {
-  const { data: agent } = useAgent(conversationAgent.agentId)
-
-  if (agent?.state === "missing") return null
-
-  if (!agent || agent.state === "pending") {
+  if (agent.state === "pending") {
     return (
       <ConversationDetailsAgentMenuItemSkeleton
         className={className}
@@ -169,7 +166,7 @@ function ConversationDetailsAgentRow({
             <ConversationAgentPopover>
               <PopoverTrigger
                 render={
-                  <SubSidebarMenuButton className="h-auto cursor-pointer gap-3 py-3 group-has-[[data-slot=agent-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:bg-sidebar-accent group-has-[[data-slot=agent-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:text-sidebar-accent-foreground group-hover/sub-sidebar-menu-item:bg-sidebar-accent group-hover/sub-sidebar-menu-item:text-sidebar-accent-foreground" />
+                  <SubSidebarMenuButton className="h-auto cursor-pointer gap-3 py-3 group-hover/sub-sidebar-menu-item:bg-sidebar-accent group-hover/sub-sidebar-menu-item:text-sidebar-accent-foreground group-has-[[data-slot=agent-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:bg-sidebar-accent group-has-[[data-slot=agent-actions-trigger][aria-expanded=true]]/sub-sidebar-menu-item:text-sidebar-accent-foreground" />
                 }
               >
                 <AgentAvatar agent={agent} size="md" />
@@ -199,7 +196,7 @@ function ConversationDetailsAgentRow({
                 "absolute top-3 right-2 flex items-center bg-linear-to-r from-transparent via-sidebar-accent via-35% to-sidebar-accent pl-5 transition-opacity duration-150",
                 menuOpen
                   ? "opacity-100"
-                  : "pointer-events-none opacity-0 group-has-[:focus-visible]/sub-sidebar-menu-item:pointer-events-auto group-has-[:focus-visible]/sub-sidebar-menu-item:opacity-100 group-hover/sub-sidebar-menu-item:pointer-events-auto group-hover/sub-sidebar-menu-item:opacity-100"
+                  : "pointer-events-none opacity-0 group-hover/sub-sidebar-menu-item:pointer-events-auto group-hover/sub-sidebar-menu-item:opacity-100 group-has-[:focus-visible]/sub-sidebar-menu-item:pointer-events-auto group-has-[:focus-visible]/sub-sidebar-menu-item:opacity-100"
               )}
             >
               <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -217,7 +214,11 @@ function ConversationDetailsAgentRow({
                 >
                   <ChevronDown className="size-3.5" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" side="bottom" className="w-auto">
+                <DropdownMenuContent
+                  align="end"
+                  side="bottom"
+                  className="w-auto"
+                >
                   <DropdownMenuItem
                     className="cursor-pointer whitespace-nowrap"
                     onClick={handleViewAgent}

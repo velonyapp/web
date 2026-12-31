@@ -4,7 +4,7 @@ import {
   type SyncConfig,
 } from "@tanstack/react-db"
 
-import type { User } from "@/types/user"
+import type { User, UserState } from "@/types/user"
 
 type Context = Parameters<SyncConfig<User, string>["sync"]>[0]
 
@@ -52,3 +52,8 @@ export const usersCollection = collectionOptions("users", () => {
     },
   }
 })
+
+export function userState(user?: User): UserState | "unknown" {
+  if (!user) return "unknown"
+  return user.state
+}
