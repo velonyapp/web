@@ -5,7 +5,7 @@ import { cn } from "cn"
 import {
   ConversationAvatar,
   ConversationAvatarSkeleton,
-} from "./conversation-avatar"
+} from "@/features/conversations/components/conversation-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { TouchRipple } from "@/components/ui/touch-ripple"
